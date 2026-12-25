@@ -43,7 +43,7 @@ export default function App() {
   const [theme, setTheme] = useLocalStorage<ThemeId>('harmonica_theme_v2', 'dark');
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [theorySubTab, setTheorySubTab] = useState<TheorySubTab>('technique');
-  const [academyLaunchMode, setAcademyLaunchMode] = useState<'quests' | 'battle'>('quests');
+  const [academyLaunchMode, setAcademyLaunchMode] = useState<'quests' | 'arcade'>('quests');
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [middleCMode, setMiddleCMode] = useLocalStorage<MiddleCMode>(
@@ -447,7 +447,7 @@ export default function App() {
               }}
               onNavigate={setActiveTab}
               onOpenBattle={() => {
-                setAcademyLaunchMode('battle');
+                setAcademyLaunchMode('arcade');
                 setActiveTab('quests');
               }}
               onSelectSong={handleSelectSong}
@@ -496,6 +496,8 @@ export default function App() {
           {activeTab === 'quests' && (
             <QuestAdventure
               progress={progress}
+              allSongs={allSongs}
+              activeSongId={activeSong.id}
               middleCMode={middleCMode}
               initialMode={academyLaunchMode}
               onModeHandled={() => setAcademyLaunchMode('quests')}

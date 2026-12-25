@@ -13,6 +13,8 @@ import { useViewportSize } from '../hooks/useViewportSize';
 import {
   Check,
   ChevronLeft,
+  CloudFog,
+  Crown,
   Eye,
   EyeOff,
   Flame,
@@ -28,6 +30,37 @@ import {
 } from 'lucide-react';
 
 export type DungeonId = 'slime-meadow' | 'shield-dungeon' | 'canyon-leap' | 'boss-combo';
+
+type RelicId =
+  | 'slide-blade'
+  | 'heal-combo'
+  | 'bullet-time'
+  | 'crit-surge'
+  | 'holy-aegis'
+  | 'double-charge'
+  | 'frost-trill'
+  | 'greedy-xp';
+
+interface RelicDef {
+  id: RelicId;
+  name: string;
+  emoji: string;
+  desc: string;
+  color: string;
+}
+
+const RELIC_POOL: RelicDef[] = [
+  { id: 'slide-blade', name: '推键狂刃', emoji: '🔥', desc: '按推键命中伤害 +65%', color: '#f59e0b' },
+  { id: 'heal-combo', name: '共鸣治愈', emoji: '💚', desc: '每达 3 连击回复 +12 HP', color: '#10b981' },
+  { id: 'bullet-time', name: '子弹时间', emoji: '⏳', desc: '怪兽蓄力速度减慢 25%', color: '#38bdf8' },
+  { id: 'crit-surge', name: '音浪暴击', emoji: '⚡', desc: '暴击更频繁且伤害 +50%', color: '#ec4899' },
+  { id: 'holy-aegis', name: '圣音护盾', emoji: '🛡️', desc: '每层自带 1 次免伤护盾', color: '#60a5fa' },
+  { id: 'double-charge', name: '双倍蓄能', emoji: '💥', desc: '必杀技大招充能翻倍', color: '#a855f7' },
+  { id: 'frost-trill', name: '冰霜颤音', emoji: '❄️', desc: '命中冻结怪兽蓄力 0.8s', color: '#22d3ee' },
+  { id: 'greedy-xp', name: '贪婪节拍', emoji: '👑', desc: '通关 XP 奖励提升 +50%', color: '#eab308' },
+];
+
+type WaveMechanic = 'normal' | 'fireball-parry' | 'mist-blind';
 
 interface TargetNote {
   midi: number;
@@ -50,7 +83,8 @@ interface DungeonDef {
   xpReward: number;
   accentColor: string;
   stageBg: string;
-  comboLength: number; // 1 for normal dungeons, 4 for Boss melody combo
+  comboLength: number;
+  towerStartFloor?: number;
 }
 
 export interface DungeonRecord {
@@ -58,76 +92,80 @@ export interface DungeonRecord {
   bestAccuracy: number;
   bestCombo: number;
   bestAvgMs: number;
+  bestFloor?: number;
 }
 
 const DUNGEONS: DungeonDef[] = [
   {
     id: 'slime-meadow',
     name: '史莱姆草原',
-    badge: '零基础',
-    subtitle: '仅出 5–8 孔自然音（免推键），练熟吹吸定位',
+    badge: '1层 · 零基础',
+    subtitle: '5–8 孔自然音起步，爬塔过关抽遗物强化！',
     monsterName: '果冻史莱姆王',
-    monsterMaxHp: 180,
+    monsterMaxHp: 170,
     attackIntervalMs: 7500,
-    xpReward: 60,
+    xpReward: 65,
     accentColor: '#10b981',
     stageBg: 'linear-gradient(135deg, #0d261e 0%, #163b2d 55%, #1d2d3b 100%)',
     comboLength: 1,
+    towerStartFloor: 1,
   },
   {
     id: 'shield-dungeon',
     name: '护盾地牢',
-    badge: '推键特训',
-    subtitle: '怪物自带橙色护盾，按推键吹出 #/b 半音才能破盾',
+    badge: '2层 · 推键破盾',
+    subtitle: '橙色半音护盾 + 火球弹幕格挡，按推键破甲弹反！',
     monsterName: '半音黑铁傀儡',
-    monsterMaxHp: 240,
+    monsterMaxHp: 230,
     attackIntervalMs: 7000,
-    xpReward: 95,
+    xpReward: 100,
     accentColor: '#f59e0b',
     stageBg: 'linear-gradient(135deg, #271a0e 0%, #3d2410 55%, #1f1926 100%)',
     comboLength: 1,
+    towerStartFloor: 2,
   },
   {
     id: 'canyon-leap',
     name: '跨区峡谷',
-    badge: '全音域移琴',
-    subtitle: '随机覆盖 1–12 孔高低音，锻炼快速掌根移琴',
+    badge: '3层 · 全音域迷雾',
+    subtitle: '1–12 孔大跨度移琴 + 迷雾遮孔盲吹加伤！',
     monsterName: '疾风音翼飞龙',
-    monsterMaxHp: 280,
-    attackIntervalMs: 6500,
-    xpReward: 130,
+    monsterMaxHp: 270,
+    attackIntervalMs: 6600,
+    xpReward: 135,
     accentColor: '#8b5cf6',
     stageBg: 'linear-gradient(135deg, #1b1331 0%, #2e1d52 55%, #192438 100%)',
     comboLength: 1,
+    towerStartFloor: 3,
   },
   {
     id: 'boss-combo',
-    name: 'Boss 战：旋律连招',
-    badge: '终极试炼',
-    subtitle: '按顺序连击 4 音短乐句触发终极大招暴击！',
+    name: '魔王塔 · 旋律连招',
+    badge: 'Boss · 4音连击',
+    subtitle: '4 音经典乐句连招 + 火球格挡 + 终极音浪斩！',
     monsterName: '节拍暗金魔王',
     monsterMaxHp: 420,
     attackIntervalMs: 12000,
-    xpReward: 200,
+    xpReward: 220,
     accentColor: '#ef4444',
     stageBg: 'linear-gradient(135deg, #2b0f17 0%, #451520 52%, #1d152b 100%)',
     comboLength: 4,
+    towerStartFloor: 4,
   },
 ];
 
-// Curated pitch pools per dungeon (MIDI values inside C4=60 .. C7=96)
-const MEADOW_MIDIS = [72, 74, 76, 77, 79, 81, 83, 84]; // C5..C6 white keys (5-8 holes)
-const SHIELD_MIDIS = [73, 75, 78, 80, 82, 72, 74, 76, 78, 80, 82]; // Heavy #/b slide notes in 5-8 holes
-const CANYON_MIDIS = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 79, 81, 83, 84, 86, 88, 91, 96]; // 1-12 holes
+const MEADOW_MIDIS = [72, 74, 76, 77, 79, 81, 83, 84];
+const SHIELD_MIDIS = [73, 75, 78, 80, 82, 72, 74, 76, 78, 80, 82];
+const CANYON_MIDIS = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 79, 81, 83, 84, 86, 88, 91, 96];
 const BOSS_PHRASES: number[][] = [
-  [72, 74, 76, 79], // 1 2 3 5
-  [79, 77, 76, 74], // 5 4 3 2
-  [72, 76, 79, 84], // 1 3 5 1'
-  [79, 81, 83, 84], // 5 6 7 1'
-  [76, 78, 79, 81], // 3 #4 5 6 (G major slide!)
-  [84, 83, 81, 79], // 1' 7 6 5
-  [72, 73, 74, 76], // 1 #1 2 3
-  [67, 72, 76, 79], // 5. 1 3 5
+  [72, 74, 76, 79],
+  [79, 77, 76, 74],
+  [72, 76, 79, 84],
+  [79, 81, 83, 84],
+  [76, 78, 79, 81],
+  [84, 83, 81, 79],
+  [72, 73, 74, 76],
+  [67, 72, 76, 79],
 ];
 
 function makeTarget(midi: number, middleCMode: MiddleCMode): TargetNote {
@@ -143,11 +181,35 @@ function makeTarget(midi: number, middleCMode: MiddleCMode): TargetNote {
   };
 }
 
-function generateWave(dungeon: DungeonDef, middleCMode: MiddleCMode, lastMidi: number | null): TargetNote[] {
-  if (dungeon.id === 'boss-combo') {
-    const phrase = BOSS_PHRASES[Math.floor(Math.random() * BOSS_PHRASES.length)];
-    return phrase.map((m) => makeTarget(m, middleCMode));
+function pickRandomRelics(owned: RelicId[], count = 3): RelicDef[] {
+  const candidates = RELIC_POOL.filter((r) => !owned.includes(r.id));
+  const src = candidates.length >= count ? candidates : RELIC_POOL;
+  const shuffled = [...src].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+function generateWave(
+  dungeon: DungeonDef,
+  middleCMode: MiddleCMode,
+  lastMidi: number | null,
+  turnCount: number
+): { notes: TargetNote[]; mechanic: WaveMechanic } {
+  // Special dynamic monster mechanics!
+  let mechanic: WaveMechanic = 'normal';
+  if (turnCount >= 2 && dungeon.id !== 'slime-meadow') {
+    const roll = Math.random();
+    if (roll < 0.28) {
+      mechanic = 'fireball-parry';
+    } else if (roll < 0.48 && (dungeon.id === 'canyon-leap' || dungeon.id === 'boss-combo')) {
+      mechanic = 'mist-blind';
+    }
   }
+
+  if (dungeon.id === 'boss-combo' && mechanic !== 'fireball-parry') {
+    const phrase = BOSS_PHRASES[Math.floor(Math.random() * BOSS_PHRASES.length)];
+    return { notes: phrase.map((m) => makeTarget(m, middleCMode)), mechanic };
+  }
+
   const pool =
     dungeon.id === 'slime-meadow'
       ? MEADOW_MIDIS
@@ -158,41 +220,48 @@ function generateWave(dungeon: DungeonDef, middleCMode: MiddleCMode, lastMidi: n
   if (pool.length > 1 && picked === lastMidi) {
     picked = pool[(pool.indexOf(picked) + 1) % pool.length];
   }
-  return [makeTarget(picked, middleCMode)];
+  return { notes: [makeTarget(picked, middleCMode)], mechanic };
 }
 
 /** Cute Pixel-Art Cat Harmonica Hero SVG */
-const HeroCatSprite: React.FC<{ className?: string }> = ({ className = 'h-16 w-16' }) => (
-  <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
-    {/* Flowing golden scarf */}
-    <rect x="4" y="18" width="6" height="3" fill="#f59e0b" />
-    <rect x="2" y="20" width="4" height="3" fill="#d97706" />
-    {/* Ears */}
-    <rect x="9" y="5" width="3" height="4" fill="#334155" />
-    <rect x="19" y="5" width="3" height="4" fill="#334155" />
-    <rect x="10" y="6" width="1" height="2" fill="#fb7185" />
-    <rect x="20" y="6" width="1" height="2" fill="#fb7185" />
-    {/* Head */}
-    <rect x="9" y="8" width="13" height="10" fill="#1e293b" />
-    <rect x="10" y="9" width="11" height="8" fill="#334155" />
-    {/* Eyes (golden determined glow) */}
-    <rect x="13" y="11" width="2" height="2" fill="#fde047" />
-    <rect x="18" y="11" width="2" height="2" fill="#fde047" />
-    {/* Whisker blush & nose */}
-    <rect x="16" y="14" width="2" height="1" fill="#fb7185" />
-    {/* Cape & Body */}
-    <rect x="9" y="18" width="12" height="9" fill="#0f172a" />
-    <rect x="10" y="18" width="10" height="2" fill="#f59e0b" />
-    <rect x="11" y="20" width="8" height="6" fill="#475569" />
-    {/* Feet */}
-    <rect x="10" y="27" width="3" height="2" fill="#1e293b" />
-    <rect x="17" y="27" width="3" height="2" fill="#1e293b" />
-    {/* Silver Chromatic Harmonica + Orange Slide Button held forward */}
-    <rect x="19" y="15" width="9" height="4" fill="#e2e8f0" />
-    <rect x="20" y="16" width="7" height="2" fill="#0f172a" />
-    <rect x="21" y="16" width="2" height="2" fill="#38bdf8" />
-    <rect x="28" y="16" width="2" height="2" fill="#f59e0b" />
-  </svg>
+const HeroCatSprite: React.FC<{ className?: string; aegis?: boolean }> = ({
+  className = 'h-16 w-16',
+  aegis = false,
+}) => (
+  <div className="relative inline-flex items-center justify-center">
+    {aegis && (
+      <div
+        className="pointer-events-none absolute -inset-1 rounded-full"
+        style={{
+          border: '2px solid rgba(96,165,250,0.85)',
+          boxShadow: '0 0 14px rgba(96,165,250,0.55)',
+          background: 'radial-gradient(circle, rgba(96,165,250,0.08) 45%, rgba(96,165,250,0.28) 100%)',
+        }}
+      />
+    )}
+    <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+      <rect x="4" y="18" width="6" height="3" fill="#f59e0b" />
+      <rect x="2" y="20" width="4" height="3" fill="#d97706" />
+      <rect x="9" y="5" width="3" height="4" fill="#334155" />
+      <rect x="19" y="5" width="3" height="4" fill="#334155" />
+      <rect x="10" y="6" width="1" height="2" fill="#fb7185" />
+      <rect x="20" y="6" width="1" height="2" fill="#fb7185" />
+      <rect x="9" y="8" width="13" height="10" fill="#1e293b" />
+      <rect x="10" y="9" width="11" height="8" fill="#334155" />
+      <rect x="13" y="11" width="2" height="2" fill="#fde047" />
+      <rect x="18" y="11" width="2" height="2" fill="#fde047" />
+      <rect x="16" y="14" width="2" height="1" fill="#fb7185" />
+      <rect x="9" y="18" width="12" height="9" fill="#0f172a" />
+      <rect x="10" y="18" width="10" height="2" fill="#f59e0b" />
+      <rect x="11" y="20" width="8" height="6" fill="#475569" />
+      <rect x="10" y="27" width="3" height="2" fill="#1e293b" />
+      <rect x="17" y="27" width="3" height="2" fill="#1e293b" />
+      <rect x="19" y="15" width="9" height="4" fill="#e2e8f0" />
+      <rect x="20" y="16" width="7" height="2" fill="#0f172a" />
+      <rect x="21" y="16" width="2" height="2" fill="#38bdf8" />
+      <rect x="28" y="16" width="2" height="2" fill="#f59e0b" />
+    </svg>
+  </div>
 );
 
 /** 4 Handcrafted Pixel-Art Monster SVG Sprites */
@@ -200,102 +269,84 @@ const MonsterSprite: React.FC<{ id: DungeonId; shielded?: boolean; className?: s
   id,
   shielded = false,
   className = 'h-16 w-16',
-}) => {
-  return (
-    <div className="relative inline-flex items-center justify-center">
-      {shielded && (
-        <div
-          className="pointer-events-none absolute -inset-1.5 rounded-full animate-pulse"
-          style={{
-            background: 'radial-gradient(circle, rgba(245,158,11,0.12) 40%, rgba(245,158,11,0.45) 100%)',
-            border: '2px solid rgba(245,158,11,0.85)',
-            boxShadow: '0 0 18px rgba(245,158,11,0.55)',
-          }}
-        />
-      )}
-      {id === 'slime-meadow' && (
-        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
-          {/* Crown */}
-          <rect x="11" y="5" width="2" height="3" fill="#facc15" />
-          <rect x="15" y="4" width="2" height="4" fill="#facc15" />
-          <rect x="19" y="5" width="2" height="3" fill="#facc15" />
-          <rect x="11" y="8" width="10" height="2" fill="#eab308" />
-          {/* Jelly body */}
-          <rect x="7" y="12" width="18" height="14" fill="#10b981" />
-          <rect x="5" y="15" width="22" height="11" fill="#10b981" />
-          <rect x="9" y="10" width="14" height="3" fill="#34d399" />
-          <rect x="7" y="24" width="18" height="3" fill="#059669" />
-          {/* Shine */}
-          <rect x="8" y="13" width="3" height="2" fill="#a7f3d0" />
-          {/* Eyes & mouth */}
-          <rect x="10" y="17" width="3" height="3" fill="#064e3b" />
-          <rect x="19" y="17" width="3" height="3" fill="#064e3b" />
-          <rect x="11" y="17" width="1" height="1" fill="#ffffff" />
-          <rect x="20" y="17" width="1" height="1" fill="#ffffff" />
-          <rect x="14" y="21" width="4" height="1" fill="#064e3b" />
-        </svg>
-      )}
-      {id === 'shield-dungeon' && (
-        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
-          {/* Iron Golem */}
-          <rect x="8" y="6" width="16" height="10" fill="#475569" />
-          <rect x="10" y="8" width="12" height="6" fill="#334155" />
-          {/* Glowing amber visor */}
-          <rect x="11" y="10" width="10" height="2" fill="#f59e0b" />
-          <rect x="13" y="10" width="6" height="1" fill="#fef08a" />
-          {/* Torso */}
-          <rect x="6" y="16" width="20" height="10" fill="#64748b" />
-          <rect x="12" y="18" width="8" height="6" fill="#f59e0b" />
-          <rect x="14" y="20" width="4" height="2" fill="#fffbeb" />
-          {/* Heavy Shield arm */}
-          <rect x="3" y="15" width="5" height="11" fill="#d97706" />
-          <rect x="4" y="17" width="3" height="7" fill="#fef3c7" />
-          {/* Legs */}
-          <rect x="9" y="26" width="5" height="3" fill="#334155" />
-          <rect x="18" y="26" width="5" height="3" fill="#334155" />
-        </svg>
-      )}
-      {id === 'canyon-leap' && (
-        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
-          {/* Wings */}
-          <rect x="2" y="9" width="7" height="8" fill="#7c3aed" />
-          <rect x="23" y="9" width="7" height="8" fill="#7c3aed" />
-          <rect x="4" y="11" width="4" height="5" fill="#a78bfa" />
-          <rect x="24" y="11" width="4" height="5" fill="#a78bfa" />
-          {/* Wyvern body */}
-          <rect x="9" y="8" width="14" height="16" fill="#5b21b6" />
-          <rect x="11" y="6" width="2" height="3" fill="#c4b5fd" />
-          <rect x="19" y="6" width="2" height="3" fill="#c4b5fd" />
-          <rect x="12" y="17" width="8" height="6" fill="#c4b5fd" />
-          {/* Eyes */}
-          <rect x="11" y="12" width="3" height="2" fill="#38bdf8" />
-          <rect x="18" y="12" width="3" height="2" fill="#38bdf8" />
-          {/* Tail */}
-          <rect x="14" y="24" width="4" height="4" fill="#6d28d9" />
-        </svg>
-      )}
-      {id === 'boss-combo' && (
-        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
-          {/* Horns & Dark Crown */}
-          <rect x="5" y="4" width="3" height="6" fill="#f59e0b" />
-          <rect x="24" y="4" width="3" height="6" fill="#f59e0b" />
-          <rect x="11" y="4" width="10" height="4" fill="#dc2626" />
-          <rect x="15" y="2" width="2" height="4" fill="#fde047" />
-          {/* Demon Head */}
-          <rect x="8" y="8" width="16" height="11" fill="#18181b" />
-          <rect x="10" y="12" width="4" height="2" fill="#ef4444" />
-          <rect x="18" y="12" width="4" height="2" fill="#ef4444" />
-          <rect x="11" y="12" width="1" height="1" fill="#fef08a" />
-          <rect x="19" y="12" width="1" height="1" fill="#fef08a" />
-          {/* Cape & Armor */}
-          <rect x="5" y="19" width="22" height="10" fill="#7f1d1d" />
-          <rect x="9" y="19" width="14" height="9" fill="#27272a" />
-          <rect x="13" y="21" width="6" height="4" fill="#f59e0b" />
-        </svg>
-      )}
-    </div>
-  );
-};
+}) => (
+  <div className="relative inline-flex items-center justify-center">
+    {shielded && (
+      <div
+        className="pointer-events-none absolute -inset-1.5 rounded-full animate-pulse"
+        style={{
+          background: 'radial-gradient(circle, rgba(245,158,11,0.12) 40%, rgba(245,158,11,0.45) 100%)',
+          border: '2px solid rgba(245,158,11,0.85)',
+          boxShadow: '0 0 18px rgba(245,158,11,0.55)',
+        }}
+      />
+    )}
+    {id === 'slime-meadow' && (
+      <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+        <rect x="11" y="5" width="2" height="3" fill="#facc15" />
+        <rect x="15" y="4" width="2" height="4" fill="#facc15" />
+        <rect x="19" y="5" width="2" height="3" fill="#facc15" />
+        <rect x="11" y="8" width="10" height="2" fill="#eab308" />
+        <rect x="7" y="12" width="18" height="14" fill="#10b981" />
+        <rect x="5" y="15" width="22" height="11" fill="#10b981" />
+        <rect x="9" y="10" width="14" height="3" fill="#34d399" />
+        <rect x="7" y="24" width="18" height="3" fill="#059669" />
+        <rect x="8" y="13" width="3" height="2" fill="#a7f3d0" />
+        <rect x="10" y="17" width="3" height="3" fill="#064e3b" />
+        <rect x="19" y="17" width="3" height="3" fill="#064e3b" />
+        <rect x="11" y="17" width="1" height="1" fill="#ffffff" />
+        <rect x="20" y="17" width="1" height="1" fill="#ffffff" />
+        <rect x="14" y="21" width="4" height="1" fill="#064e3b" />
+      </svg>
+    )}
+    {id === 'shield-dungeon' && (
+      <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+        <rect x="8" y="6" width="16" height="10" fill="#475569" />
+        <rect x="10" y="8" width="12" height="6" fill="#334155" />
+        <rect x="11" y="10" width="10" height="2" fill="#f59e0b" />
+        <rect x="13" y="10" width="6" height="1" fill="#fef08a" />
+        <rect x="6" y="16" width="20" height="10" fill="#64748b" />
+        <rect x="12" y="18" width="8" height="6" fill="#f59e0b" />
+        <rect x="14" y="20" width="4" height="2" fill="#fffbeb" />
+        <rect x="3" y="15" width="5" height="11" fill="#d97706" />
+        <rect x="4" y="17" width="3" height="7" fill="#fef3c7" />
+        <rect x="9" y="26" width="5" height="3" fill="#334155" />
+        <rect x="18" y="26" width="5" height="3" fill="#334155" />
+      </svg>
+    )}
+    {id === 'canyon-leap' && (
+      <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+        <rect x="2" y="9" width="7" height="8" fill="#7c3aed" />
+        <rect x="23" y="9" width="7" height="8" fill="#7c3aed" />
+        <rect x="4" y="11" width="4" height="5" fill="#a78bfa" />
+        <rect x="24" y="11" width="4" height="5" fill="#a78bfa" />
+        <rect x="9" y="8" width="14" height="16" fill="#5b21b6" />
+        <rect x="11" y="6" width="2" height="3" fill="#c4b5fd" />
+        <rect x="19" y="6" width="2" height="3" fill="#c4b5fd" />
+        <rect x="12" y="17" width="8" height="6" fill="#c4b5fd" />
+        <rect x="11" y="12" width="3" height="2" fill="#38bdf8" />
+        <rect x="18" y="12" width="3" height="2" fill="#38bdf8" />
+        <rect x="14" y="24" width="4" height="4" fill="#6d28d9" />
+      </svg>
+    )}
+    {id === 'boss-combo' && (
+      <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+        <rect x="5" y="4" width="3" height="6" fill="#f59e0b" />
+        <rect x="24" y="4" width="3" height="6" fill="#f59e0b" />
+        <rect x="11" y="4" width="10" height="4" fill="#dc2626" />
+        <rect x="15" y="2" width="2" height="4" fill="#fde047" />
+        <rect x="8" y="8" width="16" height="11" fill="#18181b" />
+        <rect x="10" y="12" width="4" height="2" fill="#ef4444" />
+        <rect x="18" y="12" width="4" height="2" fill="#ef4444" />
+        <rect x="11" y="12" width="1" height="1" fill="#fef08a" />
+        <rect x="19" y="12" width="1" height="1" fill="#fef08a" />
+        <rect x="5" y="19" width="22" height="10" fill="#7f1d1d" />
+        <rect x="9" y="19" width="14" height="9" fill="#27272a" />
+        <rect x="13" y="21" width="6" height="4" fill="#f59e0b" />
+      </svg>
+    )}
+  </div>
+);
 
 interface MonsterBattleProps {
   middleCMode: MiddleCMode;
@@ -304,7 +355,7 @@ interface MonsterBattleProps {
 }
 
 const HERO_MAX_HP = 100;
-const MIC_HOLD_MS = 120; // Sustained stable pitch duration required to fire beam!
+const MIC_HOLD_MS = 120;
 
 export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   middleCMode,
@@ -320,24 +371,32 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   );
 
   const [activeDungeon, setActiveDungeon] = useState<DungeonDef | null>(null);
+  const [towerFloor, setTowerFloor] = useState(1);
+  const [ownedRelics, setOwnedRelics] = useState<RelicId[]>([]);
+  const [relicChoices, setRelicChoices] = useState<RelicDef[]>([]);
+  const [aegisCharges, setAegisCharges] = useState(0);
+
   const [inputMode, setInputMode] = useState<'touch' | 'mic'>('touch');
+  const [micSensitivity, setMicSensitivity] = useState(0.014);
   const [showHoleHint, setShowHoleHint] = useState(true);
   const [manualSlide, setManualSlide] = useState(false);
 
   // Live Battle State
   const [heroHp, setHeroHp] = useState(HERO_MAX_HP);
   const [monsterHp, setMonsterHp] = useState(180);
+  const [ultCharge, setUltCharge] = useState(0); // 0..100%
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
   const [reactionSamples, setReactionSamples] = useState<number[]>([]);
   const [wave, setWave] = useState<TargetNote[]>([]);
+  const [waveMechanic, setWaveMechanic] = useState<WaveMechanic>('normal');
   const [waveCursor, setWaveCursor] = useState(0);
   const [countdownPct, setCountdownPct] = useState(100);
-  const [battleStatus, setBattleStatus] = useState<'playing' | 'victory' | 'defeat'>('playing');
+  const [battleStatus, setBattleStatus] = useState<'playing' | 'relic-draft' | 'victory' | 'defeat'>('playing');
 
-  // Visual Juice States
+  // Visual Juice
   const [beamKey, setBeamKey] = useState(0);
   const [beamColor, setBeamColor] = useState('#38bdf8');
   const [monsterShakeKey, setMonsterShakeKey] = useState(0);
@@ -346,7 +405,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   const [damagePopup, setDamagePopup] = useState<{ id: number; text: string; color: string } | null>(null);
   const [statusTip, setStatusTip] = useState<string>('');
 
-  // Microphone pitch engine state
+  // Mic State
   const [micError, setMicError] = useState<string | null>(null);
   const [micPitch, setMicPitch] = useState<PitchDetectionResult | null>(null);
   const [micHoldPct, setMicHoldPct] = useState(0);
@@ -355,15 +414,18 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   const micFiredWaveKeyRef = useRef<string>('');
 
   const waveStartTimeRef = useRef<number>(Date.now());
+  const turnCountRef = useRef<number>(0);
   const lastMidiRef = useRef<number | null>(null);
   const rewardClaimedRef = useRef(false);
 
+  const hasRelic = useCallback((id: RelicId) => ownedRelics.includes(id), [ownedRelics]);
   const currentTarget = wave[waveCursor] || null;
   const isMonsterShielded = Boolean(
     activeDungeon?.id === 'shield-dungeon' && currentTarget?.slide
   );
+  const isMistActive = waveMechanic === 'mist-blind';
+  const isParryActive = waveMechanic === 'fireball-parry';
 
-  // Stop mic safely on unmount or leaving battle
   const stopMic = useCallback(() => {
     micListenerRef.current?.stop();
     micListenerRef.current = null;
@@ -376,27 +438,27 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     return () => stopMic();
   }, [stopMic]);
 
-  const startDungeon = useCallback(
-    (dungeon: DungeonDef) => {
-      audioEngine.unlock();
-      audioEngine.playSfx('click');
+  useEffect(() => {
+    micListenerRef.current?.setMinRms(micSensitivity);
+  }, [micSensitivity]);
+
+  const launchFloor = useCallback(
+    (dungeon: DungeonDef, floorNum: number, relics: RelicId[], keepHeroHp?: number) => {
       setActiveDungeon(dungeon);
-      setHeroHp(HERO_MAX_HP);
+      setTowerFloor(floorNum);
+      setHeroHp(keepHeroHp !== undefined ? Math.min(HERO_MAX_HP, keepHeroHp + 20) : HERO_MAX_HP);
       setMonsterHp(dungeon.monsterMaxHp);
-      setCombo(0);
-      setMaxCombo(0);
-      setHits(0);
-      setMisses(0);
-      setReactionSamples([]);
+      setAegisCharges(relics.includes('holy-aegis') ? 1 : 0);
       setBattleStatus('playing');
       setManualSlide(false);
-      setStatusTip('');
+      setStatusTip(floorNum > 1 ? `进入第 ${floorNum} 层！HP 回复 +20` : '');
       setDamagePopup(null);
-      rewardClaimedRef.current = false;
+      turnCountRef.current = 0;
       lastMidiRef.current = null;
 
-      const firstWave = generateWave(dungeon, middleCMode, null);
-      setWave(firstWave);
+      const first = generateWave(dungeon, middleCMode, null, 0);
+      setWave(first.notes);
+      setWaveMechanic(first.mechanic);
       setWaveCursor(0);
       setCountdownPct(100);
       waveStartTimeRef.current = Date.now();
@@ -405,7 +467,24 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     [middleCMode]
   );
 
-  // Switch between Touch & Live Microphone modes
+  const startDungeon = useCallback(
+    (dungeon: DungeonDef) => {
+      audioEngine.unlock();
+      audioEngine.playSfx('click');
+      setOwnedRelics([]);
+      setRelicChoices([]);
+      setUltCharge(0);
+      setCombo(0);
+      setMaxCombo(0);
+      setHits(0);
+      setMisses(0);
+      setReactionSamples([]);
+      rewardClaimedRef.current = false;
+      launchFloor(dungeon, dungeon.towerStartFloor || 1, []);
+    },
+    [launchFloor]
+  );
+
   const handleSelectInputMode = async (mode: 'touch' | 'mic') => {
     setMicError(null);
     if (mode === 'touch') {
@@ -416,7 +495,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     try {
       const listener = new MicrophonePitchListener();
       micListenerRef.current = listener;
-      await listener.start((res) => setMicPitch(res));
+      await listener.start((res) => setMicPitch(res), { minRms: micSensitivity });
       setInputMode('mic');
     } catch {
       setMicError('未获得麦克风权限，请在系统或浏览器中允许麦克风后重试');
@@ -424,8 +503,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     }
   };
 
-  // Finish battle & persist localStorage records + award global XP
-  const finalizeBattle = useCallback(
+  const finalizeRun = useCallback(
     (
       outcome: 'victory' | 'defeat',
       dungeon: DungeonDef,
@@ -444,10 +522,12 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
         samples.length > 0
           ? Math.round(samples.reduce((a, b) => a + b, 0) / samples.length)
           : 0;
+      const xpMult = hasRelic('greedy-xp') ? 1.5 : 1;
+      const xpGain = Math.round(dungeon.xpReward * xpMult);
 
       if (outcome === 'victory') {
         audioEngine.playSfx('victory');
-        onEarnXp(dungeon.xpReward, true);
+        onEarnXp(xpGain, true);
         setRecords((prev) => {
           const old = prev[dungeon.id];
           return {
@@ -460,19 +540,74 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 old?.bestAvgMs && old.bestAvgMs > 0
                   ? Math.min(old.bestAvgMs, avgMs || old.bestAvgMs)
                   : avgMs,
+              bestFloor: Math.max(old?.bestFloor || 0, towerFloor),
             },
           };
         });
       } else {
         audioEngine.playCombatSfx('hurt');
-        // Participation XP on defeat so beginners still feel rewarded!
-        if (finalHits >= 3) onEarnXp(15, false);
+        if (finalHits >= 3) onEarnXp(20, false);
       }
     },
-    [onEarnXp, setRecords]
+    [hasRelic, onEarnXp, setRecords, towerFloor]
   );
 
-  // Trigger a confirmed note hit!
+  // Advance to Relic Draft (3-choice Roguelike upgrade) OR Final Victory if Boss defeated!
+  const handleMonsterDefeated = useCallback(
+    (
+      dungeon: DungeonDef,
+      finalHits: number,
+      finalMisses: number,
+      finalMaxCombo: number,
+      samples: number[]
+    ) => {
+      const curIdx = DUNGEONS.findIndex((d) => d.id === dungeon.id);
+      if (curIdx >= 0 && curIdx < DUNGEONS.length - 1) {
+        // Award floor clear XP & open 3-choice Roguelike Relic Draft!
+        audioEngine.playSfx('victory');
+        onEarnXp(Math.round(dungeon.xpReward * (hasRelic('greedy-xp') ? 1.5 : 1)), false);
+        setRelicChoices(pickRandomRelics(ownedRelics, 3));
+        setBattleStatus('relic-draft');
+      } else {
+        finalizeRun('victory', dungeon, finalHits, finalMisses, finalMaxCombo, samples);
+      }
+    },
+    [finalizeRun, hasRelic, onEarnXp, ownedRelics]
+  );
+
+  const handlePickRelic = (relic: RelicDef) => {
+    if (!activeDungeon) return;
+    audioEngine.playSfx('correct');
+    const nextRelics = [...ownedRelics, relic.id];
+    setOwnedRelics(nextRelics);
+    const curIdx = DUNGEONS.findIndex((d) => d.id === activeDungeon.id);
+    const nextDungeon = DUNGEONS[Math.min(DUNGEONS.length - 1, curIdx + 1)];
+    launchFloor(nextDungeon, towerFloor + 1, nextRelics, heroHp);
+  };
+
+  // Trigger Ultimate Skill (100% Charge!)
+  const handleCastUltimate = () => {
+    if (!activeDungeon || battleStatus !== 'playing' || ultCharge < 100) return;
+    const ultDmg = 145 + ownedRelics.length * 15;
+    audioEngine.playCombatSfx('ultimate');
+    setUltCharge(0);
+    setBeamColor('#facc15');
+    setBeamKey((k) => k + 1);
+    setHeroLungeKey((k) => k + 1);
+    setMonsterShakeKey((k) => k + 1);
+    setDamagePopup({ id: Date.now(), text: `⚡ 全屏音浪斩 -${ultDmg}!!`, color: '#facc15' });
+    setHeroHp((h) => Math.min(HERO_MAX_HP, h + 15));
+    setStatusTip('释放必杀技！回复 +15 HP 并震退怪兽蓄力！');
+    waveStartTimeRef.current = Date.now();
+    setCountdownPct(100);
+
+    const nextMonsterHp = Math.max(0, monsterHp - ultDmg);
+    setMonsterHp(nextMonsterHp);
+    if (nextMonsterHp <= 0) {
+      handleMonsterDefeated(activeDungeon, hits, misses, maxCombo, reactionSamples);
+    }
+  };
+
   const registerHit = useCallback(() => {
     if (!activeDungeon || battleStatus !== 'playing' || !currentTarget) return;
 
@@ -489,29 +624,49 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     setReactionSamples(nextSamples);
     setStatusTip('');
 
+    // Relic: Heal on every 3 combo!
+    if (hasRelic('heal-combo') && nextCombo % 3 === 0) {
+      setHeroHp((h) => Math.min(HERO_MAX_HP, h + 12));
+    }
+    // Ultimate charge (+25% or +50% with double-charge relic)
+    setUltCharge((u) => Math.min(100, u + (hasRelic('double-charge') ? 50 : 25)));
+
     const isLastInWave = waveCursor >= wave.length - 1;
-    const isBossFinisher = activeDungeon.id === 'boss-combo' && isLastInWave;
+    const isBossFinisher = activeDungeon.id === 'boss-combo' && isLastInWave && !isParryActive;
     const isShieldHit = activeDungeon.id === 'shield-dungeon' && currentTarget.slide;
-    const isCrit = nextCombo >= 4 && nextCombo % 3 === 0;
+    const critThreshold = hasRelic('crit-surge') ? 2 : 3;
+    const isCrit = nextCombo >= 3 && nextCombo % critThreshold === 0;
 
     let dmg = 34 + Math.min(24, nextCombo * 3);
+    if (currentTarget.slide && hasRelic('slide-blade')) dmg = Math.round(dmg * 1.65);
+    if (isMistActive) dmg = Math.round(dmg * 1.5);
+
     let label = `-${dmg}`;
     let color = '#38bdf8';
 
-    if (isBossFinisher) {
-      dmg = 125 + Math.min(45, nextCombo * 4);
-      label = `大招暴击 -${dmg}!!`;
+    if (isParryActive) {
+      dmg = 115 + Math.min(30, nextCombo * 3);
+      label = `🔥 弹反火球 -${dmg}!!`;
+      color = '#fb923c';
+      audioEngine.playCombatSfx('ultimate');
+    } else if (isBossFinisher) {
+      dmg = 130 + Math.min(45, nextCombo * 4);
+      label = `大招连击 -${dmg}!!`;
       color = '#facc15';
       audioEngine.playCombatSfx('ultimate');
     } else if (isShieldHit) {
-      dmg = 64 + Math.min(20, nextCombo * 2);
+      dmg = Math.round((64 + Math.min(20, nextCombo * 2)) * (hasRelic('slide-blade') ? 1.5 : 1));
       label = `破盾 -${dmg}!`;
       color = '#f59e0b';
       audioEngine.playCombatSfx('shieldBreak');
     } else if (isCrit) {
-      dmg = Math.round(dmg * 1.6);
+      dmg = Math.round(dmg * (hasRelic('crit-surge') ? 2.1 : 1.6));
       label = `暴击 -${dmg}!`;
       color = '#f472b6';
+      audioEngine.playCombatSfx('crit');
+    } else if (isMistActive) {
+      label = `破雾 -${dmg}!`;
+      color = '#c084fc';
       audioEngine.playCombatSfx('crit');
     } else {
       audioEngine.playCombatSfx('hit');
@@ -527,21 +682,24 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     setMonsterHp(nextMonsterHp);
 
     if (nextMonsterHp <= 0) {
-      finalizeBattle('victory', activeDungeon, nextHits, misses, nextMaxCombo, nextSamples);
+      handleMonsterDefeated(activeDungeon, nextHits, misses, nextMaxCombo, nextSamples);
       return;
     }
 
     if (!isLastInWave) {
       setWave((prev) => prev.map((n, i) => (i === waveCursor ? { ...n, hit: true } : n)));
       setWaveCursor((c) => c + 1);
-      waveStartTimeRef.current = now;
+      // Frost trill relic gives extra breathing time inside combo!
+      waveStartTimeRef.current = now + (hasRelic('frost-trill') ? 800 : 0);
     } else {
+      turnCountRef.current += 1;
       lastMidiRef.current = currentTarget.midi;
-      const nextWave = generateWave(activeDungeon, middleCMode, currentTarget.midi);
-      setWave(nextWave);
+      const next = generateWave(activeDungeon, middleCMode, currentTarget.midi, turnCountRef.current);
+      setWave(next.notes);
+      setWaveMechanic(next.mechanic);
       setWaveCursor(0);
       setCountdownPct(100);
-      waveStartTimeRef.current = now;
+      waveStartTimeRef.current = now + (hasRelic('frost-trill') ? 800 : 0);
     }
   }, [
     activeDungeon,
@@ -552,43 +710,54 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     hits,
     misses,
     reactionSamples,
+    hasRelic,
     waveCursor,
     wave.length,
+    isParryActive,
+    isMistActive,
     monsterHp,
     middleCMode,
-    finalizeBattle,
+    handleMonsterDefeated,
   ]);
 
   // Countdown loop for monster attack timer
   useEffect(() => {
     if (!activeDungeon || battleStatus !== 'playing') return;
-    const intervalMs = activeDungeon.attackIntervalMs;
+    const baseMs = isParryActive ? 4200 : activeDungeon.attackIntervalMs;
+    const intervalMs = hasRelic('bullet-time') ? Math.round(baseMs * 1.3) : baseMs;
+
     const tick = window.setInterval(() => {
-      const elapsed = Date.now() - waveStartTimeRef.current;
+      const elapsed = Math.max(0, Date.now() - waveStartTimeRef.current);
       const remainingPct = Math.max(0, 100 - (elapsed / intervalMs) * 100);
       setCountdownPct(remainingPct);
 
       if (elapsed >= intervalMs) {
-        // Monster strikes back!
-        const monsterDmg = activeDungeon.id === 'boss-combo' ? 25 : 20;
-        audioEngine.playCombatSfx('hurt');
-        setHeroHurtFlash(true);
-        window.setTimeout(() => setHeroHurtFlash(false), 360);
-        setCombo(0);
-        setMisses((m) => m + 1);
-        setStatusTip(`${activeDungeon.monsterName} 发起反击 -${monsterDmg} HP！`);
+        if (aegisCharges > 0) {
+          setAegisCharges((c) => c - 1);
+          audioEngine.playCombatSfx('shieldBreak');
+          setStatusTip('🛡️ 圣音护盾抵挡了怪兽攻击！');
+        } else {
+          const monsterDmg = isParryActive ? 28 : activeDungeon.id === 'boss-combo' ? 24 : 20;
+          audioEngine.playCombatSfx('hurt');
+          setHeroHurtFlash(true);
+          window.setTimeout(() => setHeroHurtFlash(false), 360);
+          setCombo(0);
+          setMisses((m) => m + 1);
+          setStatusTip(`${activeDungeon.monsterName} 命中勇者 -${monsterDmg} HP！`);
 
-        setHeroHp((cur) => {
-          const nextHp = Math.max(0, cur - monsterDmg);
-          if (nextHp <= 0) {
-            finalizeBattle('defeat', activeDungeon, hits, misses + 1, maxCombo, reactionSamples);
-          }
-          return nextHp;
-        });
+          setHeroHp((cur) => {
+            const nextHp = Math.max(0, cur - monsterDmg);
+            if (nextHp <= 0) {
+              finalizeRun('defeat', activeDungeon, hits, misses + 1, maxCombo, reactionSamples);
+            }
+            return nextHp;
+          });
+        }
 
-        // Reset wave timer
-        const nextWave = generateWave(activeDungeon, middleCMode, lastMidiRef.current);
-        setWave(nextWave);
+        turnCountRef.current += 1;
+        const next = generateWave(activeDungeon, middleCMode, lastMidiRef.current, turnCountRef.current);
+        setWave(next.notes);
+        setWaveMechanic(next.mechanic);
         setWaveCursor(0);
         setCountdownPct(100);
         waveStartTimeRef.current = Date.now();
@@ -596,7 +765,19 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     }, 60);
 
     return () => window.clearInterval(tick);
-  }, [activeDungeon, battleStatus, hits, misses, maxCombo, reactionSamples, middleCMode, finalizeBattle]);
+  }, [
+    activeDungeon,
+    battleStatus,
+    isParryActive,
+    hasRelic,
+    aegisCharges,
+    hits,
+    misses,
+    maxCombo,
+    reactionSamples,
+    middleCMode,
+    finalizeRun,
+  ]);
 
   // Live Microphone 120ms sustained pitch-match lock-on!
   useEffect(() => {
@@ -606,7 +787,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
       return;
     }
 
-    const waveKey = `${waveStartTimeRef.current}-${waveCursor}-${currentTarget.midi}`;
+    const waveKey = `${turnCountRef.current}-${waveCursor}-${currentTarget.midi}`;
     const isMatched =
       micPitch?.midi !== null &&
       micPitch?.midi === currentTarget.midi &&
@@ -636,7 +817,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     }
   }, [inputMode, activeDungeon, battleStatus, currentTarget, waveCursor, micPitch, registerHit]);
 
-  // Touch mode harmonica tap handler
   const handleManualHarmonicaTap = (
     hole: number,
     breath: BreathDirection,
@@ -646,7 +826,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     if (!activeDungeon || battleStatus !== 'playing' || !currentTarget) return;
 
     if (midi === currentTarget.midi) {
-      // In Shield Dungeon, require slide to be pressed for sharp/flat shield notes
       if (activeDungeon.id === 'shield-dungeon' && currentTarget.slide && !slide) {
         audioEngine.playSfx('wrong');
         setMisses((m) => m + 1);
@@ -668,7 +847,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     }
   };
 
-  // Summary stats for Results overlay
   const summaryStats = useMemo(() => {
     const total = Math.max(1, hits + misses);
     const accuracy = Math.round((hits / total) * 100);
@@ -688,7 +866,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   if (!activeDungeon) {
     return (
       <div className="viewport-fit-height flex flex-col justify-between gap-2 sm:gap-2.5 animate-pop-in">
-        {/* Compact Lobby Header */}
         <div
           className="hero-banner staff-bg-pattern rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shrink-0 flex items-center justify-between gap-2"
           style={{ background: 'linear-gradient(135deg, #27172b 0%, #3d1c2e 55%, #192638 100%)' }}
@@ -697,21 +874,24 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
             {onBack && (
               <button
                 type="button"
-                onClick={onBack}
+                onClick={() => {
+                  stopMic();
+                  onBack();
+                }}
                 className="inline-flex items-center gap-0.5 rounded-xl bg-white/15 px-2.5 py-1 text-xs font-bold text-white cursor-pointer hover:bg-white/25 shrink-0 whitespace-nowrap"
               >
-                <ChevronLeft className="h-3.5 w-3.5" /> 学院
+                <ChevronLeft className="h-3.5 w-3.5" /> 街机厅
               </button>
             )}
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <Swords className="h-4 w-4 text-amber-300 shrink-0" />
                 <h1 className="text-sm sm:text-base font-extrabold tracking-tight truncate">
-                  音浪打怪 · 口琴 RPG 试炼场
+                  音浪打怪 · 肉鸽爬塔 RPG
                 </h1>
               </div>
               <p className="mobile-land-hide text-[11px] text-white/80 truncate mt-0.5">
-                支持「👆 静音触屏」与「🎙️ 麦克风真吹声控」，吹准怪兽弱点音符发射音浪暴击并赢取 XP！
+                逐层爬塔三选一遗物卡 + 必杀技大招 + 火球弹幕弹反 + 迷雾盲吹，触屏与真口琴开麦双支持！
               </p>
             </div>
           </div>
@@ -748,7 +928,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
           </div>
         )}
 
-        {/* 4 Themed Dungeons Grid (Fits 100% cleanly on 1 screen on phone, tablet & desktop!) */}
         <div
           className={`sm:flex-1 lg:flex-none lg:my-auto grid gap-2.5 ${
             vp.tier === 'phone-portrait'
@@ -765,14 +944,10 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 key={d.id}
                 type="button"
                 onClick={() => startDungeon(d)}
-                className="studio-card group relative overflow-hidden flex flex-col gap-2 rounded-2xl p-3 lg:p-4 lg:min-h-[240px] lg:max-h-[275px] text-left cursor-pointer transition-transform hover:-translate-y-0.5"
+                className="studio-card group relative overflow-hidden flex flex-col gap-2 rounded-2xl p-3 lg:p-4 lg:min-h-[265px] lg:max-h-[305px] text-left cursor-pointer transition-transform hover:-translate-y-0.5"
                 style={{ borderColor: `${d.accentColor}66` }}
               >
-                <div
-                  className="absolute inset-x-0 top-0 h-1"
-                  style={{ backgroundColor: d.accentColor }}
-                />
-
+                <div className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: d.accentColor }} />
                 <div className="flex items-center justify-between gap-1">
                   <span
                     className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white whitespace-nowrap"
@@ -785,7 +960,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                   </span>
                 </div>
 
-                {/* Monster Preview Mini Stage */}
                 <div
                   className="rounded-xl py-2 flex items-center justify-center relative overflow-hidden"
                   style={{ background: d.stageBg }}
@@ -798,9 +972,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 </div>
 
                 <div className="space-y-0.5">
-                  <h2 className="text-xs sm:text-sm font-extrabold tracking-tight truncate">
-                    {d.name}
-                  </h2>
+                  <h2 className="text-xs sm:text-sm font-extrabold tracking-tight truncate">{d.name}</h2>
                   <p className="text-[10px] sm:text-[11px] leading-snug line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
                     {d.subtitle}
                   </p>
@@ -811,10 +983,10 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                   style={{ borderColor: 'var(--border-color)' }}
                 >
                   <span style={{ color: 'var(--text-muted)' }}>
-                    {rec ? `通关 ${rec.clears} 次 · 最高${rec.bestCombo}连` : `HP ${d.monsterMaxHp}`}
+                    {rec ? `通关 ${rec.clears} 次 · ${rec.bestCombo}连` : `HP ${d.monsterMaxHp}`}
                   </span>
                   <span className="inline-flex items-center gap-0.5 font-bold" style={{ color: d.accentColor }}>
-                    出战 <Swords className="h-3 w-3" />
+                    挑战 <Swords className="h-3 w-3" />
                   </span>
                 </div>
               </button>
@@ -832,9 +1004,9 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
 
   return (
     <div className="relative viewport-fit-height flex flex-col justify-between gap-1.5 sm:gap-2 animate-pop-in">
-      {/* Compact Top Combat HUD Bar */}
+      {/* Compact Top Combat HUD */}
       <div className="studio-card mobile-land-card-pad shrink-0 rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={() => {
@@ -845,9 +1017,31 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
           >
             <ChevronLeft className="h-3.5 w-3.5" /> 副本
           </button>
+          <span className="rounded-md px-1.5 py-0.5 text-[10px] font-extrabold whitespace-nowrap shrink-0" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+            第 {towerFloor} 层
+          </span>
           <span className="font-music-serif text-xs sm:text-sm font-bold truncate">
             {activeDungeon.name}
           </span>
+          {/* Owned Relics Strip */}
+          {ownedRelics.length > 0 && (
+            <div className="hidden md:flex items-center gap-1 shrink-0">
+              {ownedRelics.map((rid) => {
+                const r = RELIC_POOL.find((x) => x.id === rid);
+                if (!r) return null;
+                return (
+                  <span
+                    key={rid}
+                    title={`${r.name}：${r.desc}`}
+                    className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                    style={{ backgroundColor: 'var(--bg-elevated)', border: `1px solid ${r.color}66` }}
+                  >
+                    {r.emoji}
+                  </span>
+                );
+              })}
+            </div>
+          )}
           {combo >= 2 && (
             <span
               className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums whitespace-nowrap shrink-0"
@@ -859,14 +1053,28 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {inputMode === 'mic' && (
+            <div className="hidden sm:flex items-center gap-1 text-[10px] rounded-full px-2 py-0.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+              <span style={{ color: 'var(--text-muted)' }}>灵敏度</span>
+              <input
+                type="range"
+                min={0.006}
+                max={0.032}
+                step={0.002}
+                value={0.038 - micSensitivity}
+                onChange={(e) => setMicSensitivity(0.038 - Number(e.target.value))}
+                className="w-12 accent-emerald-400"
+              />
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => setShowHoleHint((v) => !v)}
-            className="studio-inset inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
-            title="开启/隐藏目标孔位提示"
+            className="studio-inset inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
           >
             {showHoleHint ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-            <span>{showHoleHint ? '孔位提示:开' : '盲吹挑战'}</span>
+            <span className="hidden sm:inline">{showHoleHint ? '孔位开' : '盲吹'}</span>
           </button>
 
           <button
@@ -880,7 +1088,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
             }}
           >
             {inputMode === 'mic' ? <Mic className="h-3 w-3" /> : <Hand className="h-3 w-3" />}
-            <span>{inputMode === 'mic' ? '真吹模式' : '触屏模式'}</span>
+            <span>{inputMode === 'mic' ? '真吹' : '触屏'}</span>
           </button>
 
           <button
@@ -894,17 +1102,16 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
         </div>
       </div>
 
-      {/* UPPER HALF: 2D PIXEL BATTLE ARENA */}
+      {/* UPPER HALF: 2D PIXEL ROGUELIKE BATTLE ARENA */}
       <div
-        className={`relative flex-1 min-h-[148px] rounded-2xl sm:rounded-3xl overflow-hidden border p-3 sm:p-4 flex flex-col justify-between transition-colors ${
-          heroHurtFlash ? 'ring-2 ring-rose-500' : ''
+        className={`relative flex-1 min-h-[146px] rounded-2xl sm:rounded-3xl overflow-hidden border p-2.5 sm:p-4 flex flex-col justify-between transition-colors ${
+          heroHurtFlash ? 'ring-2 ring-rose-500' : isParryActive ? 'ring-2 ring-orange-400/80' : ''
         }`}
         style={{
           background: activeDungeon.stageBg,
           borderColor: 'var(--border-strong)',
         }}
       >
-        {/* Subtle Pixel Floor Grid */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-10 opacity-20"
           style={{
@@ -913,20 +1120,19 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
             backgroundSize: '18px 18px',
           }}
         />
-        {heroHurtFlash && (
-          <div className="pointer-events-none absolute inset-0 bg-rose-500/25 z-10" />
-        )}
+        {heroHurtFlash && <div className="pointer-events-none absolute inset-0 bg-rose-500/25 z-10" />}
 
-        {/* Top HP Bars Row (Hero Left vs Monster Right) */}
+        {/* Top HP + Ultimate Gauge Row */}
         <div className="relative z-10 grid grid-cols-2 gap-4 sm:gap-10">
-          {/* Hero HP */}
+          {/* Hero HP + Ultimate Bar */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-white">
               <span className="inline-flex items-center gap-1">
                 <Heart className="h-3 w-3 text-rose-400 fill-rose-400" /> 口琴勇者
+                {aegisCharges > 0 && <Shield className="h-3 w-3 text-sky-400" />}
               </span>
               <span className="tabular-nums opacity-85">
-                {heroHp} / {HERO_MAX_HP}
+                {heroHp}/{HERO_MAX_HP}
               </span>
             </div>
             <div className="h-2 w-full rounded-full bg-black/45 overflow-hidden border border-white/15">
@@ -938,17 +1144,40 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 }}
               />
             </div>
+            {/* Ultimate Charge Bar + Instant Cast Button when 100%! */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[9px] font-bold text-amber-300 whitespace-nowrap">必杀技</span>
+              <div className="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden">
+                <div
+                  className="h-full transition-all duration-200"
+                  style={{
+                    width: `${ultCharge}%`,
+                    background: ultCharge >= 100 ? 'linear-gradient(90deg,#facc15,#f97316)' : '#fbbf24',
+                  }}
+                />
+              </div>
+              {ultCharge >= 100 && (
+                <button
+                  type="button"
+                  onClick={handleCastUltimate}
+                  className="rounded-full px-2 py-0.5 text-[9px] font-black text-slate-900 bg-amber-300 animate-pulse cursor-pointer whitespace-nowrap shadow"
+                >
+                  ⚡ 放大招!
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Monster HP + Countdown Bar */}
+          {/* Monster HP + Countdown */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-white">
               <span className="inline-flex items-center gap-1 truncate">
                 {isMonsterShielded && <Shield className="h-3 w-3 text-amber-400 shrink-0" />}
+                {isMistActive && <CloudFog className="h-3 w-3 text-purple-300 shrink-0" />}
                 {activeDungeon.monsterName}
               </span>
               <span className="tabular-nums opacity-85 shrink-0">
-                {monsterHp} / {activeDungeon.monsterMaxHp}
+                {monsterHp}/{activeDungeon.monsterMaxHp}
               </span>
             </div>
             <div className="h-2 w-full rounded-full bg-black/45 overflow-hidden border border-white/15">
@@ -960,15 +1189,16 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 }}
               />
             </div>
-            {/* Monster Attack Countdown Gauge */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] font-bold text-white/65 whitespace-nowrap">反击蓄力</span>
+              <span className="text-[9px] font-bold text-white/70 whitespace-nowrap">
+                {isParryActive ? '🔥 火球袭来!' : '反击蓄力'}
+              </span>
               <div className="h-1 flex-1 rounded-full bg-white/15 overflow-hidden">
                 <div
                   className="h-full transition-all duration-75"
                   style={{
                     width: `${countdownPct}%`,
-                    backgroundColor: countdownPct < 28 ? '#ef4444' : '#38bdf8',
+                    backgroundColor: isParryActive || countdownPct < 28 ? '#ef4444' : '#38bdf8',
                   }}
                 />
               </div>
@@ -976,16 +1206,13 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
           </div>
         </div>
 
-        {/* Center Stage: Hero Sprite <-- Energy Beam + Target Bubbles --> Monster Sprite */}
+        {/* Center Stage */}
         <div className="relative z-10 flex items-center justify-between gap-2 my-auto px-2 sm:px-6">
-          {/* Left: Hero */}
           <div key={`hero-${heroLungeKey}`} className={heroLungeKey > 0 ? 'animate-hero-lunge shrink-0' : 'shrink-0'}>
-            <HeroCatSprite className={isPhoneLand ? 'h-14 w-14' : 'h-20 w-20 lg:h-24 lg:w-24'} />
+            <HeroCatSprite aegis={aegisCharges > 0} className={isPhoneLand ? 'h-13 w-13' : 'h-20 w-20 lg:h-24 lg:w-24'} />
           </div>
 
-          {/* Center: Weakness Note Bubble(s) + Soundwave Beam + Live Mic Tuner Gauge */}
-          <div className="relative flex-1 flex flex-col items-center justify-center gap-1.5 min-w-0">
-            {/* Soundwave Beam Animation */}
+          <div className="relative flex-1 flex flex-col items-center justify-center gap-1 min-w-0">
             {beamKey > 0 && (
               <div
                 key={`beam-${beamKey}`}
@@ -997,11 +1224,24 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
               />
             )}
 
-            {/* Weakness Target Note Bubbles (1 for normal dungeons, 4-note combo bar for Boss!) */}
+            {/* Special Mechanic Banner */}
+            {isParryActive && (
+              <span className="rounded-full bg-orange-500/90 px-2.5 py-0.5 text-[10px] font-black text-white animate-pulse">
+                🔥 火球弹幕！快吹目标音弹反！
+              </span>
+            )}
+            {isMistActive && (
+              <span className="rounded-full bg-purple-600/85 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                🌫️ 迷雾遮孔！盲吹命中伤害 +50%
+              </span>
+            )}
+
+            {/* Weakness Target Note Bubbles */}
             <div className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
               {wave.map((t, idx) => {
                 const isCur = idx === waveCursor;
                 const isDone = Boolean(t.hit);
+                const revealHint = showHoleHint && !isMistActive;
                 return (
                   <div
                     key={`${idx}-${t.midi}`}
@@ -1011,19 +1251,23 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                     style={{
                       backgroundColor: isDone
                         ? 'rgba(16,185,129,0.28)'
-                        : isCur
-                          ? 'rgba(15,23,42,0.88)'
-                          : 'rgba(15,23,42,0.55)',
+                        : isParryActive
+                          ? 'rgba(124,45,18,0.92)'
+                          : isCur
+                            ? 'rgba(15,23,42,0.88)'
+                            : 'rgba(15,23,42,0.55)',
                       border: `2px solid ${
                         isDone
                           ? '#34d399'
-                          : isCur
-                            ? t.slide
-                              ? '#f59e0b'
-                              : t.breath === 'blow'
-                                ? '#38bdf8'
-                                : '#fb7185'
-                            : 'rgba(255,255,255,0.2)'
+                          : isParryActive
+                            ? '#fb923c'
+                            : isCur
+                              ? t.slide
+                                ? '#f59e0b'
+                                : t.breath === 'blow'
+                                  ? '#38bdf8'
+                                  : '#fb7185'
+                              : 'rgba(255,255,255,0.2)'
                       }`,
                       color: '#ffffff',
                     }}
@@ -1035,15 +1279,11 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                         <JianpuPitchGlyph label={t.jianpu} size={isPhoneLand ? 'sm' : 'md'} />
                         <div className="flex flex-col leading-tight text-left">
                           <span className="text-[9px] sm:text-[10px] font-mono opacity-80">{t.noteName}</span>
-                          {showHoleHint && (
+                          {revealHint && (
                             <span
                               className="text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap"
                               style={{
-                                color: t.slide
-                                  ? '#fbbf24'
-                                  : t.breath === 'blow'
-                                    ? '#7dd3fc'
-                                    : '#fda4af',
+                                color: t.slide ? '#fbbf24' : t.breath === 'blow' ? '#7dd3fc' : '#fda4af',
                               }}
                             >
                               {t.hole}孔{t.breath === 'blow' ? '吹' : '吸'}
@@ -1058,7 +1298,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
               })}
             </div>
 
-            {/* Mic Live Pitch Pointer OR Feedback Tip */}
             {inputMode === 'mic' ? (
               <div className="relative z-10 w-full max-w-xs bg-black/45 backdrop-blur-md rounded-xl px-2.5 py-1 border border-white/15 space-y-1">
                 <div className="flex items-center justify-between text-[10px] font-bold text-white">
@@ -1070,20 +1309,16 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                             ? ` (${micDetectedHole.hole}${micDetectedHole.breath === 'blow' ? '吹' : '吸'})`
                             : ''
                         }`
-                      : '请对着麦克风吹响目标音...'}
+                      : '请吹响目标音...'}
                   </span>
                   <span className="tabular-nums text-emerald-300">
                     {micHoldPct > 0 ? `蓄力 ${micHoldPct}%` : micPitch?.midi ? `${clampedCents > 0 ? '+' : ''}${Math.round(clampedCents)}分` : ''}
                   </span>
                 </div>
-                {/* Cent pointer + 120ms lock bar */}
                 <div className="relative h-1.5 rounded-full bg-white/15 overflow-hidden">
                   <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-emerald-400/80" />
                   {micHoldPct > 0 ? (
-                    <div
-                      className="h-full bg-emerald-400 transition-all duration-75"
-                      style={{ width: `${micHoldPct}%` }}
-                    />
+                    <div className="h-full bg-emerald-400 transition-all duration-75" style={{ width: `${micHoldPct}%` }} />
                   ) : micPitch?.midi ? (
                     <div
                       className="absolute top-0 bottom-0 w-2.5 -ml-1.25 rounded-full bg-amber-300 transition-all duration-75"
@@ -1101,7 +1336,6 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
             )}
           </div>
 
-          {/* Right: Monster + Floating Damage Number */}
           <div className="relative shrink-0">
             {damagePopup && (
               <div
@@ -1119,27 +1353,27 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
               <MonsterSprite
                 id={activeDungeon.id}
                 shielded={isMonsterShielded}
-                className={isPhoneLand ? 'h-14 w-14' : 'h-20 w-20 lg:h-24 lg:w-24'}
+                className={isPhoneLand ? 'h-13 w-13' : 'h-20 w-20 lg:h-24 lg:w-24'}
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* LOWER HALF: 12-HOLE INTERACTIVE HARMONICA (Touch Input OR Live Mic Highlight) */}
+      {/* LOWER HALF: 12-HOLE INTERACTIVE HARMONICA */}
       <div className="studio-card mobile-land-harmonica-pad shrink-0 rounded-2xl p-2 sm:p-2.5">
         <HarmonicaVisual
           activeHole={
             inputMode === 'mic'
               ? micDetectedHole?.hole ?? null
-              : showHoleHint
+              : showHoleHint && !isMistActive
                 ? currentTarget?.hole ?? null
                 : null
           }
           activeBreath={
             inputMode === 'mic'
               ? micDetectedHole?.breath ?? null
-              : showHoleHint
+              : showHoleHint && !isMistActive
                 ? currentTarget?.breath ?? null
                 : null
           }
@@ -1153,8 +1387,56 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
         />
       </div>
 
+      {/* ROGUELIKE 3-CHOICE RELIC DRAFT MODAL */}
+      {battleStatus === 'relic-draft' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-3">
+          <div
+            className="w-full max-w-xl rounded-3xl p-4 sm:p-5 space-y-3 text-center animate-pop-in"
+            style={{
+              backgroundColor: 'var(--bg-card-solid)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.55)',
+            }}
+          >
+            <div className="space-y-0.5">
+              <div className="inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}>
+                <Crown className="h-3.5 w-3.5" /> 第 {towerFloor} 层突破！HP 已回复 +20
+              </div>
+              <h2 className="font-music-serif text-base sm:text-lg font-extrabold">
+                选择 1 张肉鸽遗物卡，继续向下一层进发！
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {relicChoices.map((relic) => (
+                <button
+                  key={relic.id}
+                  type="button"
+                  onClick={() => handlePickRelic(relic)}
+                  className="studio-inset group rounded-2xl p-3 flex flex-col items-center justify-between gap-2 text-center cursor-pointer transition-transform hover:-translate-y-1"
+                  style={{ borderColor: `${relic.color}88` }}
+                >
+                  <span className="text-2xl sm:text-3xl">{relic.emoji}</span>
+                  <div>
+                    <div className="text-xs sm:text-sm font-extrabold" style={{ color: relic.color }}>
+                      {relic.name}
+                    </div>
+                    <p className="text-[10px] sm:text-[11px] mt-1 leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                      {relic.desc}
+                    </p>
+                  </div>
+                  <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white" style={{ backgroundColor: relic.color }}>
+                    装备此卡
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* VICTORY / DEFEAT RESULTS MODAL */}
-      {battleStatus !== 'playing' && (
+      {(battleStatus === 'victory' || battleStatus === 'defeat') && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div
             className="w-full max-w-md rounded-3xl p-5 space-y-4 text-center animate-pop-in"
@@ -1177,13 +1459,13 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 {battleStatus === 'victory' ? <Trophy className="h-6 w-6" /> : <Swords className="h-6 w-6" />}
               </div>
               <h2 className="font-music-serif text-xl font-extrabold">
-                {battleStatus === 'victory' ? `击败了 ${activeDungeon.monsterName}！` : '勇者力竭撤退…'}
+                {battleStatus === 'victory' ? '魔王塔全通关！' : `止步第 ${towerFloor} 层…`}
               </h2>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {battleStatus === 'victory'
-                  ? `获得 +${activeDungeon.xpReward} XP，战绩已同步至总等级与本地记录`
+                  ? `击败 ${activeDungeon.monsterName}！收获遗物 ${ownedRelics.length} 件，战绩已同步总等级`
                   : hits >= 3
-                    ? '虽败犹荣！获得 +15 XP 参与奖励，再试一次就能拿下！'
+                    ? '虽败犹荣！获得 +20 XP 参与奖励，再试一次就能拿下！'
                     : '调整呼吸与孔位，再来挑战一次吧！'}
               </p>
             </div>
@@ -1212,17 +1494,17 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
             <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => startDungeon(activeDungeon)}
+                onClick={() => startDungeon(DUNGEONS[0])}
                 className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-2xl py-2.5 text-xs font-bold cursor-pointer"
               >
-                <Zap className="h-3.5 w-3.5" /> 再来一局
+                <Zap className="h-3.5 w-3.5" /> 从1层再爬塔
               </button>
               <button
                 type="button"
                 onClick={() => setActiveDungeon(null)}
                 className="studio-inset flex-1 inline-flex items-center justify-center gap-1 rounded-2xl py-2.5 text-xs font-bold cursor-pointer"
               >
-                切换副本
+                <Sparkles className="h-3.5 w-3.5" /> 切换副本
               </button>
             </div>
           </div>

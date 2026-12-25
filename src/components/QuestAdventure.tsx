@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BreathDirection, MiddleCMode, UserProgress } from '../types';
+import { BreathDirection, MiddleCMode, Song, UserProgress } from '../types';
 import { computeLevelInfo, QUEST_CHAPTERS, QUESTS, QuestDef } from '../data/quests';
 import { DOUBLE_STOP_PRESETS } from '../data/notationDict';
 import { HarmonicaVisual, JianpuPitchGlyph } from './HarmonicaVisual';
-import { MonsterBattle } from './MonsterBattle';
+import { ArcadeHub } from './ArcadeHub';
 import { audioEngine } from '../engine/audio';
 import { useViewportSize } from '../hooks/useViewportSize';
 import {
@@ -13,10 +13,10 @@ import {
   CheckCircle2,
   ChevronLeft,
   Flame,
+  Gamepad2,
   Music2,
   Play,
   Sparkles,
-  Swords,
   Target,
   Trophy,
   Volume2,
@@ -24,8 +24,10 @@ import {
 
 interface QuestAdventureProps {
   progress: UserProgress;
+  allSongs: Song[];
+  activeSongId?: string;
   middleCMode: MiddleCMode;
-  initialMode?: 'quests' | 'battle';
+  initialMode?: 'quests' | 'arcade';
   onModeHandled?: () => void;
   onCompleteQuest: (quest: QuestDef) => void;
   onEarnXp: (xp: number, triggerConfetti?: boolean) => void;
@@ -81,6 +83,8 @@ const G_SCALE_STEPS = [
 
 export const QuestAdventure: React.FC<QuestAdventureProps> = ({
   progress,
+  allSongs,
+  activeSongId,
   middleCMode,
   initialMode = 'quests',
   onModeHandled,
@@ -89,12 +93,12 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
   onJumpToPracticeSong,
 }) => {
   const vp = useViewportSize();
-  const [academyMode, setAcademyMode] = useState<'quests' | 'battle'>(initialMode);
+  const [academyMode, setAcademyMode] = useState<'quests' | 'arcade'>(initialMode);
   const [activeQuestId, setActiveQuestId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (initialMode === 'battle') {
-      setAcademyMode('battle');
+    if (initialMode === 'arcade') {
+      setAcademyMode('arcade');
       setActiveQuestId(null);
       onModeHandled?.();
     }
@@ -201,12 +205,14 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
     onCompleteQuest(quest);
   };
 
-  // === MONSTER BATTLE RPG ARENA ===
-  if (academyMode === 'battle') {
+  // === ARCADE HUB (RHYTHM CASCADE + ROGUELIKE MONSTER BATTLE) ===
+  if (academyMode === 'arcade') {
     return (
-      <MonsterBattle
+      <ArcadeHub
+        allSongs={allSongs}
+        activeSongId={activeSongId}
         middleCMode={middleCMode}
-        onBack={() => setAcademyMode('quests')}
+        onBackToAcademy={() => setAcademyMode('quests')}
         onEarnXp={onEarnXp}
       />
     );
@@ -244,13 +250,13 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 onClick={() => {
                   audioEngine.unlock();
                   audioEngine.playSfx('click');
-                  setAcademyMode('battle');
+                  setAcademyMode('arcade');
                 }}
                 className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow cursor-pointer shrink-0 whitespace-nowrap"
-                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)' }}
+                style={{ background: 'linear-gradient(135deg, #0284c7 0%, #7c3aed 55%, #f59e0b 100%)' }}
               >
-                <Swords className="h-3 w-3 shrink-0" />
-                音浪打怪
+                <Gamepad2 className="h-3 w-3 shrink-0" />
+                街机厅
               </button>
               <button
                 type="button"
@@ -301,13 +307,13 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                   onClick={() => {
                     audioEngine.unlock();
                     audioEngine.playSfx('click');
-                    setAcademyMode('battle');
+                    setAcademyMode('arcade');
                   }}
                   className="inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-extrabold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
-                  style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)' }}
+                  style={{ background: 'linear-gradient(135deg, #0284c7 0%, #7c3aed 55%, #f59e0b 100%)' }}
                 >
-                  <Swords className="h-3.5 w-3.5 shrink-0" />
-                  音浪打怪 RPG
+                  <Gamepad2 className="h-3.5 w-3.5 shrink-0" />
+                  口琴街机厅
                 </button>
                 <button
                   type="button"

@@ -12,6 +12,7 @@ import {
   Clock,
   Disc3,
   Flame,
+  Gamepad2,
   GraduationCap,
   Library,
   Lightbulb,
@@ -23,7 +24,6 @@ import {
   ShieldCheck,
   Shuffle,
   Sparkles,
-  Swords,
   Trophy,
   X,
 } from 'lucide-react';
@@ -571,17 +571,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               type="button"
               onClick={onOpenBattle}
               className="liquid-glass rounded-2xl p-2 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
-              style={{ borderColor: 'rgba(245, 158, 11, 0.45)' }}
+              style={{ borderColor: 'rgba(124, 58, 237, 0.45)' }}
             >
               <div
                 className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl text-white"
-                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)' }}
+                style={{ background: 'linear-gradient(135deg, #0284c7 0%, #7c3aed 55%, #f59e0b 100%)' }}
               >
-                <Swords className="h-3.5 w-3.5" />
+                <Gamepad2 className="h-3.5 w-3.5" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>RPG 试炼</div>
-                <div className="text-[11px] font-extrabold truncate">音浪打怪</div>
+                <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--blow-color)' }}>口琴街机厅</div>
+                <div className="text-[11px] font-extrabold truncate">音游/打怪</div>
               </div>
             </button>
           </div>
