@@ -2,14 +2,12 @@
 
 # 🎵 半音阶音乐厅 · Chromatic Harmonica Studio
 
-**零基础也能看懂、听得清、跟着吹的 12 孔 C 调半音阶口琴互动跟练 PWA**
+**零基础也能看懂、听得清、跟着吹的 12 孔 C 调半音阶口琴互动跟练应用**
 
 [![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-B45309?style=for-the-badge)](https://biiiikooo.github.io/chromatic-harmonica/)
-[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite PWA](https://img.shields.io/badge/PWA-离线可用-10B981?style=for-the-badge)](https://vite-pwa-org.netlify.app/)
+[![Android APK](https://img.shields.io/badge/安卓纯离线版-下载%20APK-10B981?style=for-the-badge)](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest)
 
-[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📱 下载纯离线安卓 APK](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest) · [📖 极简简谱语法](#五自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码)
+[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📱 下载纯离线安卓 APK](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest) · [📖 极简简谱语法](#四自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码)
 
 </div>
 
@@ -25,7 +23,7 @@
 | **📚 63 首分类曲库** | 覆盖零基础入门、节日庆典（圣诞/春节）、古典与民谣、进阶炫技、基本功专项 5 大分类；分页浏览不卡顿；内置**自写简谱 / 导入 `.txt` 谱子**编辑器（附模板与实时试听） |
 | **🎮 16 关互动学院** | 游戏化闯关学习路径：从「上下小圆点是什么」「有膜无膜怎么选」到「持琴、呼吸、推键黑魔法、12 大调、震音、舌堵双音」，每关自带互动小任务与 XP 徽章 |
 | **📖 零基础图文指南** | 5 章 12 节原创白话图解：手势姿势图解、完整中音阶互动试吹、节拍脚步演示、简谱与五线谱对照、简化版 12 孔音位表、独立节拍器 + 实时音准表、口琴清洁保养 |
-| **🎨 主题与横屏体验** | 支持 **暖纸护眼 / 晴空白天 / 深夜黑夜 / 赛博霓虹** 4 套主题；手机端横屏友好布局，支持添加到主屏幕作为离线 PWA 使用 |
+| **🎨 主题与横屏体验** | 支持 **暖纸护眼 / 晴空白天 / 深夜黑夜 / 赛博霓虹** 4 套主题；提供纯离线安卓横屏 APK（内置全部音色采样，开飞行模式也能吹） |
 
 ---
 
@@ -63,14 +61,17 @@ chromatic-harmonica/
 │   │   ├── usePracticeStats.ts  # 练习时长 / 7 日曲线 / 连胜 / 已学会曲目
 │   │   └── usePomodoro.ts       # 全局练琴番茄钟
 │   └── components/              # 各功能页面组件（主页/练琴台/曲库/学院/指南/设置）
-└── .github/workflows/deploy.yml # GitHub Pages 自动构建与上线流程
+├── android/                     # Capacitor 原生离线安卓工程
+└── .github/workflows/
+    ├── deploy.yml               # GitHub Pages 自动上线
+    └── build-apk.yml            # GitHub 云端自动构建签名离线 APK
 ```
 
 ---
 
 ## 三、以后怎么轻松增删内容？（不用懂复杂代码）
 
-甚至不需要在本地装环境，直接在 GitHub 网页点开对应文件 → 点右上角铅笔图标 ✏️ 修改 → 点 **Commit changes**，等 1 分钟网站就会自动更新！
+甚至不需要在本地装环境，直接在 GitHub 网页点开对应文件 → 点右上角铅笔图标 ✏️ 修改 → 点 **Commit changes**，等 1~2 分钟网站和最新离线安卓 APK 都会自动更新！
 
 ### 1. 加一首新歌或删一首老歌
 打开对应分类文件（例如 `src/data/songs/classic.ts`）：
@@ -110,21 +111,7 @@ chromatic-harmonica/
 
 ---
 
-## 四、GitHub Pages 自动部署（已配好全自动流水线）
-
-仓库里已经写好了 `.github/workflows/deploy.yml`，只需要在 GitHub 网页开启一次开关：
-
-1. 进入本仓库页面 → 点顶部 **Settings** → 左侧点 **Pages**。
-2. 在 **Build and deployment → Source** 下拉框中，选择 **GitHub Actions**。
-3. 点顶部 **Actions** 标签页，等待绿灯完成（约 1 分钟；如果还没触发，点右侧 **Run workflow** 手动点一次）。
-4. 完成后即可通过下方网址随时访问：
-   👉 **https://biiiikooo.github.io/chromatic-harmonica/**
-
-> 以后只要向 `main` 分支提交或在线编辑任何文件，GitHub Actions 都会自动重新构建并发布最新版。
-
----
-
-## 五、自写与导入 `.txt` 简谱语法速查
+## 四、自写与导入 `.txt` 简谱语法速查
 
 在 App 的「**曲库 → 写谱 / 导入**」里可以直接写简谱或导入 `.txt` 文件：
 
@@ -138,49 +125,3 @@ chromatic-harmonica/
 | `-` | 延长 1 拍（`-/ ` 延长半拍） | `5 -`（两拍） |
 | `0` | 休止符（停 1 拍，`0/` 停半拍） | `3 0 5 -` |
 | `\|` | 小节线（方便核对节拍与对准节拍器） | `1 1 5 5 \| 6 6 5 -` |
-
----
-
-## 六、手机下载纯离线安卓 APK 与安装 PWA
-
-### 方式 1：直接下载 100% 纯离线已签名安卓 `.apk`（推荐！）
-仓库已配好 `.github/workflows/build-apk.yml`（基于 Capacitor），每次更新代码后 GitHub 云端会自动打包、完成 Android v1/v2/v3 正式签名并发布到 **Releases**：
-
-👉 **一键下载最新版离线 APK**：https://github.com/Biiiikooo/chromatic-harmonica/releases/latest
-
-- 内置全部 67 个真实乐器 MP3 采样与 63 首曲库，**开飞行模式纯离线可用**；
-- 强制横屏沉浸全屏、防熄屏、支持麦克风音高纠错与调音器；
-- 以后你在 GitHub 网页增删歌后，等约 2 分钟就会自动生成新版 `.apk` 覆盖到上面同一个下载链接。
-
-### 方式 2：手机浏览器直接安装 PWA（iPhone / 安卓通用）
-- **Android（Chrome / Edge）**：用浏览器打开 [在线网址](https://biiiikooo.github.io/chromatic-harmonica/) → 菜单点击 **「安装应用 / 添加到主屏幕」**。
-- **iPhone（Safari）**：打开在线网址 → 底部点 **分享按钮** → **「添加到主屏幕」**。
-
-### 方式 3：本地用 Android Studio 打包（可选）
-```bash
-npm install
-npm run build
-npx cap sync android
-npx cap open android
-```
-在 Android Studio 顶部点击 **Build → Build APK(s)** 即可导出本地安装包。
-
----
-
-## 七、本地开发与构建
-
-需要 Node.js 18+：
-
-```bash
-# 安装依赖
-npm install
-
-# 启动本地开发服务器
-npm run dev
-
-# 打包生产静态文件（输出至 dist/）
-npm run build
-
-# 本地预览打包结果
-npm run preview
-```
