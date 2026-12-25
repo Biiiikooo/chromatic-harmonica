@@ -9,8 +9,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite PWA](https://img.shields.io/badge/PWA-离线可用-10B981?style=for-the-badge)](https://vite-pwa-org.netlify.app/)
 
-[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📖 极简简谱语法](#五自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码) · [📱 打包安卓 APK](#六手机安装-pwa-与打包安卓-apk)
-
+[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📖 极简简谱语法](#五自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码) 
 </div>
 
 ---
