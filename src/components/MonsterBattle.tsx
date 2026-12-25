@@ -20,6 +20,7 @@ import {
   Flame,
   Hand,
   Heart,
+  Infinity as InfinityIcon,
   Mic,
   RotateCcw,
   Shield,
@@ -369,8 +370,15 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     'harmonica_battle_records_v1',
     {}
   );
+  const [endlessBest, setEndlessBest] = useLocalStorage<{
+    bestFloor: number;
+    bestHits: number;
+    bestSpeed: number;
+  }>('harmonica_endless_best_v1', { bestFloor: 0, bestHits: 0, bestSpeed: 1 });
 
   const [activeDungeon, setActiveDungeon] = useState<DungeonDef | null>(null);
+  const [endlessMode, setEndlessMode] = useState(false);
+  const [endlessBonusStacks, setEndlessBonusStacks] = useState(0);
   const [towerFloor, setTowerFloor] = useState(1);
   const [ownedRelics, setOwnedRelics] = useState<RelicId[]>([]);
   const [relicChoices, setRelicChoices] = useState<RelicDef[]>([]);
@@ -384,6 +392,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   // Live Battle State
   const [heroHp, setHeroHp] = useState(HERO_MAX_HP);
   const [monsterHp, setMonsterHp] = useState(180);
+  const [currentMonsterMaxHp, setCurrentMonsterMaxHp] = useState(180);
   const [ultCharge, setUltCharge] = useState(0); // 0..100%
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
@@ -443,15 +452,33 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   }, [micSensitivity]);
 
   const launchFloor = useCallback(
-    (dungeon: DungeonDef, floorNum: number, relics: RelicId[], keepHeroHp?: number) => {
+    (
+      dungeon: DungeonDef,
+      floorNum: number,
+      relics: RelicId[],
+      keepHeroHp?: number,
+      isEndless = false
+    ) => {
+      const scaledMaxHp = isEndless
+        ? Math.round(dungeon.monsterMaxHp * (1 + Math.max(0, floorNum - 1) * 0.16))
+        : dungeon.monsterMaxHp;
       setActiveDungeon(dungeon);
       setTowerFloor(floorNum);
       setHeroHp(keepHeroHp !== undefined ? Math.min(HERO_MAX_HP, keepHeroHp + 20) : HERO_MAX_HP);
-      setMonsterHp(dungeon.monsterMaxHp);
+      setMonsterHp(scaledMaxHp);
+      setCurrentMonsterMaxHp(scaledMaxHp);
       setAegisCharges(relics.includes('holy-aegis') ? 1 : 0);
       setBattleStatus('playing');
       setManualSlide(false);
-      setStatusTip(floorNum > 1 ? `进入第 ${floorNum} 层！HP 回复 +20` : '');
+      setStatusTip(
+        floorNum > 1
+          ? isEndless
+            ? `♾️ 无限第 ${floorNum} 层！速度再加快，HP 回复 +20`
+            : `进入第 ${floorNum} 层！HP 回复 +20`
+          : isEndless
+            ? '♾️ 无限加速模式：每 3 击 & 每层都会越来越快，冲向极限！'
+            : ''
+      );
       setDamagePopup(null);
       turnCountRef.current = 0;
       lastMidiRef.current = null;
@@ -468,9 +495,11 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   );
 
   const startDungeon = useCallback(
-    (dungeon: DungeonDef) => {
+    (dungeon: DungeonDef, asEndless = false) => {
       audioEngine.unlock();
       audioEngine.playSfx('click');
+      setEndlessMode(asEndless);
+      setEndlessBonusStacks(0);
       setOwnedRelics([]);
       setRelicChoices([]);
       setUltCharge(0);
@@ -480,10 +509,15 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
       setMisses(0);
       setReactionSamples([]);
       rewardClaimedRef.current = false;
-      launchFloor(dungeon, dungeon.towerStartFloor || 1, []);
+      launchFloor(dungeon, asEndless ? 1 : dungeon.towerStartFloor || 1, [], undefined, asEndless);
     },
     [launchFloor]
   );
+
+  const endlessSpeedMult = useMemo(() => {
+    if (!endlessMode) return 1;
+    return Math.min(2.8, Number((1 + (towerFloor - 1) * 0.14 + Math.floor(hits / 3) * 0.04).toFixed(2)));
+  }, [endlessMode, towerFloor, hits]);
 
   const handleSelectInputMode = async (mode: 'touch' | 'mic') => {
     setMicError(null);
@@ -546,10 +580,20 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
         });
       } else {
         audioEngine.playCombatSfx('hurt');
-        if (finalHits >= 3) onEarnXp(20, false);
+        if (endlessMode) {
+          const endlessXp = Math.round((towerFloor * 30 + finalHits * 4) * xpMult);
+          onEarnXp(endlessXp, towerFloor >= 4);
+          setEndlessBest((prev) => ({
+            bestFloor: Math.max(prev.bestFloor, towerFloor),
+            bestHits: Math.max(prev.bestHits, finalHits),
+            bestSpeed: Math.max(prev.bestSpeed, endlessSpeedMult),
+          }));
+        } else if (finalHits >= 3) {
+          onEarnXp(20, false);
+        }
       }
     },
-    [hasRelic, onEarnXp, setRecords, towerFloor]
+    [endlessMode, endlessSpeedMult, hasRelic, onEarnXp, setEndlessBest, setRecords, towerFloor]
   );
 
   // Advance to Relic Draft (3-choice Roguelike upgrade) OR Final Victory if Boss defeated!
@@ -562,27 +606,41 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
       samples: number[]
     ) => {
       const curIdx = DUNGEONS.findIndex((d) => d.id === dungeon.id);
-      if (curIdx >= 0 && curIdx < DUNGEONS.length - 1) {
+      if (endlessMode || (curIdx >= 0 && curIdx < DUNGEONS.length - 1)) {
         // Award floor clear XP & open 3-choice Roguelike Relic Draft!
         audioEngine.playSfx('victory');
         onEarnXp(Math.round(dungeon.xpReward * (hasRelic('greedy-xp') ? 1.5 : 1)), false);
+        if (endlessMode) {
+          setEndlessBest((prev) => ({
+            bestFloor: Math.max(prev.bestFloor, towerFloor),
+            bestHits: Math.max(prev.bestHits, finalHits),
+            bestSpeed: Math.max(prev.bestSpeed, endlessSpeedMult),
+          }));
+        }
         setRelicChoices(pickRandomRelics(ownedRelics, 3));
         setBattleStatus('relic-draft');
       } else {
         finalizeRun('victory', dungeon, finalHits, finalMisses, finalMaxCombo, samples);
       }
     },
-    [finalizeRun, hasRelic, onEarnXp, ownedRelics]
+    [endlessMode, endlessSpeedMult, finalizeRun, hasRelic, onEarnXp, ownedRelics, setEndlessBest, towerFloor]
   );
 
   const handlePickRelic = (relic: RelicDef) => {
     if (!activeDungeon) return;
     audioEngine.playSfx('correct');
-    const nextRelics = [...ownedRelics, relic.id];
+    const alreadyOwned = ownedRelics.includes(relic.id);
+    const nextRelics = alreadyOwned ? ownedRelics : [...ownedRelics, relic.id];
+    if (alreadyOwned) {
+      setEndlessBonusStacks((s) => s + 1);
+    }
     setOwnedRelics(nextRelics);
+    const nextFloor = towerFloor + 1;
     const curIdx = DUNGEONS.findIndex((d) => d.id === activeDungeon.id);
-    const nextDungeon = DUNGEONS[Math.min(DUNGEONS.length - 1, curIdx + 1)];
-    launchFloor(nextDungeon, towerFloor + 1, nextRelics, heroHp);
+    const nextDungeon = endlessMode
+      ? DUNGEONS[nextFloor % DUNGEONS.length === 0 ? DUNGEONS.length - 1 : (nextFloor - 1) % DUNGEONS.length]
+      : DUNGEONS[Math.min(DUNGEONS.length - 1, curIdx + 1)];
+    launchFloor(nextDungeon, nextFloor, nextRelics, heroHp, endlessMode);
   };
 
   // Trigger Ultimate Skill (100% Charge!)
@@ -637,7 +695,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     const critThreshold = hasRelic('crit-surge') ? 2 : 3;
     const isCrit = nextCombo >= 3 && nextCombo % critThreshold === 0;
 
-    let dmg = 34 + Math.min(24, nextCombo * 3);
+    let dmg = 34 + Math.min(24, nextCombo * 3) + endlessBonusStacks * 8;
     if (currentTarget.slide && hasRelic('slide-blade')) dmg = Math.round(dmg * 1.65);
     if (isMistActive) dmg = Math.round(dmg * 1.5);
 
@@ -720,11 +778,15 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
     handleMonsterDefeated,
   ]);
 
-  // Countdown loop for monster attack timer
+  // Countdown loop for monster attack timer (accelerates continuously in Endless Turbo Mode!)
   useEffect(() => {
     if (!activeDungeon || battleStatus !== 'playing') return;
-    const baseMs = isParryActive ? 4200 : activeDungeon.attackIntervalMs;
-    const intervalMs = hasRelic('bullet-time') ? Math.round(baseMs * 1.3) : baseMs;
+    const rawBaseMs = isParryActive ? 4200 : activeDungeon.attackIntervalMs;
+    const minSafeMs = activeDungeon.id === 'boss-combo' && !isParryActive ? 3400 : 1750;
+    const speedAdjustedMs = endlessMode
+      ? Math.max(minSafeMs, Math.round(rawBaseMs / endlessSpeedMult))
+      : rawBaseMs;
+    const intervalMs = hasRelic('bullet-time') ? Math.round(speedAdjustedMs * 1.3) : speedAdjustedMs;
 
     const tick = window.setInterval(() => {
       const elapsed = Math.max(0, Date.now() - waveStartTimeRef.current);
@@ -768,6 +830,8 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   }, [
     activeDungeon,
     battleStatus,
+    endlessMode,
+    endlessSpeedMult,
     isParryActive,
     hasRelic,
     aegisCharges,
@@ -896,29 +960,47 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
             </div>
           </div>
 
-          <div className="inline-flex rounded-full bg-black/30 p-0.5 text-[11px] font-bold shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => void handleSelectInputMode('touch')}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 cursor-pointer whitespace-nowrap"
-              style={{
-                backgroundColor: inputMode === 'touch' ? '#ffffff' : 'transparent',
-                color: inputMode === 'touch' ? '#111827' : '#e5e7eb',
-              }}
+              onClick={() => startDungeon(DUNGEONS[0], true)}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-extrabold text-white shadow-lg cursor-pointer transition-transform hover:scale-[1.03] active:scale-95 whitespace-nowrap"
+              style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 55%, #a855f7 100%)' }}
+              title="速度越来越快、层数无上限，冲向极限层数！"
             >
-              <Hand className="h-3 w-3" /> 触屏
+              <InfinityIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>无限加速</span>
+              {endlessBest.bestFloor > 0 && (
+                <span className="rounded-full bg-black/25 px-1.5 py-0.2 text-[9px] tabular-nums">
+                  最高{endlessBest.bestFloor}层
+                </span>
+              )}
             </button>
-            <button
-              type="button"
-              onClick={() => void handleSelectInputMode('mic')}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 cursor-pointer whitespace-nowrap"
-              style={{
-                backgroundColor: inputMode === 'mic' ? '#10b981' : 'transparent',
-                color: '#ffffff',
-              }}
-            >
-              <Mic className="h-3 w-3" /> 麦克风真吹
-            </button>
+
+            <div className="inline-flex rounded-full bg-black/30 p-0.5 text-[11px] font-bold shrink-0">
+              <button
+                type="button"
+                onClick={() => void handleSelectInputMode('touch')}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 cursor-pointer whitespace-nowrap"
+                style={{
+                  backgroundColor: inputMode === 'touch' ? '#ffffff' : 'transparent',
+                  color: inputMode === 'touch' ? '#111827' : '#e5e7eb',
+                }}
+              >
+                <Hand className="h-3 w-3" /> 触屏
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSelectInputMode('mic')}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 cursor-pointer whitespace-nowrap"
+                style={{
+                  backgroundColor: inputMode === 'mic' ? '#10b981' : 'transparent',
+                  color: '#ffffff',
+                }}
+              >
+                <Mic className="h-3 w-3" /> 麦克风真吹
+              </button>
+            </div>
           </div>
         </div>
 
@@ -998,7 +1080,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
   }
 
   // === ACTIVE COMBAT ARENA (1-Screen Fit!) ===
-  const monsterHpPct = Math.max(0, Math.round((monsterHp / activeDungeon.monsterMaxHp) * 100));
+  const monsterHpPct = Math.max(0, Math.round((monsterHp / Math.max(1, currentMonsterMaxHp)) * 100));
   const heroHpPct = Math.max(0, Math.round((heroHp / HERO_MAX_HP) * 100));
   const clampedCents = micPitch ? Math.max(-50, Math.min(50, micPitch.centsOff)) : 0;
 
@@ -1017,9 +1099,18 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
           >
             <ChevronLeft className="h-3.5 w-3.5" /> 副本
           </button>
-          <span className="rounded-md px-1.5 py-0.5 text-[10px] font-extrabold whitespace-nowrap shrink-0" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+          <span className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold whitespace-nowrap shrink-0" style={{ backgroundColor: endlessMode ? 'rgba(168,85,247,0.22)' : 'var(--accent-soft)', color: endlessMode ? '#d8b4fe' : 'var(--accent-text)' }}>
+            {endlessMode && <InfinityIcon className="h-3 w-3" />}
             第 {towerFloor} 层
           </span>
+          {endlessMode && (
+            <span
+              className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums whitespace-nowrap shrink-0 text-white"
+              style={{ background: 'linear-gradient(135deg, #f59e0b, #ef4444)' }}
+            >
+              ⚡ {endlessSpeedMult.toFixed(2)}x
+            </span>
+          )}
           <span className="font-music-serif text-xs sm:text-sm font-bold truncate">
             {activeDungeon.name}
           </span>
@@ -1093,7 +1184,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
 
           <button
             type="button"
-            onClick={() => startDungeon(activeDungeon)}
+            onClick={() => startDungeon(endlessMode ? DUNGEONS[0] : activeDungeon, endlessMode)}
             title="重新开始"
             className="studio-inset flex h-7 w-7 items-center justify-center rounded-full cursor-pointer shrink-0"
           >
@@ -1177,7 +1268,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 {activeDungeon.monsterName}
               </span>
               <span className="tabular-nums opacity-85 shrink-0">
-                {monsterHp}/{activeDungeon.monsterMaxHp}
+                {monsterHp}/{currentMonsterMaxHp}
               </span>
             </div>
             <div className="h-2 w-full rounded-full bg-black/45 overflow-hidden border border-white/15">
@@ -1459,14 +1550,20 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
                 {battleStatus === 'victory' ? <Trophy className="h-6 w-6" /> : <Swords className="h-6 w-6" />}
               </div>
               <h2 className="font-music-serif text-xl font-extrabold">
-                {battleStatus === 'victory' ? '魔王塔全通关！' : `止步第 ${towerFloor} 层…`}
+                {battleStatus === 'victory'
+                  ? '魔王塔全通关！'
+                  : endlessMode
+                    ? `♾️ 无限冲层 · 第 ${towerFloor} 层！`
+                    : `止步第 ${towerFloor} 层…`}
               </h2>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {battleStatus === 'victory'
                   ? `击败 ${activeDungeon.monsterName}！收获遗物 ${ownedRelics.length} 件，战绩已同步总等级`
-                  : hits >= 3
-                    ? '虽败犹荣！获得 +20 XP 参与奖励，再试一次就能拿下！'
-                    : '调整呼吸与孔位，再来挑战一次吧！'}
+                  : endlessMode
+                    ? `最高速度飙升至 ${endlessSpeedMult.toFixed(2)}x · 共命中 ${hits} 次，历史纪录 ${Math.max(endlessBest.bestFloor, towerFloor)} 层！`
+                    : hits >= 3
+                      ? '虽败犹荣！获得 +20 XP 参与奖励，再试一次就能拿下！'
+                      : '调整呼吸与孔位，再来挑战一次吧！'}
               </p>
             </div>
 
@@ -1494,10 +1591,10 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
             <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => startDungeon(DUNGEONS[0])}
+                onClick={() => startDungeon(DUNGEONS[0], endlessMode)}
                 className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-2xl py-2.5 text-xs font-bold cursor-pointer"
               >
-                <Zap className="h-3.5 w-3.5" /> 从1层再爬塔
+                <Zap className="h-3.5 w-3.5" /> {endlessMode ? '再冲无限加速' : '从1层再爬塔'}
               </button>
               <button
                 type="button"

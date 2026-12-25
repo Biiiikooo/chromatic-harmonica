@@ -605,8 +605,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 <Gamepad2 className="h-3.5 w-3.5" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--blow-color)' }}>口琴街机厅</div>
-                <div className="text-[11px] font-extrabold truncate">音游/打怪</div>
+                <div className="text-xs font-extrabold whitespace-nowrap">街机厅</div>
               </div>
             </button>
           </div>
