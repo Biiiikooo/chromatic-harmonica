@@ -184,87 +184,118 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
   // === ADVENTURE MAP VIEW ===
   if (!activeQuest) {
     const visibleChapters = QUEST_CHAPTERS.filter((c) => c.id === chapterFilter);
+    const shortStageLabels = ['零基础', '持琴中音', '音域节奏', '推键大调', '炫技双音'];
+    const isPhoneLand = vp.tier === 'phone-landscape';
 
     return (
       <div className="viewport-fit-height flex flex-col justify-between gap-2 sm:gap-2.5 animate-pop-in">
-        {/* Compact Responsive Hero Banner (never crowds lesson cards on landscape phones!) */}
-        <div className="hero-banner staff-bg-pattern mobile-land-card-pad relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shrink-0">
-          <svg
-            className="mobile-land-hide pointer-events-none absolute -right-8 -top-8 h-48 w-48 opacity-20"
-            viewBox="0 0 200 200"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle cx="100" cy="100" r="88" stroke="white" strokeWidth="1.5" strokeDasharray="6 6" />
-            <circle cx="100" cy="100" r="62" stroke="white" strokeWidth="2" />
-            <circle cx="100" cy="100" r="34" fill="white" fillOpacity="0.2" />
-            <rect x="64" y="88" width="72" height="24" rx="6" stroke="white" strokeWidth="2.5" />
-            <line x1="82" y1="88" x2="82" y2="112" stroke="white" strokeWidth="2" />
-            <line x1="100" y1="88" x2="100" y2="112" stroke="white" strokeWidth="2" />
-            <line x1="118" y1="88" x2="118" y2="112" stroke="white" strokeWidth="2" />
-          </svg>
-
-          <div className="relative z-10 flex items-center justify-between gap-2.5">
-            <div className="min-w-0 space-y-0.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold whitespace-nowrap">
+        {/* Ultra-Compact 1-Row Hero Bar on Phone Landscape (HALF the height!); Concert Banner on Tablet/Desktop */}
+        {isPhoneLand ? (
+          <div className="hero-banner staff-bg-pattern relative overflow-hidden rounded-2xl px-3 py-2 shrink-0 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shrink-0">
                 <Flame className="h-3 w-3 text-amber-300 shrink-0" />
-                <span>Lv.{levelInfo.level} · {levelInfo.title}</span>
-                <span className="opacity-60">|</span>
-                <span className="tabular-nums">
-                  {progress.completedQuests.length} / {QUESTS.length} 课
-                </span>
-              </div>
-              <h1 className="text-sm sm:text-lg font-extrabold tracking-tight truncate">
-                16 关互动闯关 · 下一课《{nextRecommendedQuest.title}》
+                Lv.{levelInfo.level} · {progress.completedQuests.length}/{QUESTS.length}
+              </span>
+              <h1 className="text-xs font-extrabold tracking-tight truncate">
+                下一课《{nextRecommendedQuest.title}》
               </h1>
+              <div className="hidden sm:block w-16 h-1.5 overflow-hidden rounded-full bg-white/20 shrink-0">
+                <div
+                  className="h-full rounded-full bg-white transition-all duration-500"
+                  style={{ width: `${Math.max(6, levelInfo.progressPct)}%` }}
+                />
+              </div>
             </div>
-
             <button
               type="button"
               onClick={() => openQuest(nextRecommendedQuest.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold text-slate-900 shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1 text-[11px] font-bold text-slate-900 shadow cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+              <Sparkles className="h-3 w-3 text-indigo-600 shrink-0" />
               开始第 {nextRecommendedQuest.number} 课
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              <ArrowRight className="h-3 w-3 shrink-0" />
             </button>
           </div>
+        ) : (
+          <div className="hero-banner staff-bg-pattern relative overflow-hidden rounded-3xl p-4 sm:p-5 shrink-0">
+            <svg
+              className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 opacity-20"
+              viewBox="0 0 200 200"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="100" cy="100" r="88" stroke="white" strokeWidth="1.5" strokeDasharray="6 6" />
+              <circle cx="100" cy="100" r="62" stroke="white" strokeWidth="2" />
+              <circle cx="100" cy="100" r="34" fill="white" fillOpacity="0.2" />
+              <rect x="64" y="88" width="72" height="24" rx="6" stroke="white" strokeWidth="2.5" />
+              <line x1="82" y1="88" x2="82" y2="112" stroke="white" strokeWidth="2" />
+              <line x1="100" y1="88" x2="100" y2="112" stroke="white" strokeWidth="2" />
+              <line x1="118" y1="88" x2="118" y2="112" stroke="white" strokeWidth="2" />
+            </svg>
 
-          <div className="relative z-10 mt-1.5 space-y-1">
-            <div className="mobile-land-hide flex justify-between text-[11px] font-medium text-white/80 tabular-nums">
-              <span>当前经验 {progress.xp} XP</span>
-              <span>
-                升级还需 {Math.max(0, levelInfo.nextLevelXp - levelInfo.currentLevelXp)} XP ({levelInfo.progressPct}%)
-              </span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
-              <div
-                className="h-full rounded-full bg-white transition-all duration-500"
-                style={{ width: `${Math.max(4, levelInfo.progressPct)}%` }}
-              />
-            </div>
-          </div>
+            <div className="relative z-10 flex items-center justify-between gap-2.5">
+              <div className="min-w-0 space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap">
+                  <Flame className="h-3 w-3 text-amber-300 shrink-0" />
+                  <span>Lv.{levelInfo.level} · {levelInfo.title}</span>
+                  <span className="opacity-60">|</span>
+                  <span className="tabular-nums">
+                    {progress.completedQuests.length} / {QUESTS.length} 课
+                  </span>
+                </div>
+                <h1 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+                  16 关互动闯关 · 下一课《{nextRecommendedQuest.title}》
+                </h1>
+              </div>
 
-          {progress.unlockedBadges.length > 0 && (
-            <div className="relative z-10 mt-4 flex flex-wrap items-center gap-1.5 pt-3 border-t border-white/15">
-              <span className="text-[11px] font-medium text-white/75 mr-1 inline-flex items-center gap-1">
-                <Award className="h-3.5 w-3.5" /> 徽章
-              </span>
-              {QUESTS.filter((q) => progress.completedQuests.includes(q.id)).map((q) => (
-                <span
-                  key={q.id}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white"
-                >
-                  <Check className="h-3 w-3 text-emerald-300" />
-                  {q.badgeName}
+              <button
+                type="button"
+                onClick={() => openQuest(nextRecommendedQuest.id)}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                开始第 {nextRecommendedQuest.number} 课
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            </div>
+
+            <div className="relative z-10 mt-2 space-y-1">
+              <div className="flex justify-between text-[11px] font-medium text-white/80 tabular-nums">
+                <span>当前经验 {progress.xp} XP</span>
+                <span>
+                  升级还需 {Math.max(0, levelInfo.nextLevelXp - levelInfo.currentLevelXp)} XP ({levelInfo.progressPct}%)
                 </span>
-              ))}
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+                <div
+                  className="h-full rounded-full bg-white transition-all duration-500"
+                  style={{ width: `${Math.max(4, levelInfo.progressPct)}%` }}
+                />
+              </div>
             </div>
-          )}
-        </div>
 
-        {/* Instant Category Stage Switcher */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 shrink-0">
+            {progress.unlockedBadges.length > 0 && (
+              <div className="relative z-10 mt-3 flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-white/15">
+                <span className="text-[11px] font-medium text-white/75 mr-1 inline-flex items-center gap-1">
+                  <Award className="h-3.5 w-3.5" /> 徽章
+                </span>
+                {QUESTS.filter((q) => progress.completedQuests.includes(q.id)).map((q) => (
+                  <span
+                    key={q.id}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                  >
+                    <Check className="h-3 w-3 text-emerald-300" />
+                    {q.badgeName}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Instant Category Stage Switcher — All 5 stages fit side-by-side cleanly on 1 line with ZERO right-edge clipping! */}
+        <div className="grid grid-cols-5 gap-1.5 shrink-0">
           {QUEST_CHAPTERS.map((c, idx) => {
             const active = chapterFilter === c.id;
             const stageQs = QUESTS.filter((q) => q.chapter === c.id);
@@ -274,7 +305,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 key={c.id}
                 type="button"
                 onClick={() => setChapterFilter(c.id)}
-                className="shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1 rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap truncate"
                 style={{
                   background: active ? c.gradient : 'var(--bg-card)',
                   color: active ? '#ffffff' : 'var(--text-secondary)',
@@ -282,11 +313,12 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 }}
               >
                 <span
-                  className="h-1.5 w-1.5 rounded-full"
+                  className="h-1.5 w-1.5 rounded-full shrink-0"
                   style={{ backgroundColor: active ? '#ffffff' : c.accentColor }}
                 />
-                <span>{idx + 1}. {c.title}</span>
-                <span className="opacity-75 text-[10px] tabular-nums">
+                <span className="lg:hidden truncate">{idx + 1}.{shortStageLabels[idx] || c.title}</span>
+                <span className="hidden lg:inline truncate">{idx + 1}. {c.title}</span>
+                <span className="opacity-75 text-[9px] sm:text-[10px] tabular-nums shrink-0">
                   ({cleared}/{stageQs.length})
                 </span>
               </button>

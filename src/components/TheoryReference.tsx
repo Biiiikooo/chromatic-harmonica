@@ -1149,13 +1149,13 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
             };
 
             return (
-              <div className="space-y-3">
-                {/* Clean Selected Cell Readout + View Toggles (NO preachy lecture box!) */}
-                <div className="studio-card rounded-2xl p-4 space-y-3">
+              <div className="space-y-2 sm:space-y-2.5">
+                {/* Clean Selected Cell Readout + View Toggles */}
+                <div className="studio-card mobile-land-card-pad rounded-2xl p-3 sm:p-4 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="font-music-serif text-base font-bold">12 孔 C 调音位表</h2>
-                      <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    <div className="min-w-0">
+                      <h2 className="font-music-serif text-sm sm:text-base font-bold">12 孔 C 调音位表</h2>
+                      <p className="mobile-land-hide text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
                         每 4 孔为一个循环（吹 1-3-5-高1，吸 2-4-6-7），点击任意格子试听并查看同音替代。
                       </p>
                     </div>
@@ -1247,9 +1247,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                   </div>
                 </div>
 
-                {/* Clean 2-Row (Beginner) or 4-Row (Full 48-Note) Interactive Chart */}
-                <div className="studio-card rounded-2xl p-3.5 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                {/* Clean 2-Row (Beginner) or 4-Row (Full 48-Note) Interactive Chart — ZERO horizontal scrollbar on landscape & desktop! */}
+                <div className="studio-card mobile-land-card-pad rounded-2xl p-3 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     <span>点击任意格子发声 · 彩色孔号 1 / 5 / 9 是每组循环起点</span>
                     <div className="flex items-center gap-3">
                       <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-slate-500" />低音 1–4</span>
@@ -1258,11 +1258,11 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                     </div>
                   </div>
 
-                  <div className="w-full overflow-x-auto slim-scroll">
-                    <div className="min-w-[680px] space-y-1.5">
+                  <div className="w-full overflow-x-auto sm:overflow-x-hidden no-scrollbar">
+                    <div className="min-w-[460px] sm:min-w-0 space-y-1">
                       {showSlideRows && (
-                        <div className="grid grid-cols-[68px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                          <span className="text-[11px] font-bold pr-1 text-right" style={{ color: 'var(--slide-color)' }}>
+                        <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                          <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
                             按键吹
                           </span>
                           {LAYOUT_12_HOLE.map((r) => {
@@ -1286,9 +1286,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         </div>
                       )}
 
-                      <div className="grid grid-cols-[68px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                        <span className="text-[11px] font-bold pr-1 text-right" style={{ color: 'var(--blow-color)' }}>
-                          吹气 ↑
+                      <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                        <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--blow-color)' }}>
+                          吹 ↑
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
                           const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'blow' && !selectedChartCell.slide;
@@ -1310,8 +1310,8 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-[68px_repeat(12,minmax(0,1fr))] gap-1 items-center py-0.5">
-                        <span className="text-[11px] font-extrabold pr-1 text-right" style={{ color: 'var(--text-muted)' }}>
+                      <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center py-0.5">
+                        <span className="text-[10px] sm:text-[11px] font-extrabold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                           孔号
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
@@ -1333,9 +1333,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-[68px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                        <span className="text-[11px] font-bold pr-1 text-right" style={{ color: 'var(--draw-color)' }}>
-                          吸气 ↓
+                      <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                        <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--draw-color)' }}>
+                          吸 ↓
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
                           const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'draw' && !selectedChartCell.slide;
@@ -1358,8 +1358,8 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                       </div>
 
                       {showSlideRows && (
-                        <div className="grid grid-cols-[68px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                          <span className="text-[11px] font-bold pr-1 text-right" style={{ color: 'var(--slide-color)' }}>
+                        <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                          <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
                             按键吸
                           </span>
                           {LAYOUT_12_HOLE.map((r) => {

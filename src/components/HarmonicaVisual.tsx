@@ -158,7 +158,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
         {/* Scrollable 12-Hole Brushed Metal Body */}
         <div
           ref={scrollContainerRef}
-          className="mobile-land-harmonica-pad flex-1 min-w-0 overflow-x-auto slim-scroll rounded-l-2xl rounded-r-md p-1.5 sm:p-2"
+          className="mobile-land-harmonica-pad flex-1 min-w-0 overflow-x-auto sm:overflow-x-hidden no-scrollbar rounded-l-2xl rounded-r-md p-1.5 sm:p-2"
           style={{
             background:
               'linear-gradient(180deg, var(--harp-metal-1) 0%, var(--harp-metal-2) 55%, var(--harp-metal-3) 100%)',

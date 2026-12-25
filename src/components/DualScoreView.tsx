@@ -73,10 +73,10 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
   return (
     <div className="studio-card mobile-land-card-pad rounded-2xl p-2 sm:p-2.5">
       {/* Header + Refined 3-in-1 Segmented Switch + Staff Quick Help */}
-      <div className="mb-1 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <div className="mb-1 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1.5 shrink-0">
           <Music2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-          <span className="text-xs font-semibold tracking-tight whitespace-nowrap">互动乐谱</span>
+          <span className="mobile-land-hide text-xs font-semibold tracking-tight whitespace-nowrap">互动乐谱</span>
           <span className="hidden lg:inline text-[11px] whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
             点击音符定位跟吹
           </span>
@@ -141,10 +141,10 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
         </div>
       </div>
 
-      {/* Horizontally Scrollable Score Strip */}
+      {/* Horizontally Scrollable Score Strip (No clunky bottom scrollbar on phones!) */}
       <div
         ref={scrollRef}
-        className="w-full overflow-x-auto slim-scroll rounded-xl border"
+        className={`w-full overflow-x-auto rounded-xl border ${isCompactLandscape ? 'no-scrollbar' : 'slim-scroll'}`}
         style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--staff-bg)' }}
       >
         <div className="inline-block min-w-full">
@@ -229,7 +229,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
                     >
                       <span
                         className={
-                          isUnderlined ? 'border-b-2 border-current pb-0.5' : ''
+                          isUnderlined ? 'shadow-[0_1.5px_0_currentColor]' : ''
                         }
                       >
                         <JianpuPitchGlyph label={note.jianpuDisplay} size={isCompactLandscape ? 'sm' : 'md'} />

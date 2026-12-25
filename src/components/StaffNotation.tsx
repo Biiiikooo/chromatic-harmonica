@@ -76,10 +76,10 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
   const mode = density || (compact ? 'compact' : 'full');
   const isCompact = mode === 'compact';
   const isMedium = mode === 'medium';
-  const staffHeight = isCompact ? 56 : isMedium ? 76 : 96;
-  const lineGap = isCompact ? 5.5 : isMedium ? 6.8 : 8; // px between staff lines
+  const staffHeight = isCompact ? 48 : isMedium ? 74 : 94;
+  const lineGap = isCompact ? 4.8 : isMedium ? 6.6 : 8; // px between staff lines
   const stepPx = lineGap / 2;
-  const bottomLineY = isCompact ? 40 : isMedium ? 53 : 66; // E4 (step 0)
+  const bottomLineY = isCompact ? 34 : isMedium ? 52 : 65; // E4 (step 0)
 
   const totalWidth = Math.max(320, clefAreaWidth + notes.length * noteWidth + 24);
   const stepToY = (step: number) => bottomLineY - step * stepPx;
@@ -115,7 +115,7 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
       <text
         x={isCompact ? 12 : 14}
         y={bottomLineY + (isCompact ? 1 : 2)}
-        fontSize={isCompact ? 33 : isMedium ? 39 : 44}
+        fontSize={isCompact ? 29 : isMedium ? 38 : 44}
         fill="var(--staff-ink)"
         fontFamily="serif"
         style={{ userSelect: 'none' }}
@@ -243,8 +243,8 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                 const displayStep = Math.min(16, Math.max(-4, step));
                 const ny = stepToY(displayStep);
                 const stemDown = displayStep >= 4;
-                const stemOffset = isCompact ? 3.8 : isMedium ? 4.5 : 5.2;
-                const stemLen = isCompact ? 18 : isMedium ? 23 : 28;
+                const stemOffset = isCompact ? 3.5 : isMedium ? 4.5 : 5.2;
+                const stemLen = isCompact ? 15 : isMedium ? 22 : 28;
                 const stemX = stemDown ? cx - stemOffset : cx + stemOffset;
                 const stemY2 = stemDown ? ny + stemLen : ny - stemLen;
 
