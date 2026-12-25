@@ -516,25 +516,27 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                         </div>
 
                         <div>
-                          <h3 className="text-xs sm:text-sm font-bold tracking-tight leading-snug line-clamp-2">
+                          <h3 className="text-xs sm:text-sm font-bold tracking-tight leading-snug">
                             {quest.title}
                           </h3>
                           <p
-                            className="mt-1 text-[11px] sm:text-xs line-clamp-2 leading-snug"
+                            className="mt-1 text-[11px] sm:text-xs leading-snug"
                             style={{ color: 'var(--text-secondary)' }}
                           >
                             {quest.subtitle}
                           </p>
                         </div>
 
-                        {/* Rich Mission Objective Pill (fills card purposefully — zero empty middle void!) */}
-                        <div
-                          className="rounded-xl px-2 py-1.5 text-[10px] leading-snug flex items-start gap-1.5"
-                          style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}
-                        >
-                          <Target className="h-3 w-3 shrink-0 mt-0.5" style={{ color: chap.accentColor }} />
-                          <span className="line-clamp-2">{quest.objective}</span>
-                        </div>
+                        {/* Rich Mission Objective Pill (shown on tablet/desktop where cards have extra vertical space — keeps phone cards spacious with ZERO text truncation!) */}
+                        {!isPhoneLand && (
+                          <div
+                            className="rounded-xl px-2 py-1.5 text-[10px] leading-snug flex items-start gap-1.5"
+                            style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}
+                          >
+                            <Target className="h-3 w-3 shrink-0 mt-0.5" style={{ color: chap.accentColor }} />
+                            <span>{quest.objective}</span>
+                          </div>
+                        )}
 
                         <div
                           className="mt-auto flex items-center justify-between pt-2.5 border-t text-[11px] font-semibold"

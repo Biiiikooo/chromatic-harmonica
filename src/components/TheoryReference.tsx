@@ -434,6 +434,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
   // Staff & beat demo states
   const [selectedPitch, setSelectedPitch] = useState<StaffPitchItem>(INTERACTIVE_STAFF_PITCHES[7]);
+  const [noteSignTab, setNoteSignTab] = useState<'rhythm' | 'signs'>('rhythm');
   const [symbolFilter, setSymbolFilter] = useState<'all' | 'articulation' | 'ornament' | 'dynamics' | 'repeat'>('all');
   const [beatDemoMode, setBeatDemoMode] = useState<'none' | 'one' | 'two' | 'four' | 'half' | 'waltz'>('none');
   const [activeBeatStep, setActiveBeatStep] = useState<number>(0);
@@ -647,32 +648,30 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
   const isOneScreenTopic = activeTopic !== 'symbols';
 
   return (
-    <div className="viewport-fit-height flex flex-col gap-2 animate-pop-in">
-      {/* Mobile Sleek Compact Chapter + Topic Bar (pinned cleanly at top!) */}
-      <div className="lg:hidden shrink-0 flex flex-wrap items-center gap-1.5">
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar snap-x">
-          {DIRECTORY.map((chap) => {
-            const isCur = chap.id === activeChapter.id;
-            return (
-              <button
-                key={chap.id}
-                type="button"
-                onClick={() => setActiveTopic(chap.topics[0].id)}
-                className="shrink-0 snap-start rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap"
-                style={{
-                  background: isCur ? 'var(--accent-grad)' : 'var(--bg-card)',
-                  color: isCur ? 'var(--accent-fg)' : 'var(--text-secondary)',
-                  border: isCur ? '1px solid transparent' : '1px solid var(--border-color)',
-                }}
-              >
-                {chap.title}
-              </button>
-            );
-          })}
-        </div>
+    <div className="viewport-fit-height flex flex-col gap-1.5 sm:gap-2 animate-pop-in">
+      {/* Mobile Sleek Single-Row Chapter + Topic Bar (NEVER wraps to 2 rows and steals vertical height!) */}
+      <div className="lg:hidden shrink-0 flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar snap-x py-0.5">
+        {DIRECTORY.map((chap) => {
+          const isCur = chap.id === activeChapter.id;
+          return (
+            <button
+              key={chap.id}
+              type="button"
+              onClick={() => setActiveTopic(chap.topics[0].id)}
+              className="shrink-0 snap-start rounded-full px-2 py-0.5 text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap"
+              style={{
+                background: isCur ? 'var(--accent-grad)' : 'var(--bg-card)',
+                color: isCur ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                border: isCur ? '1px solid transparent' : '1px solid var(--border-color)',
+              }}
+            >
+              {chap.title}
+            </button>
+          );
+        })}
         {activeChapter.topics.length > 1 && (
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar snap-x">
-            <span className="hidden sm:inline text-xs opacity-35 px-0.5">|</span>
+          <>
+            <span className="shrink-0 text-xs opacity-35 px-0.5">|</span>
             {activeChapter.topics.map((t) => {
               const active = activeTopic === t.id;
               return (
@@ -680,7 +679,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setActiveTopic(t.id)}
-                  className="shrink-0 snap-start rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-all whitespace-nowrap"
+                  className="shrink-0 snap-start rounded-full px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-all whitespace-nowrap"
                   style={{
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-elevated)',
                     color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
@@ -691,7 +690,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 </button>
               );
             })}
-          </div>
+          </>
         )}
       </div>
 
@@ -727,10 +726,10 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
           ))}
         </aside>
 
-        {/* Right Focused Topic Content (Locked zero-scroll on 1-screen topics; smooth scroll on long articles!) */}
+        {/* Right Focused Topic Content (Zero visible scrollbar on touch; NEVER hard-clips text on enlarged Android fonts!) */}
         <div
-          className={`min-w-0 min-h-0 space-y-2.5 sm:space-y-3 ${
-            isOneScreenTopic ? 'sm:overflow-hidden' : 'overflow-y-auto slim-scroll pr-0.5'
+          className={`min-w-0 min-h-0 space-y-2 sm:space-y-2.5 overflow-y-auto ${
+            isOneScreenTopic ? 'no-scrollbar' : 'slim-scroll pr-0.5'
           }`}
         >
           {/* === TOPIC 1: INTRO === */}
@@ -996,29 +995,29 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
           {/* === TOPIC 6: JIANPU DOTS & SHORT INTERACTIVE STAFF PITCH (1-Screen Zero-Scroll!) === */}
           {activeTopic === 'staff' && (
             <div className="space-y-2">
-              {/* Compact 1-row Jianpu dots bar */}
-              <div className="studio-card mobile-land-card-pad rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-music-serif text-xs sm:text-sm font-bold shrink-0">简谱高低音圆点</span>
-                <div className="grid grid-cols-3 gap-1.5 flex-1 min-w-[260px] text-[10px] sm:text-xs">
-                  <div className="rounded-lg px-2 py-1 text-center truncate" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    <strong>下加点 5̣</strong> · 低音 1–4孔
+              {/* Compact 1-row Jianpu dots bar — NO truncation! */}
+              <div className="studio-card mobile-land-card-pad rounded-2xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5">
+                <span className="font-music-serif text-xs sm:text-sm font-bold shrink-0">简谱高低音</span>
+                <div className="grid grid-cols-3 gap-1.5 flex-1 min-w-[240px] text-[10px] sm:text-xs">
+                  <div className="rounded-lg px-1.5 py-1 text-center" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <strong>下点 5̣</strong> 低音1–4孔
                   </div>
-                  <div className="rounded-lg px-2 py-1 text-center truncate" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    <strong>无圆点 5</strong> · 中音 5–8孔
+                  <div className="rounded-lg px-1.5 py-1 text-center" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <strong>无点 5</strong> 中音5–8孔
                   </div>
-                  <div className="rounded-lg px-2 py-1 text-center truncate" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    <strong>上加点 5̇</strong> · 高音 9–12孔
+                  <div className="rounded-lg px-1.5 py-1 text-center" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <strong>上点 5̇</strong> 高音9–12孔
                   </div>
                 </div>
               </div>
 
               {/* Compact Shorter Interactive Staff Pitch Clicker (Zero Horizontal/Vertical Scroll!) */}
-              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 sm:p-3.5 space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-2.5 sm:p-3.5 space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <div className="flex items-baseline gap-2 min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
                     <h2 className="text-xs sm:text-sm font-bold shrink-0">五线谱音高对照</h2>
-                    <span className="text-[10px] sm:text-xs truncate" style={{ color: 'var(--text-muted)' }}>
-                      下加一线=低音1，第三间=中音1，点击音符试听
+                    <span className="text-[10px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
+                      下加一线=低音1 · 第三间=中音1 · 点击试听
                     </span>
                   </div>
                   <div
@@ -1028,7 +1027,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                       color: selectedPitch.breath === 'blow' ? 'var(--blow-color)' : 'var(--draw-color)',
                     }}
                   >
-                    <Volume2 className="h-3 w-3" />
+                    <Volume2 className="h-3 w-3 shrink-0" />
                     <span>
                       {selectedPitch.noteName} · 简谱 {selectedPitch.jianpu} · {selectedPitch.positionText} → {selectedPitch.holeText}
                     </span>
@@ -1096,41 +1095,68 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
             </div>
           )}
 
-          {/* === TOPIC 6B: NOTE SHAPES (全音符~附点) & CLEF/SIGNS (高音谱号~拍号) — Dedicated 1-Screen View! === */}
+          {/* === TOPIC 6B: NOTE SHAPES (全音符~附点) & CLEF/SIGNS (高音谱号~拍号) — Spacious 6-Card Split on Mobile (ZERO Truncation!) & Full 12-Card View on Desktop! === */}
           {activeTopic === 'notesigns' && (
-            <div className="space-y-1.5 lg:space-y-2.5">
-              {/* Crucial Beginner Tip: Stem-Up vs Stem-Down mean the EXACT same thing! */}
-              <div
-                className="studio-card rounded-xl px-2.5 py-1.5 text-[10px] lg:text-xs flex flex-wrap items-center justify-between gap-1.5"
-                style={{ backgroundColor: 'var(--accent-soft)', borderColor: 'var(--accent)' }}
-              >
-                <span style={{ color: 'var(--text-primary)' }}>
-                  <strong style={{ color: 'var(--accent-text)' }}>💡 竖杠朝上还是朝下都一样！</strong> 音高画在第三线以上时，为了不戳出五线谱，竖杠会自动朝下画、小尾巴依然朝右弯，时长和朝上完全相同（点击音符卡片可试听）
-                </span>
+            <div className="space-y-2">
+              {/* Top Switcher Bar (Mobile/Tablet switches cleanly between 6 Note Shapes & 6 Clefs/Signs so EVERY single word shows 100% in full!) */}
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="lg:hidden inline-flex rounded-full p-0.5 text-[11px] font-bold shrink-0" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
+                  <button
+                    type="button"
+                    onClick={() => setNoteSignTab('rhythm')}
+                    className="rounded-full px-3 py-1 cursor-pointer transition-all"
+                    style={{
+                      background: noteSignTab === 'rhythm' ? 'var(--accent-grad)' : 'transparent',
+                      color: noteSignTab === 'rhythm' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    音符时值 (6)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNoteSignTab('signs')}
+                    className="rounded-full px-3 py-1 cursor-pointer transition-all"
+                    style={{
+                      background: noteSignTab === 'signs' ? 'var(--accent-grad)' : 'transparent',
+                      color: noteSignTab === 'signs' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    高音谱号与记号 (6)
+                  </button>
+                </div>
+
+                <div
+                  className="flex-1 min-w-[220px] rounded-xl px-2.5 py-1 text-[10px] sm:text-[11px] leading-snug"
+                  style={{ backgroundColor: 'var(--accent-soft)', border: '1px solid var(--accent)', color: 'var(--text-primary)' }}
+                >
+                  <strong style={{ color: 'var(--accent-text)' }}>💡 竖杠朝上/朝下一样：</strong>
+                  高音画在第三线以上时竖杠自动朝下、小尾巴仍朝右弯，时长完全相同（点卡片可试听）
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:gap-2.5">
+              {/* 6 Rhythm Note Cards — ZERO line-clamp, ZERO truncation! */}
+              <div className={`${noteSignTab === 'rhythm' ? 'grid' : 'hidden lg:grid'} grid-cols-2 sm:grid-cols-3 gap-2`}>
                 {RHYTHM_GLYPHS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handlePreviewRhythm(item)}
-                    className="studio-card rounded-xl lg:rounded-2xl p-2 lg:p-3 text-left flex items-center gap-2 cursor-pointer hover:brightness-105"
+                    className="studio-card rounded-2xl p-2.5 lg:p-3 text-left flex items-start gap-2 cursor-pointer hover:brightness-105"
                   >
-                    <div className="rounded-lg p-0.5 shrink-0" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <div className="rounded-lg p-0.5 shrink-0 mt-0.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
                       <MiniRhythmSvg kind={item.id} />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[11px] lg:text-xs font-bold truncate">{item.name}</span>
-                        <span className="rounded-full px-1.5 py-0.5 text-[9px] lg:text-[10px] font-bold shrink-0" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
+                        <span className="text-xs font-bold">{item.name}</span>
+                        <span className="rounded-full px-1.5 py-0.5 text-[10px] font-bold shrink-0" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                           {item.beatsLabel}
                         </span>
                       </div>
-                      <div className="text-[9px] lg:text-[10px] font-mono truncate" style={{ color: 'var(--text-muted)' }}>
+                      <div className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
                         简谱：{item.jianpuEquiv}
                       </div>
-                      <p className="text-[10px] lg:text-[11px] leading-tight line-clamp-1 lg:line-clamp-2 mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                      <p className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
                         {item.plainDesc}
                       </p>
                     </div>
@@ -1138,15 +1164,16 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 ))}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:gap-2.5">
+              {/* 6 Essential Clef & Sign Cards — ZERO line-clamp, ZERO truncation! */}
+              <div className={`${noteSignTab === 'signs' ? 'grid' : 'hidden lg:grid'} grid-cols-2 sm:grid-cols-3 gap-2`}>
                 {ESSENTIAL_STAFF_SIGNS.map((item) => (
-                  <div key={item.name} className="studio-card rounded-xl lg:rounded-2xl p-2 lg:p-3 flex items-center gap-2">
-                    <div className="flex h-8 min-w-[34px] lg:h-10 lg:min-w-[42px] shrink-0 items-center justify-center rounded-lg px-1 text-xs lg:text-sm font-bold font-music-serif" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
+                  <div key={item.name} className="studio-card rounded-2xl p-2.5 lg:p-3 flex items-start gap-2.5">
+                    <div className="flex h-9 min-w-[38px] lg:h-10 lg:min-w-[42px] shrink-0 items-center justify-center rounded-xl px-1.5 text-xs lg:text-sm font-bold font-music-serif" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
                       {item.symbol}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[11px] lg:text-xs font-bold truncate">{item.name}</div>
-                      <p className="text-[10px] lg:text-[11px] leading-tight line-clamp-2 mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="text-xs font-bold">{item.name}</div>
+                      <p className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
                         {item.desc}
                       </p>
                     </div>
