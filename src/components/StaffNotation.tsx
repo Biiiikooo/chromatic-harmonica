@@ -243,10 +243,14 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                 const displayStep = Math.min(16, Math.max(-4, step));
                 const ny = stepToY(displayStep);
                 const stemDown = displayStep >= 4;
-                const stemOffset = isCompact ? 3.5 : isMedium ? 4.5 : 5.2;
-                const stemLen = isCompact ? 15 : isMedium ? 22 : 28;
+                const stemOffset = isCompact ? 3.8 : isMedium ? 4.6 : 5.4;
+                const baseStemLen = isCompact ? 18 : isMedium ? 24 : 28;
+                const stemLen = isSixteenth ? baseStemLen + (isCompact ? 2 : 3) : baseStemLen;
                 const stemX = stemDown ? cx - stemOffset : cx + stemOffset;
                 const stemY2 = stemDown ? ny + stemLen : ny - stemLen;
+                const flagW = isCompact ? 6.5 : isMedium ? 8.0 : 9.2;
+                const flagH = isCompact ? 8.2 : isMedium ? 11.0 : 13.0;
+                const flagGap = isCompact ? 4.0 : isMedium ? 5.2 : 6.0;
 
                 // Ledger lines below step 0: -2, -4...
                 const ledgerLines: number[] = [];
@@ -277,11 +281,12 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                       />
                     ))}
 
-                    {/* Accidental (# / b) */}
+                    {/* Accidental (# / b) — right-aligned cleanly clear of the notehead */}
                     {accidental && (
                       <text
-                        x={cx - (isCompact ? 11.5 : isMedium ? 13 : 15)}
+                        x={cx - (isCompact ? 6.2 : isMedium ? 7.5 : 8.8)}
                         y={ny + (isCompact ? 3.2 : 4)}
+                        textAnchor="end"
                         fontSize={isCompact ? 10.5 : isMedium ? 12 : 13}
                         fontWeight="bold"
                         fill={note.slide ? 'var(--slide-color)' : inkColor}
@@ -314,17 +319,17 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                       />
                     )}
 
-                    {/* Eighth / Sixteenth Flag */}
+                    {/* Eighth / Sixteenth Flag (proportional sleek musical tail — never loops back into notehead!) */}
                     {(isEighth || isSixteenth) && (
                       <path
                         d={
                           stemDown
-                            ? `M ${stemX} ${stemY2} C ${stemX + 8} ${stemY2 - 4}, ${stemX + 10} ${stemY2 - 12}, ${stemX + 4} ${stemY2 - 17}`
-                            : `M ${stemX} ${stemY2} C ${stemX + 8} ${stemY2 + 4}, ${stemX + 10} ${stemY2 + 12}, ${stemX + 4} ${stemY2 + 17}`
+                            ? `M ${stemX} ${stemY2} C ${stemX + flagW * 0.45} ${stemY2 - flagH * 0.32}, ${stemX + flagW} ${stemY2 - flagH * 0.65}, ${stemX + flagW * 0.72} ${stemY2 - flagH}`
+                            : `M ${stemX} ${stemY2} C ${stemX + flagW * 0.45} ${stemY2 + flagH * 0.32}, ${stemX + flagW} ${stemY2 + flagH * 0.65}, ${stemX + flagW * 0.72} ${stemY2 + flagH}`
                         }
                         fill="none"
                         stroke={inkColor}
-                        strokeWidth={1.8}
+                        strokeWidth={isCompact ? 1.55 : 1.8}
                         strokeLinecap="round"
                       />
                     )}
@@ -332,12 +337,12 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                       <path
                         d={
                           stemDown
-                            ? `M ${stemX} ${stemY2 - 6} C ${stemX + 8} ${stemY2 - 10}, ${stemX + 10} ${stemY2 - 18}, ${stemX + 4} ${stemY2 - 22}`
-                            : `M ${stemX} ${stemY2 + 6} C ${stemX + 8} ${stemY2 + 10}, ${stemX + 10} ${stemY2 + 18}, ${stemX + 4} ${stemY2 + 22}`
+                            ? `M ${stemX} ${stemY2 - flagGap} C ${stemX + flagW * 0.45} ${stemY2 - flagGap - flagH * 0.32}, ${stemX + flagW} ${stemY2 - flagGap - flagH * 0.65}, ${stemX + flagW * 0.72} ${stemY2 - flagGap - flagH}`
+                            : `M ${stemX} ${stemY2 + flagGap} C ${stemX + flagW * 0.45} ${stemY2 + flagGap + flagH * 0.32}, ${stemX + flagW} ${stemY2 + flagGap + flagH * 0.65}, ${stemX + flagW * 0.72} ${stemY2 + flagGap + flagH}`
                         }
                         fill="none"
                         stroke={inkColor}
-                        strokeWidth={1.8}
+                        strokeWidth={isCompact ? 1.55 : 1.8}
                         strokeLinecap="round"
                       />
                     )}

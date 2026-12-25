@@ -208,32 +208,75 @@ const MiniRhythmSvg: React.FC<{ kind: RhythmGlyphDef['id'] }> = ({ kind }) => {
   const hasOneFlag = kind === 'eighth' || kind === 'sixteenth';
   const hasTwoFlags = kind === 'sixteenth';
   const hasDot = kind === 'dotted';
+  const showDualDirection = kind === 'half' || kind === 'quarter' || kind === 'eighth' || kind === 'sixteenth';
+
+  if (showDualDirection) {
+    // Show BOTH stem-up (low/mid note) and stem-down (high note) side-by-side so beginners recognize both instantly!
+    return (
+      <svg width="44" height="32" viewBox="0 0 68 48" className="shrink-0" aria-hidden="true">
+        {[16, 24, 32].map((y) => (
+          <line key={y} x1="2" y1={y} x2="66" y2={y} stroke="var(--staff-line)" strokeWidth="1" opacity="0.45" />
+        ))}
+        {/* Left: Stem UP */}
+        <ellipse
+          cx="16"
+          cy="33"
+          rx="5.2"
+          ry="3.8"
+          transform="rotate(-18 16 33)"
+          fill={hollow ? 'var(--bg-card-solid)' : 'var(--accent)'}
+          stroke="var(--accent)"
+          strokeWidth={hollow ? '2.1' : '1'}
+        />
+        <line x1="20.8" y1="32" x2="20.8" y2="7" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+        {hasOneFlag && (
+          <path d="M 20.8 7 C 25 10.5, 29.5 14, 27 18.5" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+        )}
+        {hasTwoFlags && (
+          <path d="M 20.8 13 C 25 16.5, 29.5 20, 27 24.5" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+        )}
+
+        {/* Right: Stem DOWN (high note) */}
+        <ellipse
+          cx="49"
+          cy="15"
+          rx="5.2"
+          ry="3.8"
+          transform="rotate(-18 49 15)"
+          fill={hollow ? 'var(--bg-card-solid)' : 'var(--accent)'}
+          stroke="var(--accent)"
+          strokeWidth={hollow ? '2.1' : '1'}
+        />
+        <line x1="44.2" y1="16" x2="44.2" y2="41" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+        {hasOneFlag && (
+          <path d="M 44.2 41 C 48.4 37.5, 52.9 34, 50.4 29.5" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+        )}
+        {hasTwoFlags && (
+          <path d="M 44.2 35 C 48.4 31.5, 52.9 28, 50.4 23.5" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+        )}
+      </svg>
+    );
+  }
 
   return (
-    <svg width="36" height="30" viewBox="0 0 56 48" className="shrink-0" aria-hidden="true">
-      {[18, 26, 34].map((y) => (
-        <line key={y} x1="4" y1={y} x2="52" y2={y} stroke="var(--staff-line)" strokeWidth="1" opacity="0.45" />
+    <svg width="44" height="32" viewBox="0 0 68 48" className="shrink-0" aria-hidden="true">
+      {[16, 24, 32].map((y) => (
+        <line key={y} x1="2" y1={y} x2="66" y2={y} stroke="var(--staff-line)" strokeWidth="1" opacity="0.45" />
       ))}
       <ellipse
-        cx="24"
-        cy="30"
-        rx="6"
-        ry="4.3"
-        transform="rotate(-18 24 30)"
+        cx="31"
+        cy="31"
+        rx="5.8"
+        ry="4.1"
+        transform="rotate(-18 31 31)"
         fill={hollow ? 'var(--bg-card-solid)' : 'var(--accent)'}
         stroke="var(--accent)"
         strokeWidth={hollow ? '2.2' : '1.2'}
       />
       {hasStem && (
-        <line x1="29.5" y1="29" x2="29.5" y2="7" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
+        <line x1="36.2" y1="30" x2="36.2" y2="7" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
       )}
-      {hasOneFlag && (
-        <path d="M 29.5 7 C 37 11, 39 18, 34 23" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
-      )}
-      {hasTwoFlags && (
-        <path d="M 29.5 13 C 37 17, 39 24, 34 29" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
-      )}
-      {hasDot && <circle cx="36" cy="30" r="2.3" fill="var(--accent)" />}
+      {hasDot && <circle cx="43" cy="31" r="2.4" fill="var(--accent)" />}
     </svg>
   );
 };
@@ -1055,7 +1098,17 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
           {/* === TOPIC 6B: NOTE SHAPES (全音符~附点) & CLEF/SIGNS (高音谱号~拍号) — Dedicated 1-Screen View! === */}
           {activeTopic === 'notesigns' && (
-            <div className="space-y-2">
+            <div className="space-y-1.5 lg:space-y-2.5">
+              {/* Crucial Beginner Tip: Stem-Up vs Stem-Down mean the EXACT same thing! */}
+              <div
+                className="studio-card rounded-xl px-2.5 py-1.5 text-[10px] lg:text-xs flex flex-wrap items-center justify-between gap-1.5"
+                style={{ backgroundColor: 'var(--accent-soft)', borderColor: 'var(--accent)' }}
+              >
+                <span style={{ color: 'var(--text-primary)' }}>
+                  <strong style={{ color: 'var(--accent-text)' }}>💡 竖杠朝上还是朝下都一样！</strong> 音高画在第三线以上时，为了不戳出五线谱，竖杠会自动朝下画、小尾巴依然朝右弯，时长和朝上完全相同（点击音符卡片可试听）
+                </span>
+              </div>
+
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:gap-2.5">
                 {RHYTHM_GLYPHS.map((item) => (
                   <button
