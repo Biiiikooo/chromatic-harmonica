@@ -184,9 +184,9 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
     const visibleChapters = QUEST_CHAPTERS.filter((c) => c.id === chapterFilter);
 
     return (
-      <div className="space-y-2.5 sm:space-y-3 animate-pop-in">
+      <div className="viewport-fit-height flex flex-col justify-between gap-2 sm:gap-2.5 animate-pop-in">
         {/* Compact Responsive Hero Banner (never crowds lesson cards on landscape phones!) */}
-        <div className="hero-banner staff-bg-pattern mobile-land-card-pad relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5">
+        <div className="hero-banner staff-bg-pattern mobile-land-card-pad relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shrink-0">
           <svg
             className="mobile-land-hide pointer-events-none absolute -right-8 -top-8 h-48 w-48 opacity-20"
             viewBox="0 0 200 200"
@@ -262,7 +262,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
         </div>
 
         {/* Instant Category Stage Switcher */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 shrink-0">
           {QUEST_CHAPTERS.map((c, idx) => {
             const active = chapterFilter === c.id;
             const stageQs = QUESTS.filter((q) => q.chapter === c.id);
@@ -292,8 +292,8 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
           })}
         </div>
 
-        {/* 5 Stages Roadmap */}
-        <div className="space-y-2.5">
+        {/* 5 Stages Roadmap (stretches cleanly to fill remaining viewport height with zero dead bottom void!) */}
+        <div className="sm:flex-1 sm:min-h-0 flex flex-col">
           {visibleChapters.map((chap) => {
             const chapterQuests = QUESTS.filter((q) => q.chapter === chap.id);
             const clearedCount = chapterQuests.filter((q) =>
@@ -301,7 +301,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
             ).length;
 
             return (
-              <section key={chap.id} className="space-y-2">
+              <section key={chap.id} className="sm:flex-1 sm:min-h-0 flex flex-col gap-2">
                 <div className="mobile-land-hide flex items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -344,7 +344,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 </div>
 
                 <div
-                  className={`grid gap-2 ${
+                  className={`sm:flex-1 grid gap-2.5 ${
                     chapterQuests.length === 4
                       ? 'grid-cols-2 sm:grid-cols-4'
                       : 'grid-cols-1 sm:grid-cols-3'

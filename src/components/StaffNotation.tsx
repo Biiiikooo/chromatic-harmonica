@@ -71,10 +71,10 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
   clefAreaWidth = 54,
   compact = false,
 }) => {
-  const staffHeight = compact ? 68 : 112;
-  const lineGap = compact ? 6 : 9; // px between staff lines
+  const staffHeight = compact ? 56 : 112;
+  const lineGap = compact ? 5.5 : 9; // px between staff lines
   const stepPx = lineGap / 2;
-  const bottomLineY = compact ? 48 : 76; // E4 (step 0)
+  const bottomLineY = compact ? 40 : 76; // E4 (step 0)
 
   const totalWidth = Math.max(320, clefAreaWidth + notes.length * noteWidth + 24);
   const stepToY = (step: number) => bottomLineY - step * stepPx;
@@ -108,9 +108,9 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
 
       {/* Treble Clef Glyph */}
       <text
-        x={14}
-        y={bottomLineY + 2}
-        fontSize={50}
+        x={compact ? 12 : 14}
+        y={bottomLineY + (compact ? 1 : 2)}
+        fontSize={compact ? 33 : 50}
         fill="var(--staff-ink)"
         fontFamily="serif"
         style={{ userSelect: 'none' }}
@@ -238,8 +238,10 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                 const displayStep = Math.min(16, Math.max(-4, step));
                 const ny = stepToY(displayStep);
                 const stemDown = displayStep >= 4;
-                const stemX = stemDown ? cx - 5.2 : cx + 5.2;
-                const stemY2 = stemDown ? ny + 28 : ny - 28;
+                const stemOffset = compact ? 3.8 : 5.2;
+                const stemLen = compact ? 18 : 28;
+                const stemX = stemDown ? cx - stemOffset : cx + stemOffset;
+                const stemY2 = stemDown ? ny + stemLen : ny - stemLen;
 
                 // Ledger lines below step 0: -2, -4...
                 const ledgerLines: number[] = [];
@@ -273,9 +275,9 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                     {/* Accidental (# / b) */}
                     {accidental && (
                       <text
-                        x={cx - 15}
-                        y={ny + 4}
-                        fontSize={13}
+                        x={cx - (compact ? 11.5 : 15)}
+                        y={ny + (compact ? 3.2 : 4)}
+                        fontSize={compact ? 10.5 : 13}
                         fontWeight="bold"
                         fill={note.slide ? 'var(--slide-color)' : inkColor}
                       >
@@ -287,12 +289,12 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
                     <ellipse
                       cx={cx}
                       cy={ny}
-                      rx={5.8}
-                      ry={4.2}
+                      rx={compact ? 4.3 : 5.8}
+                      ry={compact ? 3.1 : 4.2}
                       transform={`rotate(-18 ${cx} ${ny})`}
                       fill={isWhole || isHalf ? 'var(--staff-bg)' : inkColor}
                       stroke={inkColor}
-                      strokeWidth={isWhole || isHalf ? 2 : 1.2}
+                      strokeWidth={isWhole || isHalf ? (compact ? 1.6 : 2) : 1.2}
                     />
 
                     {/* Stem (not for whole notes) */}

@@ -295,7 +295,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col gap-1.5 sm:gap-2 desktop-fit-height animate-pop-in">
+    <div className="relative flex flex-col justify-between gap-1.5 sm:gap-2 viewport-fit-height animate-pop-in">
       {/* Gentle Portrait-Only Rotate Hint */}
       {!dismissRotateTip && !landscapeFocus && (
         <div
@@ -867,8 +867,8 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         />
       </div>
 
-      {/* Synchronized Sheet Music Score (Always sits cleanly BELOW Harmonica — NEVER overlaps!) */}
-      <div className="shrink-0 lg:flex-1 flex flex-col">
+      {/* Synchronized Sheet Music Score (Always sits cleanly BELOW Harmonica — fits 100% on 1 screen!) */}
+      <div className="shrink-0 flex flex-col">
         <DualScoreView
           notes={resolvedNotes}
           currentIndex={player.currentIndex}

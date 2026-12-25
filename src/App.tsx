@@ -283,10 +283,10 @@ export default function App() {
       {/* SEAMLESS FULL-BLEED LEFT RAIL (Background extends flush under front camera cutout — ZERO black bar!
           5 tabs symmetrically centered around 主页 + balanced Settings button!) */}
       <aside
-        className="mobile-land-rail hidden sm:flex shrink-0 flex-col items-center justify-evenly border-r backdrop-blur-xl z-30 py-2 pr-1.5"
+        className="mobile-land-rail hidden sm:flex shrink-0 flex-col items-center justify-evenly border-r backdrop-blur-xl z-30 py-2 pr-1"
         style={{
-          paddingLeft: 'calc(6px + var(--cutout-left, 0px))',
-          width: 'calc(60px + var(--cutout-left, 0px))',
+          paddingLeft: 'calc(4px + var(--cutout-left, 0px))',
+          width: 'calc(54px + var(--cutout-left, 0px))',
           backgroundColor: 'color-mix(in srgb, var(--bg-card-solid) 92%, transparent)',
           borderColor: 'var(--border-color)',
         }}
@@ -394,8 +394,8 @@ export default function App() {
       >
         <div
           className={`mx-auto w-full max-w-6xl ${
-            activeTab === 'home' || activeTab === 'practice' || activeTab === 'library'
-              ? 'desktop-fit-height flex flex-col'
+            activeTab === 'home' || activeTab === 'practice' || activeTab === 'library' || activeTab === 'quests'
+              ? 'viewport-fit-height flex flex-col'
               : ''
           }`}
         >

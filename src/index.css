@@ -381,14 +381,22 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
   --cutout-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Lock 1-screen height ONLY on tall desktop/tablet screens (NEVER crush short landscape phones!) */
+/* Fill exact 1-screen height on both Landscape Phones & Desktop so there is NEVER dead bottom void! */
+@media (min-width: 640px) {
+  .viewport-fit-height {
+    min-height: 100%;
+    height: 100%;
+  }
+}
+
+/* Lock 1-screen height ONLY on tall desktop/tablet screens (legacy helper) */
 @media (min-width: 1024px) and (min-height: 640px) {
   .desktop-fit-height {
     height: 100%;
   }
 }
 
-/* True Mobile Landscape Concert Optimization (fits EVERY page cleanly on 1 screen!) */
+/* True Mobile Landscape Concert Optimization (fits EVERY page cleanly on 1 screen from 350px+ height!) */
 @media (orientation: landscape) and (max-height: 540px) {
   .landscape-hide-mobile,
   .mobile-land-hide {
@@ -401,14 +409,14 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
     height: 2.5rem !important;
   }
   .landscape-compact-main {
-    padding-top: 0.3rem !important;
-    padding-bottom: 0.3rem !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
     padding-left: 0.5rem !important;
     padding-right: max(0.5rem, var(--cutout-right, 0px)) !important;
   }
   .mobile-land-rail {
-    padding-top: 0.25rem !important;
-    padding-bottom: 0.25rem !important;
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
   }
   .mobile-land-flip-digit {
     height: 2.6rem !important;
@@ -417,24 +425,24 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
     border-radius: 0.7rem !important;
   }
   .mobile-land-card-pad {
-    padding: 0.38rem 0.6rem !important;
+    padding: 0.32rem 0.55rem !important;
   }
   .mobile-land-harmonica-pad {
-    padding: 0.28rem 0.45rem !important;
+    padding: 0.22rem 0.4rem !important;
   }
   .mobile-land-hole-btn {
-    padding-top: 0.12rem !important;
-    padding-bottom: 0.12rem !important;
+    padding-top: 0.08rem !important;
+    padding-bottom: 0.08rem !important;
   }
   .mobile-land-slide-btn {
-    padding-top: 0.45rem !important;
-    padding-bottom: 0.45rem !important;
-    padding-left: 0.4rem !important;
-    padding-right: 0.4rem !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+    padding-left: 0.38rem !important;
+    padding-right: 0.38rem !important;
   }
   .mobile-land-jianpu-row {
-    padding-top: 0.18rem !important;
-    padding-bottom: 0.18rem !important;
+    padding-top: 0.12rem !important;
+    padding-bottom: 0.12rem !important;
   }
 }
 

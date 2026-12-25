@@ -42,9 +42,13 @@ public class MainActivity extends BridgeActivity {
             ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
                 Insets cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
                 float density = getResources().getDisplayMetrics().density;
-                lastCutoutLeftDp = Math.round(cutout.left / density);
+                // Trim Android's generous status-bar cutout buffer slightly so the sidebar hugs the
+                // camera bezel sleekly without leaving an oversized blank left gutter!
+                int rawLeft = Math.round(cutout.left / density);
+                int rawRight = Math.round(cutout.right / density);
+                lastCutoutLeftDp = rawLeft > 12 ? Math.max(14, rawLeft - 12) : rawLeft;
                 lastCutoutTopDp = Math.round(cutout.top / density);
-                lastCutoutRightDp = Math.round(cutout.right / density);
+                lastCutoutRightDp = rawRight > 12 ? Math.max(14, rawRight - 12) : rawRight;
                 lastCutoutBottomDp = Math.round(cutout.bottom / density);
                 pushCutoutInsetsToWebView();
                 return windowInsets;

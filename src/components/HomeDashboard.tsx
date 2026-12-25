@@ -163,7 +163,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${chartH} L ${points[0].x.toFixed(1)} ${chartH} Z`;
 
   return (
-    <div className="relative desktop-fit-height flex flex-col justify-between gap-2 animate-pop-in">
+    <div className="relative viewport-fit-height flex flex-col justify-between gap-2 animate-pop-in">
       {/* Top Minimal Atmospheric Header */}
       <div className="flex items-center justify-between gap-2 px-0.5 shrink-0">
         <div className="flex items-baseline gap-2 min-w-0">
@@ -208,12 +208,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       </div>
 
-      {/* MAIN BENTO WIDGET GRID (2-column horizontal Bento on Landscape Phone & Desktop; NEVER overlaps!) */}
-      <div className="lg:flex-1 lg:min-h-0 grid grid-cols-1 sm:grid-cols-12 gap-2.5 lg:gap-3">
+      {/* MAIN BENTO WIDGET GRID (2-column horizontal Bento on Landscape Phone & Desktop; fills height cleanly!) */}
+      <div className="sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-12 gap-2.5 lg:gap-3">
         {/* LEFT COLUMN (5 cols): Flip-Clock Pomodoro + Daily Inspiration/Theory/Story Card */}
-        <div className="sm:col-span-5 flex flex-col gap-2.5 lg:gap-3 lg:min-h-0">
+        <div className="sm:col-span-5 flex flex-col gap-2.5 lg:gap-3 sm:min-h-0">
           {/* Flip-Clock Pomodoro Widget */}
-          <section className="mobile-land-card-pad lg:flex-1 liquid-glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-2 relative overflow-hidden">
+          <section className="mobile-land-card-pad sm:flex-1 liquid-glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-2 relative overflow-hidden">
             <div
               className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-3xl opacity-25"
               style={{ background: pomodoro.mode === 'break' ? 'var(--success-color)' : 'var(--accent)' }}
@@ -342,9 +342,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* RIGHT COLUMN (7 cols): Total Practice + 7-Day Curve, Auto-Time Vinyl Recommender, Mastered & Shortcuts */}
-        <div className="sm:col-span-7 flex flex-col gap-2.5 lg:gap-3 lg:min-h-0">
+        <div className="sm:col-span-7 flex flex-col gap-2.5 lg:gap-3 sm:min-h-0">
           {/* Top Row: Total Practice Time & 7-Day Curve + Mastered Songs */}
-          <div className="grid grid-cols-12 gap-2.5 lg:flex-1 lg:min-h-0">
+          <div className="grid grid-cols-12 gap-2.5 sm:flex-1 sm:min-h-0">
             {/* Total Practice Time + 7-Day Trend Wave Widget */}
             <div className="mobile-land-card-pad col-span-7 liquid-glass rounded-2xl sm:rounded-3xl p-3.5 flex flex-col justify-between gap-1.5 relative overflow-hidden">
               <div className="flex items-start justify-between gap-1.5">

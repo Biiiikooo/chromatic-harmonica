@@ -43,7 +43,7 @@ export const JianpuPitchGlyph: React.FC<{ label: string; size?: 'sm' | 'md' | 'l
         ? 'text-base font-bold'
         : 'text-xs font-bold';
 
-  const dotMinH = size === 'sm' ? 'min-h-[3px]' : 'min-h-[5px]';
+  const dotMinH = size === 'sm' ? 'min-h-[2px]' : 'min-h-[5px]';
 
   return (
     <span className="inline-flex flex-col items-center justify-center leading-none">

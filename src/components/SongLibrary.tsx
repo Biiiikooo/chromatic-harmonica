@@ -254,7 +254,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
   };
 
   return (
-    <div className="desktop-fit-height flex flex-col justify-between gap-2.5 animate-pop-in">
+    <div className="viewport-fit-height flex flex-col justify-between gap-2 animate-pop-in">
       {/* Header Banner + Actions */}
       <div className="liquid-glass mobile-land-card-pad shrink-0 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
@@ -609,7 +609,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 gap-2 sm:gap-2.5">
           {pagedSongs.map((song) => {
             const isActive = song.id === activeSongId;
             const isMastered = masteredSongIds.includes(song.id);
@@ -617,7 +617,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
             return (
               <div
                 key={song.id}
-                className="liquid-glass group rounded-2xl p-2.5 flex items-center gap-2.5 transition-all hover:-translate-y-0.5"
+                className="liquid-glass group rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5 transition-all hover:-translate-y-0.5"
                 style={{
                   borderColor: isActive ? 'var(--accent)' : 'var(--border-color)',
                 }}
@@ -626,7 +626,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectSong(song)}
-                  className="relative flex h-13 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-amber-100 shadow-md overflow-hidden cursor-pointer transition-transform group-hover:scale-[1.03]"
+                  className="relative flex h-14 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-amber-100 shadow-md overflow-hidden cursor-pointer transition-transform group-hover:scale-[1.03]"
                   style={{
                     background: cover.bg,
                     border: '1px solid rgba(226, 198, 150, 0.25)',
@@ -645,32 +645,40 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                 </button>
 
                 {/* Editorial Song Info */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <h3
-                      onClick={() => onSelectSong(song)}
-                      className="font-music-serif text-xs sm:text-sm font-bold tracking-wide truncate cursor-pointer hover:underline"
-                    >
-                      {song.title}
-                    </h3>
-                    {song.year && (
-                      <span
-                        className="shrink-0 rounded px-1 py-0.5 text-[9px] font-medium tabular-nums"
-                        style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-muted)' }}
+                <div className="min-w-0 flex-1 flex flex-col justify-between h-full py-0.5">
+                  <div>
+                    <div className="flex items-center justify-between gap-1">
+                      <h3
+                        onClick={() => onSelectSong(song)}
+                        className="font-music-serif text-xs sm:text-sm font-bold tracking-wide truncate cursor-pointer hover:underline"
                       >
-                        {song.year}
-                      </span>
+                        {song.title}
+                      </h3>
+                      {song.year && (
+                        <span
+                          className="shrink-0 rounded px-1 py-0.5 text-[9px] font-medium tabular-nums"
+                          style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-muted)' }}
+                        >
+                          {song.year}
+                        </span>
+                      )}
+                    </div>
+
+                    {song.composer && (
+                      <p className="text-[10px] truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                        {song.composer} · {song.bpm} BPM
+                      </p>
+                    )}
+
+                    {(song.story || song.subtitle) && (
+                      <p
+                        className="text-[10px] line-clamp-1 mt-0.5"
+                        style={{ color: 'var(--text-secondary)', opacity: 0.88 }}
+                      >
+                        {song.story || song.subtitle}
+                      </p>
                     )}
                   </div>
-
-                  {(song.composer || song.story || song.subtitle) && (
-                    <p
-                      className="text-[10px] truncate mt-0.5"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      {song.composer || song.story || song.subtitle}
-                    </p>
-                  )}
 
                   <div className="mt-1.5 flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1">

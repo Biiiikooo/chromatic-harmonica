@@ -79,7 +79,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
   return (
     <div className="studio-card mobile-land-card-pad rounded-2xl p-2 sm:p-2.5">
       {/* Header + Refined 3-in-1 Segmented Switch + Staff Quick Help */}
-      <div className="mb-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <div className="mb-1 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1.5 shrink-0">
           <Music2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <span className="text-xs font-semibold tracking-tight whitespace-nowrap">互动乐谱</span>
@@ -252,23 +252,23 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
 
                     {/* Hole + Breath + Slide Indicator (Supports progressive scaffolding!) */}
                     {holeHintMode !== 'hidden' && (
-                      <div className="mt-0.5 sm:mt-1 min-h-[18px] flex items-center justify-center">
+                      <div className="mt-0.5 min-h-[16px] flex items-center justify-center">
                         {note.midi === null ? (
                           holeHintMode === 'all' ? (
                             <span
-                              className="inline-block rounded px-1.5 py-0.5 text-[10px] font-medium"
+                              className="inline-block rounded px-1 py-0 text-[9px] font-medium"
                               style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-muted)' }}
                             >
                               休
                             </span>
                           ) : null
                         ) : note.outOfRange ? (
-                          <span className="inline-block rounded px-1 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-600">
+                          <span className="inline-block rounded px-1 py-0 text-[9px] font-semibold bg-amber-500/15 text-amber-600">
                             超域
                           </span>
                         ) : holeHintMode === 'all' || note.slide ? (
                           <span
-                            className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums whitespace-nowrap"
+                            className="inline-flex items-center gap-0.5 rounded px-1.5 py-0 text-[9px] sm:text-[10px] font-semibold tabular-nums whitespace-nowrap leading-tight"
                             style={{
                               backgroundColor:
                                 note.breath === 'blow' ? 'var(--blow-bg)' : 'var(--draw-bg)',
