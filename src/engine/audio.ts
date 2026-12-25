@@ -1143,6 +1143,79 @@ class HarmonicaAudioEngine {
       });
     }
   }
+
+  /** Punchy retro-RPG combat SFX synthesized via Web Audio (zero external assets) */
+  public playCombatSfx(type: 'hit' | 'crit' | 'shieldBreak' | 'hurt' | 'ultimate'): void {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureContext();
+    const now = ctx.currentTime;
+
+    if (type === 'hit') {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      osc.connect(g);
+      g.connect(this.masterGain!);
+      osc.start(now);
+      osc.stop(now + 0.16);
+      return;
+    }
+
+    if (type === 'shieldBreak') {
+      [880, 1174.66, 1567.98].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        const t = now + i * 0.035;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.14);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        osc.connect(g);
+        g.connect(this.masterGain!);
+        osc.start(t);
+        osc.stop(t + 0.18);
+      });
+      return;
+    }
+
+    if (type === 'crit' || type === 'ultimate') {
+      const seq = type === 'ultimate' ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [659.25, 987.77, 1318.5];
+      seq.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'square';
+        const t = now + i * 0.045;
+        const dur = i === seq.length - 1 ? 0.28 : 0.11;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(this.masterGain!);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      });
+      return;
+    }
+
+    if (type === 'hurt') {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.24);
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+      osc.connect(g);
+      g.connect(this.masterGain!);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    }
+  }
 }
 
 export const audioEngine = new HarmonicaAudioEngine();

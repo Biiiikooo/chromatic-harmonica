@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Shuffle,
   Sparkles,
+  Swords,
   Trophy,
   X,
 } from 'lucide-react';
@@ -45,6 +46,7 @@ interface HomeDashboardProps {
   onThemeChange: (t: ThemeId) => void;
   pomodoro: PomodoroControlProps;
   onNavigate: (tab: TabId) => void;
+  onOpenBattle: () => void;
   onSelectSong: (song: Song) => void;
   onToggleMastered: (songId: string) => void;
 }
@@ -95,6 +97,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onThemeChange,
   pomodoro,
   onNavigate,
+  onOpenBattle,
   onSelectSong,
   onToggleMastered,
 }) => {
@@ -518,49 +521,67 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
           </div>
 
-          {/* Bottom Row: Continue Active Song + Quick Library & Academy Cards */}
-          <div className="grid grid-cols-3 gap-2 shrink-0">
+          {/* Bottom Row: Continue Active Song + Library + Academy + RPG Monster Battle */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('practice')}
-              className="liquid-glass rounded-2xl p-2.5 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
+              className="liquid-glass rounded-2xl p-2 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
-                <Music2 className="h-4 w-4" />
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
+                <Music2 className="h-3.5 w-3.5" />
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--accent-text)' }}>继续练习</div>
-                <div className="text-[11px] sm:text-xs font-bold truncate">{activeSong.title}</div>
+                <div className="text-[11px] font-bold truncate">{activeSong.title}</div>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('library')}
-              className="liquid-glass rounded-2xl p-2.5 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
+              className="liquid-glass rounded-2xl p-2 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--blow-bg)', color: 'var(--blow-color)' }}>
-                <Library className="h-4 w-4" />
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--blow-bg)', color: 'var(--blow-color)' }}>
+                <Library className="h-3.5 w-3.5" />
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>曲库选歌</div>
-                <div className="text-[11px] sm:text-xs font-bold tabular-nums truncate">{allSongs.length} 首曲目</div>
+                <div className="text-[11px] font-bold tabular-nums truncate">{allSongs.length} 首曲目</div>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('quests')}
-              className="liquid-glass rounded-2xl p-2.5 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
+              className="liquid-glass rounded-2xl p-2 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}>
-                <GraduationCap className="h-4 w-4" />
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}>
+                <GraduationCap className="h-3.5 w-3.5" />
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>闯关学院</div>
-                <div className="text-[11px] sm:text-xs font-bold tabular-nums truncate">
-                  {progress.completedQuests.length}/{QUESTS.length} 关 · Lv.{levelInfo.level}
+                <div className="text-[11px] font-bold tabular-nums truncate">
+                  {progress.completedQuests.length}/{QUESTS.length} 关
                 </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenBattle}
+              className="liquid-glass rounded-2xl p-2 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
+              style={{ borderColor: 'rgba(245, 158, 11, 0.45)' }}
+            >
+              <div
+                className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)' }}
+              >
+                <Swords className="h-3.5 w-3.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>RPG 试炼</div>
+                <div className="text-[11px] font-extrabold truncate">音浪打怪</div>
               </div>
             </button>
           </div>

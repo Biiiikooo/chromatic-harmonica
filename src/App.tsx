@@ -43,6 +43,7 @@ export default function App() {
   const [theme, setTheme] = useLocalStorage<ThemeId>('harmonica_theme_v2', 'dark');
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [theorySubTab, setTheorySubTab] = useState<TheorySubTab>('technique');
+  const [academyLaunchMode, setAcademyLaunchMode] = useState<'quests' | 'battle'>('quests');
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [middleCMode, setMiddleCMode] = useLocalStorage<MiddleCMode>(
@@ -185,6 +186,16 @@ export default function App() {
 
   const levelInfo = useMemo(() => computeLevelInfo(progress.xp), [progress.xp]);
 
+  const handleEarnXp = (xp: number, triggerConfetti = false) => {
+    if (triggerConfetti) {
+      setConfettiKey((k) => k + 1);
+    }
+    setProgress((prev) => ({
+      ...prev,
+      xp: prev.xp + xp,
+    }));
+  };
+
   const handleCompleteQuest = (quest: QuestDef) => {
     audioEngine.playSfx('victory');
     setConfettiKey((k) => k + 1);
@@ -279,7 +290,6 @@ export default function App() {
 
   const vp = useViewportSize();
   const lockSingleScreen =
-    activeTab !== 'theory' &&
     vp.tier !== 'phone-portrait' &&
     vp.tier !== 'tablet-portrait';
 
@@ -403,7 +413,7 @@ export default function App() {
       >
         <div
           className={`mx-auto w-full max-w-6xl ${
-            activeTab === 'home' || activeTab === 'practice' || activeTab === 'library' || activeTab === 'quests'
+            activeTab === 'home' || activeTab === 'practice' || activeTab === 'library' || activeTab === 'quests' || activeTab === 'theory'
               ? 'viewport-fit-height xl:max-h-[820px] xl:my-auto flex flex-col'
               : ''
           }`}
@@ -436,6 +446,10 @@ export default function App() {
                 },
               }}
               onNavigate={setActiveTab}
+              onOpenBattle={() => {
+                setAcademyLaunchMode('battle');
+                setActiveTab('quests');
+              }}
               onSelectSong={handleSelectSong}
               onToggleMastered={handleToggleMastered}
             />
@@ -482,7 +496,11 @@ export default function App() {
           {activeTab === 'quests' && (
             <QuestAdventure
               progress={progress}
+              middleCMode={middleCMode}
+              initialMode={academyLaunchMode}
+              onModeHandled={() => setAcademyLaunchMode('quests')}
               onCompleteQuest={handleCompleteQuest}
+              onEarnXp={handleEarnXp}
               onJumpToPracticeSong={handleJumpToSongById}
             />
           )}

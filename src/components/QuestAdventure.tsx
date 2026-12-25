@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { BreathDirection, UserProgress } from '../types';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BreathDirection, MiddleCMode, UserProgress } from '../types';
 import { computeLevelInfo, QUEST_CHAPTERS, QUESTS, QuestDef } from '../data/quests';
 import { DOUBLE_STOP_PRESETS } from '../data/notationDict';
 import { HarmonicaVisual, JianpuPitchGlyph } from './HarmonicaVisual';
+import { MonsterBattle } from './MonsterBattle';
 import { audioEngine } from '../engine/audio';
 import { useViewportSize } from '../hooks/useViewportSize';
 import {
@@ -15,13 +16,19 @@ import {
   Music2,
   Play,
   Sparkles,
+  Swords,
+  Target,
   Trophy,
   Volume2,
 } from 'lucide-react';
 
 interface QuestAdventureProps {
   progress: UserProgress;
+  middleCMode: MiddleCMode;
+  initialMode?: 'quests' | 'battle';
+  onModeHandled?: () => void;
   onCompleteQuest: (quest: QuestDef) => void;
+  onEarnXp: (xp: number, triggerConfetti?: boolean) => void;
   onJumpToPracticeSong: (songId: string) => void;
 }
 
@@ -74,11 +81,24 @@ const G_SCALE_STEPS = [
 
 export const QuestAdventure: React.FC<QuestAdventureProps> = ({
   progress,
+  middleCMode,
+  initialMode = 'quests',
+  onModeHandled,
   onCompleteQuest,
+  onEarnXp,
   onJumpToPracticeSong,
 }) => {
   const vp = useViewportSize();
+  const [academyMode, setAcademyMode] = useState<'quests' | 'battle'>(initialMode);
   const [activeQuestId, setActiveQuestId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialMode === 'battle') {
+      setAcademyMode('battle');
+      setActiveQuestId(null);
+      onModeHandled?.();
+    }
+  }, [initialMode, onModeHandled]);
   // Default directly to the user's current active chapter so there is ZERO endless scrolling!
   const [chapterFilter, setChapterFilter] = useState<QuestDef['chapter']>(() => {
     const nextQ = QUESTS.find((q) => !progress.completedQuests.includes(q.id));
@@ -181,6 +201,17 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
     onCompleteQuest(quest);
   };
 
+  // === MONSTER BATTLE RPG ARENA ===
+  if (academyMode === 'battle') {
+    return (
+      <MonsterBattle
+        middleCMode={middleCMode}
+        onBack={() => setAcademyMode('quests')}
+        onEarnXp={onEarnXp}
+      />
+    );
+  }
+
   // === ADVENTURE MAP VIEW ===
   if (!activeQuest) {
     const visibleChapters = QUEST_CHAPTERS.filter((c) => c.id === chapterFilter);
@@ -207,15 +238,30 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 />
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => openQuest(nextRecommendedQuest.id)}
-              className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1 text-[11px] font-bold text-slate-900 shadow cursor-pointer shrink-0 whitespace-nowrap"
-            >
-              <Sparkles className="h-3 w-3 text-indigo-600 shrink-0" />
-              开始第 {nextRecommendedQuest.number} 课
-              <ArrowRight className="h-3 w-3 shrink-0" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.unlock();
+                  audioEngine.playSfx('click');
+                  setAcademyMode('battle');
+                }}
+                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-white shadow cursor-pointer shrink-0 whitespace-nowrap"
+                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)' }}
+              >
+                <Swords className="h-3 w-3 shrink-0" />
+                音浪打怪
+              </button>
+              <button
+                type="button"
+                onClick={() => openQuest(nextRecommendedQuest.id)}
+                className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1 text-[11px] font-bold text-slate-900 shadow cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                <Sparkles className="h-3 w-3 text-indigo-600 shrink-0" />
+                开始第 {nextRecommendedQuest.number} 课
+                <ArrowRight className="h-3 w-3 shrink-0" />
+              </button>
+            </div>
           </div>
         ) : (
           <div className="hero-banner staff-bg-pattern relative overflow-hidden rounded-3xl p-4 sm:p-5 shrink-0">
@@ -249,15 +295,30 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 </h1>
               </div>
 
-              <button
-                type="button"
-                onClick={() => openQuest(nextRecommendedQuest.id)}
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
-                开始第 {nextRecommendedQuest.number} 课
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.unlock();
+                    audioEngine.playSfx('click');
+                    setAcademyMode('battle');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-extrabold text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+                  style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)' }}
+                >
+                  <Swords className="h-3.5 w-3.5 shrink-0" />
+                  音浪打怪 RPG
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openQuest(nextRecommendedQuest.id)}
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                  开始第 {nextRecommendedQuest.number} 课
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                </button>
+              </div>
             </div>
 
             <div className="relative z-10 mt-2 space-y-1">
@@ -449,15 +510,24 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                         </div>
 
                         <div>
-                          <h3 className="text-sm font-bold tracking-tight leading-snug">
+                          <h3 className="text-xs sm:text-sm font-bold tracking-tight leading-snug line-clamp-2">
                             {quest.title}
                           </h3>
                           <p
-                            className="mt-1 text-xs line-clamp-2 leading-relaxed"
+                            className="mt-1 text-[11px] sm:text-xs line-clamp-2 leading-snug"
                             style={{ color: 'var(--text-secondary)' }}
                           >
                             {quest.subtitle}
                           </p>
+                        </div>
+
+                        {/* Rich Mission Objective Pill (fills card purposefully — zero empty middle void!) */}
+                        <div
+                          className="rounded-xl px-2 py-1.5 text-[10px] leading-snug flex items-start gap-1.5"
+                          style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}
+                        >
+                          <Target className="h-3 w-3 shrink-0 mt-0.5" style={{ color: chap.accentColor }} />
+                          <span className="line-clamp-2">{quest.objective}</span>
                         </div>
 
                         <div

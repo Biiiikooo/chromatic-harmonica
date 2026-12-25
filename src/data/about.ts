@@ -5,7 +5,7 @@
 export const AUTHOR_PROFILE = {
   id: 'Douzillaa',
   tagline: '绘画与独立游戏工坊',
-  appVersion: 'v1.7',
+  appVersion: 'v1.8',
   websiteUrl: 'https://douzillaa.art/',
   websiteLabel: 'douzillaa.art',
   githubUrl: 'https://github.com/Biiiikooo/chromatic-harmonica',

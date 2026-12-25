@@ -498,3 +498,50 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
 .slide-pulse {
   animation: pulse-ring 1.35s infinite;
 }
+
+/* === Monster Battle RPG Animations === */
+@keyframes monster-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.animate-monster-bob {
+  animation: monster-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes battle-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-3deg); filter: brightness(1.8); }
+  45% { transform: translateX(7px) rotate(3deg); filter: brightness(1.5); }
+  70% { transform: translateX(-4px); }
+}
+.animate-battle-shake {
+  animation: battle-shake 0.34s ease-out;
+}
+
+@keyframes hero-lunge {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(18px) scale(1.06); }
+  100% { transform: translateX(0) scale(1); }
+}
+.animate-hero-lunge {
+  animation: hero-lunge 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes beam-shoot {
+  0% { transform: scaleX(0.15) translateX(-18%); opacity: 0.95; }
+  55% { transform: scaleX(1.05) translateX(6%); opacity: 1; }
+  100% { transform: scaleX(1.1) translateX(12%); opacity: 0; }
+}
+.animate-beam-shoot {
+  transform-origin: left center;
+  animation: beam-shoot 0.34s ease-out forwards;
+}
+
+@keyframes damage-float {
+  0% { transform: translate(-50%, 6px) scale(0.8); opacity: 0; }
+  22% { transform: translate(-50%, -10px) scale(1.14); opacity: 1; }
+  100% { transform: translate(-50%, -38px) scale(0.95); opacity: 0; }
+}
+.animate-damage-float {
+  animation: damage-float 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

@@ -599,10 +599,15 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
   const bottomLineY = 94;
   const stepToY = (s: number) => bottomLineY - s * 5;
 
+  const isOneScreenTopic =
+    activeTopic === 'intro' ||
+    activeTopic === 'hold' ||
+    (activeTopic === 'chart' && !showSlideRows);
+
   return (
-    <div className="animate-pop-in space-y-2">
-      {/* Mobile Sleek Compact Chapter + Topic Bar (tight single-row feel on landscape!) */}
-      <div className="lg:hidden flex flex-wrap items-center gap-1.5">
+    <div className="viewport-fit-height flex flex-col gap-2 animate-pop-in">
+      {/* Mobile Sleek Compact Chapter + Topic Bar (pinned cleanly at top!) */}
+      <div className="lg:hidden shrink-0 flex flex-wrap items-center gap-1.5">
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar snap-x">
           {DIRECTORY.map((chap) => {
             const isCur = chap.id === activeChapter.id;
@@ -649,9 +654,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
       </div>
 
       {/* Desktop 2-Column Layout: Minimal Clean Left Directory + Focused Topic View */}
-      <div className="grid grid-cols-1 lg:grid-cols-[204px_minmax(0,1fr)] gap-4 items-start">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[204px_minmax(0,1fr)] gap-3 lg:gap-4 items-stretch">
         {/* Left Compact Directory Sidebar (Fits 100% cleanly on 1 screen with ZERO bottom clipping!) */}
-        <aside className="hidden lg:block liquid-glass rounded-2xl p-2 space-y-1.5 sticky top-2">
+        <aside className="hidden lg:block liquid-glass rounded-2xl p-2 space-y-1.5 overflow-y-auto slim-scroll">
           {DIRECTORY.map((chap) => (
             <div key={chap.id} className="space-y-0.5">
               <div className="px-2 pt-1 pb-0.5 text-[10px] font-bold tracking-wider uppercase" style={{ color: 'var(--text-muted)' }}>
@@ -680,8 +685,12 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
           ))}
         </aside>
 
-        {/* Right Focused Topic Content */}
-        <div className="min-w-0 space-y-3.5">
+        {/* Right Focused Topic Content (Locked zero-scroll on 1-screen topics; smooth scroll on long articles!) */}
+        <div
+          className={`min-w-0 min-h-0 space-y-2.5 sm:space-y-3 ${
+            isOneScreenTopic ? 'sm:overflow-hidden' : 'overflow-y-auto slim-scroll pr-0.5'
+          }`}
+        >
           {/* === TOPIC 1: INTRO === */}
           {activeTopic === 'intro' && (
             <div className="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
@@ -1261,9 +1270,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                   <div className="w-full overflow-x-auto sm:overflow-x-hidden no-scrollbar">
                     <div className="min-w-[460px] sm:min-w-0 space-y-1">
                       {showSlideRows && (
-                        <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                          <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
-                            按键吹
+                        <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                          <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
+                            按吹
                           </span>
                           {LAYOUT_12_HOLE.map((r) => {
                             const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'blow' && selectedChartCell.slide;
@@ -1286,8 +1295,8 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         </div>
                       )}
 
-                      <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                        <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--blow-color)' }}>
+                      <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                        <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--blow-color)' }}>
                           吹 ↑
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
@@ -1310,8 +1319,8 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center py-0.5">
-                        <span className="text-[10px] sm:text-[11px] font-extrabold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+                      <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center py-0.5">
+                        <span className="text-[10px] sm:text-[11px] font-extrabold text-left whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                           孔号
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
@@ -1333,8 +1342,8 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                        <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--draw-color)' }}>
+                      <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                        <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--draw-color)' }}>
                           吸 ↓
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
@@ -1358,9 +1367,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                       </div>
 
                       {showSlideRows && (
-                        <div className="grid grid-cols-[44px_repeat(12,minmax(0,1fr))] sm:grid-cols-[54px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                          <span className="text-[10px] sm:text-[11px] font-bold pr-1 text-right whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
-                            按键吸
+                        <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                          <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
+                            按吸
                           </span>
                           {LAYOUT_12_HOLE.map((r) => {
                             const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'draw' && selectedChartCell.slide;

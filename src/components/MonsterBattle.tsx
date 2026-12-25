@@ -1,0 +1,1233 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BreathDirection, MiddleCMode } from '../types';
+import {
+  midiToJianpu,
+  midiToNoteName,
+  selectBestHoleAction,
+} from '../engine/harmonica';
+import { audioEngine } from '../engine/audio';
+import { MicrophonePitchListener, PitchDetectionResult } from '../engine/pitchDetector';
+import { HarmonicaVisual, JianpuPitchGlyph } from './HarmonicaVisual';
+import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useViewportSize } from '../hooks/useViewportSize';
+import {
+  Check,
+  ChevronLeft,
+  Eye,
+  EyeOff,
+  Flame,
+  Hand,
+  Heart,
+  Mic,
+  RotateCcw,
+  Shield,
+  Sparkles,
+  Swords,
+  Trophy,
+  Zap,
+} from 'lucide-react';
+
+export type DungeonId = 'slime-meadow' | 'shield-dungeon' | 'canyon-leap' | 'boss-combo';
+
+interface TargetNote {
+  midi: number;
+  jianpu: string;
+  noteName: string;
+  hole: number;
+  breath: BreathDirection;
+  slide: boolean;
+  hit?: boolean;
+}
+
+interface DungeonDef {
+  id: DungeonId;
+  name: string;
+  badge: string;
+  subtitle: string;
+  monsterName: string;
+  monsterMaxHp: number;
+  attackIntervalMs: number;
+  xpReward: number;
+  accentColor: string;
+  stageBg: string;
+  comboLength: number; // 1 for normal dungeons, 4 for Boss melody combo
+}
+
+export interface DungeonRecord {
+  clears: number;
+  bestAccuracy: number;
+  bestCombo: number;
+  bestAvgMs: number;
+}
+
+const DUNGEONS: DungeonDef[] = [
+  {
+    id: 'slime-meadow',
+    name: '史莱姆草原',
+    badge: '零基础',
+    subtitle: '仅出 5–8 孔自然音（免推键），练熟吹吸定位',
+    monsterName: '果冻史莱姆王',
+    monsterMaxHp: 180,
+    attackIntervalMs: 7500,
+    xpReward: 60,
+    accentColor: '#10b981',
+    stageBg: 'linear-gradient(135deg, #0d261e 0%, #163b2d 55%, #1d2d3b 100%)',
+    comboLength: 1,
+  },
+  {
+    id: 'shield-dungeon',
+    name: '护盾地牢',
+    badge: '推键特训',
+    subtitle: '怪物自带橙色护盾，按推键吹出 #/b 半音才能破盾',
+    monsterName: '半音黑铁傀儡',
+    monsterMaxHp: 240,
+    attackIntervalMs: 7000,
+    xpReward: 95,
+    accentColor: '#f59e0b',
+    stageBg: 'linear-gradient(135deg, #271a0e 0%, #3d2410 55%, #1f1926 100%)',
+    comboLength: 1,
+  },
+  {
+    id: 'canyon-leap',
+    name: '跨区峡谷',
+    badge: '全音域移琴',
+    subtitle: '随机覆盖 1–12 孔高低音，锻炼快速掌根移琴',
+    monsterName: '疾风音翼飞龙',
+    monsterMaxHp: 280,
+    attackIntervalMs: 6500,
+    xpReward: 130,
+    accentColor: '#8b5cf6',
+    stageBg: 'linear-gradient(135deg, #1b1331 0%, #2e1d52 55%, #192438 100%)',
+    comboLength: 1,
+  },
+  {
+    id: 'boss-combo',
+    name: 'Boss 战：旋律连招',
+    badge: '终极试炼',
+    subtitle: '按顺序连击 4 音短乐句触发终极大招暴击！',
+    monsterName: '节拍暗金魔王',
+    monsterMaxHp: 420,
+    attackIntervalMs: 12000,
+    xpReward: 200,
+    accentColor: '#ef4444',
+    stageBg: 'linear-gradient(135deg, #2b0f17 0%, #451520 52%, #1d152b 100%)',
+    comboLength: 4,
+  },
+];
+
+// Curated pitch pools per dungeon (MIDI values inside C4=60 .. C7=96)
+const MEADOW_MIDIS = [72, 74, 76, 77, 79, 81, 83, 84]; // C5..C6 white keys (5-8 holes)
+const SHIELD_MIDIS = [73, 75, 78, 80, 82, 72, 74, 76, 78, 80, 82]; // Heavy #/b slide notes in 5-8 holes
+const CANYON_MIDIS = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 79, 81, 83, 84, 86, 88, 91, 96]; // 1-12 holes
+const BOSS_PHRASES: number[][] = [
+  [72, 74, 76, 79], // 1 2 3 5
+  [79, 77, 76, 74], // 5 4 3 2
+  [72, 76, 79, 84], // 1 3 5 1'
+  [79, 81, 83, 84], // 5 6 7 1'
+  [76, 78, 79, 81], // 3 #4 5 6 (G major slide!)
+  [84, 83, 81, 79], // 1' 7 6 5
+  [72, 73, 74, 76], // 1 #1 2 3
+  [67, 72, 76, 79], // 5. 1 3 5
+];
+
+function makeTarget(midi: number, middleCMode: MiddleCMode): TargetNote {
+  const { action } = selectBestHoleAction(midi, null, null, '12-hole-c');
+  return {
+    midi,
+    jianpu: midiToJianpu(midi, middleCMode),
+    noteName: midiToNoteName(midi),
+    hole: action?.hole ?? 5,
+    breath: action?.breath ?? 'blow',
+    slide: action?.slide ?? false,
+    hit: false,
+  };
+}
+
+function generateWave(dungeon: DungeonDef, middleCMode: MiddleCMode, lastMidi: number | null): TargetNote[] {
+  if (dungeon.id === 'boss-combo') {
+    const phrase = BOSS_PHRASES[Math.floor(Math.random() * BOSS_PHRASES.length)];
+    return phrase.map((m) => makeTarget(m, middleCMode));
+  }
+  const pool =
+    dungeon.id === 'slime-meadow'
+      ? MEADOW_MIDIS
+      : dungeon.id === 'shield-dungeon'
+        ? SHIELD_MIDIS
+        : CANYON_MIDIS;
+  let picked = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && picked === lastMidi) {
+    picked = pool[(pool.indexOf(picked) + 1) % pool.length];
+  }
+  return [makeTarget(picked, middleCMode)];
+}
+
+/** Cute Pixel-Art Cat Harmonica Hero SVG */
+const HeroCatSprite: React.FC<{ className?: string }> = ({ className = 'h-16 w-16' }) => (
+  <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+    {/* Flowing golden scarf */}
+    <rect x="4" y="18" width="6" height="3" fill="#f59e0b" />
+    <rect x="2" y="20" width="4" height="3" fill="#d97706" />
+    {/* Ears */}
+    <rect x="9" y="5" width="3" height="4" fill="#334155" />
+    <rect x="19" y="5" width="3" height="4" fill="#334155" />
+    <rect x="10" y="6" width="1" height="2" fill="#fb7185" />
+    <rect x="20" y="6" width="1" height="2" fill="#fb7185" />
+    {/* Head */}
+    <rect x="9" y="8" width="13" height="10" fill="#1e293b" />
+    <rect x="10" y="9" width="11" height="8" fill="#334155" />
+    {/* Eyes (golden determined glow) */}
+    <rect x="13" y="11" width="2" height="2" fill="#fde047" />
+    <rect x="18" y="11" width="2" height="2" fill="#fde047" />
+    {/* Whisker blush & nose */}
+    <rect x="16" y="14" width="2" height="1" fill="#fb7185" />
+    {/* Cape & Body */}
+    <rect x="9" y="18" width="12" height="9" fill="#0f172a" />
+    <rect x="10" y="18" width="10" height="2" fill="#f59e0b" />
+    <rect x="11" y="20" width="8" height="6" fill="#475569" />
+    {/* Feet */}
+    <rect x="10" y="27" width="3" height="2" fill="#1e293b" />
+    <rect x="17" y="27" width="3" height="2" fill="#1e293b" />
+    {/* Silver Chromatic Harmonica + Orange Slide Button held forward */}
+    <rect x="19" y="15" width="9" height="4" fill="#e2e8f0" />
+    <rect x="20" y="16" width="7" height="2" fill="#0f172a" />
+    <rect x="21" y="16" width="2" height="2" fill="#38bdf8" />
+    <rect x="28" y="16" width="2" height="2" fill="#f59e0b" />
+  </svg>
+);
+
+/** 4 Handcrafted Pixel-Art Monster SVG Sprites */
+const MonsterSprite: React.FC<{ id: DungeonId; shielded?: boolean; className?: string }> = ({
+  id,
+  shielded = false,
+  className = 'h-16 w-16',
+}) => {
+  return (
+    <div className="relative inline-flex items-center justify-center">
+      {shielded && (
+        <div
+          className="pointer-events-none absolute -inset-1.5 rounded-full animate-pulse"
+          style={{
+            background: 'radial-gradient(circle, rgba(245,158,11,0.12) 40%, rgba(245,158,11,0.45) 100%)',
+            border: '2px solid rgba(245,158,11,0.85)',
+            boxShadow: '0 0 18px rgba(245,158,11,0.55)',
+          }}
+        />
+      )}
+      {id === 'slime-meadow' && (
+        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+          {/* Crown */}
+          <rect x="11" y="5" width="2" height="3" fill="#facc15" />
+          <rect x="15" y="4" width="2" height="4" fill="#facc15" />
+          <rect x="19" y="5" width="2" height="3" fill="#facc15" />
+          <rect x="11" y="8" width="10" height="2" fill="#eab308" />
+          {/* Jelly body */}
+          <rect x="7" y="12" width="18" height="14" fill="#10b981" />
+          <rect x="5" y="15" width="22" height="11" fill="#10b981" />
+          <rect x="9" y="10" width="14" height="3" fill="#34d399" />
+          <rect x="7" y="24" width="18" height="3" fill="#059669" />
+          {/* Shine */}
+          <rect x="8" y="13" width="3" height="2" fill="#a7f3d0" />
+          {/* Eyes & mouth */}
+          <rect x="10" y="17" width="3" height="3" fill="#064e3b" />
+          <rect x="19" y="17" width="3" height="3" fill="#064e3b" />
+          <rect x="11" y="17" width="1" height="1" fill="#ffffff" />
+          <rect x="20" y="17" width="1" height="1" fill="#ffffff" />
+          <rect x="14" y="21" width="4" height="1" fill="#064e3b" />
+        </svg>
+      )}
+      {id === 'shield-dungeon' && (
+        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+          {/* Iron Golem */}
+          <rect x="8" y="6" width="16" height="10" fill="#475569" />
+          <rect x="10" y="8" width="12" height="6" fill="#334155" />
+          {/* Glowing amber visor */}
+          <rect x="11" y="10" width="10" height="2" fill="#f59e0b" />
+          <rect x="13" y="10" width="6" height="1" fill="#fef08a" />
+          {/* Torso */}
+          <rect x="6" y="16" width="20" height="10" fill="#64748b" />
+          <rect x="12" y="18" width="8" height="6" fill="#f59e0b" />
+          <rect x="14" y="20" width="4" height="2" fill="#fffbeb" />
+          {/* Heavy Shield arm */}
+          <rect x="3" y="15" width="5" height="11" fill="#d97706" />
+          <rect x="4" y="17" width="3" height="7" fill="#fef3c7" />
+          {/* Legs */}
+          <rect x="9" y="26" width="5" height="3" fill="#334155" />
+          <rect x="18" y="26" width="5" height="3" fill="#334155" />
+        </svg>
+      )}
+      {id === 'canyon-leap' && (
+        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+          {/* Wings */}
+          <rect x="2" y="9" width="7" height="8" fill="#7c3aed" />
+          <rect x="23" y="9" width="7" height="8" fill="#7c3aed" />
+          <rect x="4" y="11" width="4" height="5" fill="#a78bfa" />
+          <rect x="24" y="11" width="4" height="5" fill="#a78bfa" />
+          {/* Wyvern body */}
+          <rect x="9" y="8" width="14" height="16" fill="#5b21b6" />
+          <rect x="11" y="6" width="2" height="3" fill="#c4b5fd" />
+          <rect x="19" y="6" width="2" height="3" fill="#c4b5fd" />
+          <rect x="12" y="17" width="8" height="6" fill="#c4b5fd" />
+          {/* Eyes */}
+          <rect x="11" y="12" width="3" height="2" fill="#38bdf8" />
+          <rect x="18" y="12" width="3" height="2" fill="#38bdf8" />
+          {/* Tail */}
+          <rect x="14" y="24" width="4" height="4" fill="#6d28d9" />
+        </svg>
+      )}
+      {id === 'boss-combo' && (
+        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+          {/* Horns & Dark Crown */}
+          <rect x="5" y="4" width="3" height="6" fill="#f59e0b" />
+          <rect x="24" y="4" width="3" height="6" fill="#f59e0b" />
+          <rect x="11" y="4" width="10" height="4" fill="#dc2626" />
+          <rect x="15" y="2" width="2" height="4" fill="#fde047" />
+          {/* Demon Head */}
+          <rect x="8" y="8" width="16" height="11" fill="#18181b" />
+          <rect x="10" y="12" width="4" height="2" fill="#ef4444" />
+          <rect x="18" y="12" width="4" height="2" fill="#ef4444" />
+          <rect x="11" y="12" width="1" height="1" fill="#fef08a" />
+          <rect x="19" y="12" width="1" height="1" fill="#fef08a" />
+          {/* Cape & Armor */}
+          <rect x="5" y="19" width="22" height="10" fill="#7f1d1d" />
+          <rect x="9" y="19" width="14" height="9" fill="#27272a" />
+          <rect x="13" y="21" width="6" height="4" fill="#f59e0b" />
+        </svg>
+      )}
+    </div>
+  );
+};
+
+interface MonsterBattleProps {
+  middleCMode: MiddleCMode;
+  onBack?: () => void;
+  onEarnXp: (xp: number, triggerConfetti?: boolean) => void;
+}
+
+const HERO_MAX_HP = 100;
+const MIC_HOLD_MS = 120; // Sustained stable pitch duration required to fire beam!
+
+export const MonsterBattle: React.FC<MonsterBattleProps> = ({
+  middleCMode,
+  onBack,
+  onEarnXp,
+}) => {
+  const vp = useViewportSize();
+  const isPhoneLand = vp.tier === 'phone-landscape';
+
+  const [records, setRecords] = useLocalStorage<Partial<Record<DungeonId, DungeonRecord>>>(
+    'harmonica_battle_records_v1',
+    {}
+  );
+
+  const [activeDungeon, setActiveDungeon] = useState<DungeonDef | null>(null);
+  const [inputMode, setInputMode] = useState<'touch' | 'mic'>('touch');
+  const [showHoleHint, setShowHoleHint] = useState(true);
+  const [manualSlide, setManualSlide] = useState(false);
+
+  // Live Battle State
+  const [heroHp, setHeroHp] = useState(HERO_MAX_HP);
+  const [monsterHp, setMonsterHp] = useState(180);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
+  const [hits, setHits] = useState(0);
+  const [misses, setMisses] = useState(0);
+  const [reactionSamples, setReactionSamples] = useState<number[]>([]);
+  const [wave, setWave] = useState<TargetNote[]>([]);
+  const [waveCursor, setWaveCursor] = useState(0);
+  const [countdownPct, setCountdownPct] = useState(100);
+  const [battleStatus, setBattleStatus] = useState<'playing' | 'victory' | 'defeat'>('playing');
+
+  // Visual Juice States
+  const [beamKey, setBeamKey] = useState(0);
+  const [beamColor, setBeamColor] = useState('#38bdf8');
+  const [monsterShakeKey, setMonsterShakeKey] = useState(0);
+  const [heroLungeKey, setHeroLungeKey] = useState(0);
+  const [heroHurtFlash, setHeroHurtFlash] = useState(false);
+  const [damagePopup, setDamagePopup] = useState<{ id: number; text: string; color: string } | null>(null);
+  const [statusTip, setStatusTip] = useState<string>('');
+
+  // Microphone pitch engine state
+  const [micError, setMicError] = useState<string | null>(null);
+  const [micPitch, setMicPitch] = useState<PitchDetectionResult | null>(null);
+  const [micHoldPct, setMicHoldPct] = useState(0);
+  const micListenerRef = useRef<MicrophonePitchListener | null>(null);
+  const micHoldStartRef = useRef<number | null>(null);
+  const micFiredWaveKeyRef = useRef<string>('');
+
+  const waveStartTimeRef = useRef<number>(Date.now());
+  const lastMidiRef = useRef<number | null>(null);
+  const rewardClaimedRef = useRef(false);
+
+  const currentTarget = wave[waveCursor] || null;
+  const isMonsterShielded = Boolean(
+    activeDungeon?.id === 'shield-dungeon' && currentTarget?.slide
+  );
+
+  // Stop mic safely on unmount or leaving battle
+  const stopMic = useCallback(() => {
+    micListenerRef.current?.stop();
+    micListenerRef.current = null;
+    setMicPitch(null);
+    setMicHoldPct(0);
+    micHoldStartRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    return () => stopMic();
+  }, [stopMic]);
+
+  const startDungeon = useCallback(
+    (dungeon: DungeonDef) => {
+      audioEngine.unlock();
+      audioEngine.playSfx('click');
+      setActiveDungeon(dungeon);
+      setHeroHp(HERO_MAX_HP);
+      setMonsterHp(dungeon.monsterMaxHp);
+      setCombo(0);
+      setMaxCombo(0);
+      setHits(0);
+      setMisses(0);
+      setReactionSamples([]);
+      setBattleStatus('playing');
+      setManualSlide(false);
+      setStatusTip('');
+      setDamagePopup(null);
+      rewardClaimedRef.current = false;
+      lastMidiRef.current = null;
+
+      const firstWave = generateWave(dungeon, middleCMode, null);
+      setWave(firstWave);
+      setWaveCursor(0);
+      setCountdownPct(100);
+      waveStartTimeRef.current = Date.now();
+      micFiredWaveKeyRef.current = '';
+    },
+    [middleCMode]
+  );
+
+  // Switch between Touch & Live Microphone modes
+  const handleSelectInputMode = async (mode: 'touch' | 'mic') => {
+    setMicError(null);
+    if (mode === 'touch') {
+      stopMic();
+      setInputMode('touch');
+      return;
+    }
+    try {
+      const listener = new MicrophonePitchListener();
+      micListenerRef.current = listener;
+      await listener.start((res) => setMicPitch(res));
+      setInputMode('mic');
+    } catch {
+      setMicError('未获得麦克风权限，请在系统或浏览器中允许麦克风后重试');
+      setInputMode('touch');
+    }
+  };
+
+  // Finish battle & persist localStorage records + award global XP
+  const finalizeBattle = useCallback(
+    (
+      outcome: 'victory' | 'defeat',
+      dungeon: DungeonDef,
+      finalHits: number,
+      finalMisses: number,
+      finalMaxCombo: number,
+      samples: number[]
+    ) => {
+      setBattleStatus(outcome);
+      if (rewardClaimedRef.current) return;
+      rewardClaimedRef.current = true;
+
+      const totalAttempts = Math.max(1, finalHits + finalMisses);
+      const accuracy = Math.round((finalHits / totalAttempts) * 100);
+      const avgMs =
+        samples.length > 0
+          ? Math.round(samples.reduce((a, b) => a + b, 0) / samples.length)
+          : 0;
+
+      if (outcome === 'victory') {
+        audioEngine.playSfx('victory');
+        onEarnXp(dungeon.xpReward, true);
+        setRecords((prev) => {
+          const old = prev[dungeon.id];
+          return {
+            ...prev,
+            [dungeon.id]: {
+              clears: (old?.clears || 0) + 1,
+              bestAccuracy: Math.max(old?.bestAccuracy || 0, accuracy),
+              bestCombo: Math.max(old?.bestCombo || 0, finalMaxCombo),
+              bestAvgMs:
+                old?.bestAvgMs && old.bestAvgMs > 0
+                  ? Math.min(old.bestAvgMs, avgMs || old.bestAvgMs)
+                  : avgMs,
+            },
+          };
+        });
+      } else {
+        audioEngine.playCombatSfx('hurt');
+        // Participation XP on defeat so beginners still feel rewarded!
+        if (finalHits >= 3) onEarnXp(15, false);
+      }
+    },
+    [onEarnXp, setRecords]
+  );
+
+  // Trigger a confirmed note hit!
+  const registerHit = useCallback(() => {
+    if (!activeDungeon || battleStatus !== 'playing' || !currentTarget) return;
+
+    const now = Date.now();
+    const reactionMs = Math.max(120, Math.min(9000, now - waveStartTimeRef.current));
+    const nextCombo = combo + 1;
+    const nextMaxCombo = Math.max(maxCombo, nextCombo);
+    const nextHits = hits + 1;
+    const nextSamples = [...reactionSamples, reactionMs];
+
+    setCombo(nextCombo);
+    setMaxCombo(nextMaxCombo);
+    setHits(nextHits);
+    setReactionSamples(nextSamples);
+    setStatusTip('');
+
+    const isLastInWave = waveCursor >= wave.length - 1;
+    const isBossFinisher = activeDungeon.id === 'boss-combo' && isLastInWave;
+    const isShieldHit = activeDungeon.id === 'shield-dungeon' && currentTarget.slide;
+    const isCrit = nextCombo >= 4 && nextCombo % 3 === 0;
+
+    let dmg = 34 + Math.min(24, nextCombo * 3);
+    let label = `-${dmg}`;
+    let color = '#38bdf8';
+
+    if (isBossFinisher) {
+      dmg = 125 + Math.min(45, nextCombo * 4);
+      label = `大招暴击 -${dmg}!!`;
+      color = '#facc15';
+      audioEngine.playCombatSfx('ultimate');
+    } else if (isShieldHit) {
+      dmg = 64 + Math.min(20, nextCombo * 2);
+      label = `破盾 -${dmg}!`;
+      color = '#f59e0b';
+      audioEngine.playCombatSfx('shieldBreak');
+    } else if (isCrit) {
+      dmg = Math.round(dmg * 1.6);
+      label = `暴击 -${dmg}!`;
+      color = '#f472b6';
+      audioEngine.playCombatSfx('crit');
+    } else {
+      audioEngine.playCombatSfx('hit');
+    }
+
+    setBeamColor(color);
+    setBeamKey((k) => k + 1);
+    setHeroLungeKey((k) => k + 1);
+    setMonsterShakeKey((k) => k + 1);
+    setDamagePopup({ id: now, text: label, color });
+
+    const nextMonsterHp = Math.max(0, monsterHp - dmg);
+    setMonsterHp(nextMonsterHp);
+
+    if (nextMonsterHp <= 0) {
+      finalizeBattle('victory', activeDungeon, nextHits, misses, nextMaxCombo, nextSamples);
+      return;
+    }
+
+    if (!isLastInWave) {
+      setWave((prev) => prev.map((n, i) => (i === waveCursor ? { ...n, hit: true } : n)));
+      setWaveCursor((c) => c + 1);
+      waveStartTimeRef.current = now;
+    } else {
+      lastMidiRef.current = currentTarget.midi;
+      const nextWave = generateWave(activeDungeon, middleCMode, currentTarget.midi);
+      setWave(nextWave);
+      setWaveCursor(0);
+      setCountdownPct(100);
+      waveStartTimeRef.current = now;
+    }
+  }, [
+    activeDungeon,
+    battleStatus,
+    currentTarget,
+    combo,
+    maxCombo,
+    hits,
+    misses,
+    reactionSamples,
+    waveCursor,
+    wave.length,
+    monsterHp,
+    middleCMode,
+    finalizeBattle,
+  ]);
+
+  // Countdown loop for monster attack timer
+  useEffect(() => {
+    if (!activeDungeon || battleStatus !== 'playing') return;
+    const intervalMs = activeDungeon.attackIntervalMs;
+    const tick = window.setInterval(() => {
+      const elapsed = Date.now() - waveStartTimeRef.current;
+      const remainingPct = Math.max(0, 100 - (elapsed / intervalMs) * 100);
+      setCountdownPct(remainingPct);
+
+      if (elapsed >= intervalMs) {
+        // Monster strikes back!
+        const monsterDmg = activeDungeon.id === 'boss-combo' ? 25 : 20;
+        audioEngine.playCombatSfx('hurt');
+        setHeroHurtFlash(true);
+        window.setTimeout(() => setHeroHurtFlash(false), 360);
+        setCombo(0);
+        setMisses((m) => m + 1);
+        setStatusTip(`${activeDungeon.monsterName} 发起反击 -${monsterDmg} HP！`);
+
+        setHeroHp((cur) => {
+          const nextHp = Math.max(0, cur - monsterDmg);
+          if (nextHp <= 0) {
+            finalizeBattle('defeat', activeDungeon, hits, misses + 1, maxCombo, reactionSamples);
+          }
+          return nextHp;
+        });
+
+        // Reset wave timer
+        const nextWave = generateWave(activeDungeon, middleCMode, lastMidiRef.current);
+        setWave(nextWave);
+        setWaveCursor(0);
+        setCountdownPct(100);
+        waveStartTimeRef.current = Date.now();
+      }
+    }, 60);
+
+    return () => window.clearInterval(tick);
+  }, [activeDungeon, battleStatus, hits, misses, maxCombo, reactionSamples, middleCMode, finalizeBattle]);
+
+  // Live Microphone 120ms sustained pitch-match lock-on!
+  useEffect(() => {
+    if (inputMode !== 'mic' || !activeDungeon || battleStatus !== 'playing' || !currentTarget) {
+      micHoldStartRef.current = null;
+      setMicHoldPct(0);
+      return;
+    }
+
+    const waveKey = `${waveStartTimeRef.current}-${waveCursor}-${currentTarget.midi}`;
+    const isMatched =
+      micPitch?.midi !== null &&
+      micPitch?.midi === currentTarget.midi &&
+      Math.abs(micPitch.centsOff) <= 35;
+
+    if (!isMatched) {
+      micHoldStartRef.current = null;
+      setMicHoldPct(0);
+      return;
+    }
+
+    if (micFiredWaveKeyRef.current === waveKey) return;
+
+    const now = performance.now();
+    if (micHoldStartRef.current === null) {
+      micHoldStartRef.current = now;
+    }
+    const heldMs = now - micHoldStartRef.current;
+    const pct = Math.min(100, Math.round((heldMs / MIC_HOLD_MS) * 100));
+    setMicHoldPct(pct);
+
+    if (heldMs >= MIC_HOLD_MS) {
+      micFiredWaveKeyRef.current = waveKey;
+      micHoldStartRef.current = null;
+      setMicHoldPct(0);
+      registerHit();
+    }
+  }, [inputMode, activeDungeon, battleStatus, currentTarget, waveCursor, micPitch, registerHit]);
+
+  // Touch mode harmonica tap handler
+  const handleManualHarmonicaTap = (
+    hole: number,
+    breath: BreathDirection,
+    slide: boolean,
+    midi: number
+  ) => {
+    if (!activeDungeon || battleStatus !== 'playing' || !currentTarget) return;
+
+    if (midi === currentTarget.midi) {
+      // In Shield Dungeon, require slide to be pressed for sharp/flat shield notes
+      if (activeDungeon.id === 'shield-dungeon' && currentTarget.slide && !slide) {
+        audioEngine.playSfx('wrong');
+        setMisses((m) => m + 1);
+        setStatusTip('护盾挡住了！必须按住右侧「推键」才能破盾！');
+        return;
+      }
+      registerHit();
+    } else {
+      audioEngine.playSfx('wrong');
+      setMisses((m) => m + 1);
+      setCombo(0);
+      if (currentTarget.slide && !slide) {
+        setStatusTip(`差点！目标 ${currentTarget.jianpu} 需要先点亮右侧「推键」`);
+      } else if (hole === currentTarget.hole && breath !== currentTarget.breath) {
+        setStatusTip(`孔找对了！第 ${hole} 孔要改用「${currentTarget.breath === 'blow' ? '吹气' : '吸气'}」`);
+      } else {
+        setStatusTip(`点了 ${hole}孔${breath === 'blow' ? '吹' : '吸'}，目标是 ${currentTarget.jianpu}`);
+      }
+    }
+  };
+
+  // Summary stats for Results overlay
+  const summaryStats = useMemo(() => {
+    const total = Math.max(1, hits + misses);
+    const accuracy = Math.round((hits / total) * 100);
+    const avgMs =
+      reactionSamples.length > 0
+        ? Math.round(reactionSamples.reduce((a, b) => a + b, 0) / reactionSamples.length)
+        : 0;
+    return { accuracy, avgMs };
+  }, [hits, misses, reactionSamples]);
+
+  const micDetectedHole = useMemo(() => {
+    if (inputMode !== 'mic' || !micPitch?.midi) return null;
+    return selectBestHoleAction(micPitch.midi, null, null, '12-hole-c').action;
+  }, [inputMode, micPitch?.midi]);
+
+  // === DUNGEON SELECT LOBBY ===
+  if (!activeDungeon) {
+    return (
+      <div className="viewport-fit-height flex flex-col justify-between gap-2 sm:gap-2.5 animate-pop-in">
+        {/* Compact Lobby Header */}
+        <div
+          className="hero-banner staff-bg-pattern rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shrink-0 flex items-center justify-between gap-2"
+          style={{ background: 'linear-gradient(135deg, #27172b 0%, #3d1c2e 55%, #192638 100%)' }}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-0.5 rounded-xl bg-white/15 px-2.5 py-1 text-xs font-bold text-white cursor-pointer hover:bg-white/25 shrink-0 whitespace-nowrap"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" /> 学院
+              </button>
+            )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Swords className="h-4 w-4 text-amber-300 shrink-0" />
+                <h1 className="text-sm sm:text-base font-extrabold tracking-tight truncate">
+                  音浪打怪 · 口琴 RPG 试炼场
+                </h1>
+              </div>
+              <p className="mobile-land-hide text-[11px] text-white/80 truncate mt-0.5">
+                支持「👆 静音触屏」与「🎙️ 麦克风真吹声控」，吹准怪兽弱点音符发射音浪暴击并赢取 XP！
+              </p>
+            </div>
+          </div>
+
+          <div className="inline-flex rounded-full bg-black/30 p-0.5 text-[11px] font-bold shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleSelectInputMode('touch')}
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 cursor-pointer whitespace-nowrap"
+              style={{
+                backgroundColor: inputMode === 'touch' ? '#ffffff' : 'transparent',
+                color: inputMode === 'touch' ? '#111827' : '#e5e7eb',
+              }}
+            >
+              <Hand className="h-3 w-3" /> 触屏
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSelectInputMode('mic')}
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 cursor-pointer whitespace-nowrap"
+              style={{
+                backgroundColor: inputMode === 'mic' ? '#10b981' : 'transparent',
+                color: '#ffffff',
+              }}
+            >
+              <Mic className="h-3 w-3" /> 麦克风真吹
+            </button>
+          </div>
+        </div>
+
+        {micError && (
+          <div className="rounded-xl px-3 py-1.5 text-xs font-semibold shrink-0" style={{ backgroundColor: 'var(--draw-bg)', color: 'var(--draw-color)' }}>
+            {micError}
+          </div>
+        )}
+
+        {/* 4 Themed Dungeons Grid (Fits 100% cleanly on 1 screen on phone, tablet & desktop!) */}
+        <div
+          className={`sm:flex-1 lg:flex-none lg:my-auto grid gap-2.5 ${
+            vp.tier === 'phone-portrait'
+              ? 'grid-cols-1'
+              : vp.tier === 'tablet-portrait'
+                ? 'grid-cols-2'
+                : 'grid-cols-4'
+          }`}
+        >
+          {DUNGEONS.map((d) => {
+            const rec = records[d.id];
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => startDungeon(d)}
+                className="studio-card group relative overflow-hidden flex flex-col gap-2 rounded-2xl p-3 lg:p-4 lg:min-h-[240px] lg:max-h-[275px] text-left cursor-pointer transition-transform hover:-translate-y-0.5"
+                style={{ borderColor: `${d.accentColor}66` }}
+              >
+                <div
+                  className="absolute inset-x-0 top-0 h-1"
+                  style={{ backgroundColor: d.accentColor }}
+                />
+
+                <div className="flex items-center justify-between gap-1">
+                  <span
+                    className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white whitespace-nowrap"
+                    style={{ backgroundColor: d.accentColor }}
+                  >
+                    {d.badge}
+                  </span>
+                  <span className="text-[10px] font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--accent-text)' }}>
+                    +{d.xpReward} XP
+                  </span>
+                </div>
+
+                {/* Monster Preview Mini Stage */}
+                <div
+                  className="rounded-xl py-2 flex items-center justify-center relative overflow-hidden"
+                  style={{ background: d.stageBg }}
+                >
+                  <MonsterSprite
+                    id={d.id}
+                    shielded={d.id === 'shield-dungeon'}
+                    className={isPhoneLand ? 'h-12 w-12 animate-monster-bob' : 'h-16 w-16 animate-monster-bob'}
+                  />
+                </div>
+
+                <div className="space-y-0.5">
+                  <h2 className="text-xs sm:text-sm font-extrabold tracking-tight truncate">
+                    {d.name}
+                  </h2>
+                  <p className="text-[10px] sm:text-[11px] leading-snug line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
+                    {d.subtitle}
+                  </p>
+                </div>
+
+                <div
+                  className="mt-auto pt-2 border-t flex items-center justify-between text-[10px] font-semibold"
+                  style={{ borderColor: 'var(--border-color)' }}
+                >
+                  <span style={{ color: 'var(--text-muted)' }}>
+                    {rec ? `通关 ${rec.clears} 次 · 最高${rec.bestCombo}连` : `HP ${d.monsterMaxHp}`}
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 font-bold" style={{ color: d.accentColor }}>
+                    出战 <Swords className="h-3 w-3" />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // === ACTIVE COMBAT ARENA (1-Screen Fit!) ===
+  const monsterHpPct = Math.max(0, Math.round((monsterHp / activeDungeon.monsterMaxHp) * 100));
+  const heroHpPct = Math.max(0, Math.round((heroHp / HERO_MAX_HP) * 100));
+  const clampedCents = micPitch ? Math.max(-50, Math.min(50, micPitch.centsOff)) : 0;
+
+  return (
+    <div className="relative viewport-fit-height flex flex-col justify-between gap-1.5 sm:gap-2 animate-pop-in">
+      {/* Compact Top Combat HUD Bar */}
+      <div className="studio-card mobile-land-card-pad shrink-0 rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              stopMic();
+              setActiveDungeon(null);
+            }}
+            className="studio-inset inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" /> 副本
+          </button>
+          <span className="font-music-serif text-xs sm:text-sm font-bold truncate">
+            {activeDungeon.name}
+          </span>
+          {combo >= 2 && (
+            <span
+              className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums whitespace-nowrap shrink-0"
+              style={{ backgroundColor: 'var(--slide-bg)', color: 'var(--slide-color)' }}
+            >
+              <Flame className="h-3 w-3" /> {combo} 连击
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowHoleHint((v) => !v)}
+            className="studio-inset inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+            title="开启/隐藏目标孔位提示"
+          >
+            {showHoleHint ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+            <span>{showHoleHint ? '孔位提示:开' : '盲吹挑战'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleSelectInputMode(inputMode === 'touch' ? 'mic' : 'touch')}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-bold cursor-pointer whitespace-nowrap"
+            style={{
+              backgroundColor: inputMode === 'mic' ? 'var(--success-bg)' : 'var(--bg-elevated)',
+              color: inputMode === 'mic' ? 'var(--success-color)' : 'var(--text-primary)',
+              border: `1px solid ${inputMode === 'mic' ? 'var(--success-color)' : 'var(--border-color)'}`,
+            }}
+          >
+            {inputMode === 'mic' ? <Mic className="h-3 w-3" /> : <Hand className="h-3 w-3" />}
+            <span>{inputMode === 'mic' ? '真吹模式' : '触屏模式'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => startDungeon(activeDungeon)}
+            title="重新开始"
+            className="studio-inset flex h-7 w-7 items-center justify-center rounded-full cursor-pointer shrink-0"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* UPPER HALF: 2D PIXEL BATTLE ARENA */}
+      <div
+        className={`relative flex-1 min-h-[148px] rounded-2xl sm:rounded-3xl overflow-hidden border p-3 sm:p-4 flex flex-col justify-between transition-colors ${
+          heroHurtFlash ? 'ring-2 ring-rose-500' : ''
+        }`}
+        style={{
+          background: activeDungeon.stageBg,
+          borderColor: 'var(--border-strong)',
+        }}
+      >
+        {/* Subtle Pixel Floor Grid */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 opacity-20"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }}
+        />
+        {heroHurtFlash && (
+          <div className="pointer-events-none absolute inset-0 bg-rose-500/25 z-10" />
+        )}
+
+        {/* Top HP Bars Row (Hero Left vs Monster Right) */}
+        <div className="relative z-10 grid grid-cols-2 gap-4 sm:gap-10">
+          {/* Hero HP */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-white">
+              <span className="inline-flex items-center gap-1">
+                <Heart className="h-3 w-3 text-rose-400 fill-rose-400" /> 口琴勇者
+              </span>
+              <span className="tabular-nums opacity-85">
+                {heroHp} / {HERO_MAX_HP}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-black/45 overflow-hidden border border-white/15">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${heroHpPct}%`,
+                  background: heroHpPct > 35 ? 'linear-gradient(90deg,#10b981,#34d399)' : 'linear-gradient(90deg,#ef4444,#f97316)',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Monster HP + Countdown Bar */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[10px] sm:text-xs font-bold text-white">
+              <span className="inline-flex items-center gap-1 truncate">
+                {isMonsterShielded && <Shield className="h-3 w-3 text-amber-400 shrink-0" />}
+                {activeDungeon.monsterName}
+              </span>
+              <span className="tabular-nums opacity-85 shrink-0">
+                {monsterHp} / {activeDungeon.monsterMaxHp}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-black/45 overflow-hidden border border-white/15">
+              <div
+                className="h-full rounded-full transition-all duration-200"
+                style={{
+                  width: `${monsterHpPct}%`,
+                  background: 'linear-gradient(90deg,#f59e0b,#ef4444)',
+                }}
+              />
+            </div>
+            {/* Monster Attack Countdown Gauge */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[9px] font-bold text-white/65 whitespace-nowrap">反击蓄力</span>
+              <div className="h-1 flex-1 rounded-full bg-white/15 overflow-hidden">
+                <div
+                  className="h-full transition-all duration-75"
+                  style={{
+                    width: `${countdownPct}%`,
+                    backgroundColor: countdownPct < 28 ? '#ef4444' : '#38bdf8',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Center Stage: Hero Sprite <-- Energy Beam + Target Bubbles --> Monster Sprite */}
+        <div className="relative z-10 flex items-center justify-between gap-2 my-auto px-2 sm:px-6">
+          {/* Left: Hero */}
+          <div key={`hero-${heroLungeKey}`} className={heroLungeKey > 0 ? 'animate-hero-lunge shrink-0' : 'shrink-0'}>
+            <HeroCatSprite className={isPhoneLand ? 'h-14 w-14' : 'h-20 w-20 lg:h-24 lg:w-24'} />
+          </div>
+
+          {/* Center: Weakness Note Bubble(s) + Soundwave Beam + Live Mic Tuner Gauge */}
+          <div className="relative flex-1 flex flex-col items-center justify-center gap-1.5 min-w-0">
+            {/* Soundwave Beam Animation */}
+            {beamKey > 0 && (
+              <div
+                key={`beam-${beamKey}`}
+                className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-3 rounded-full animate-beam-shoot"
+                style={{
+                  background: `linear-gradient(90deg, transparent 0%, ${beamColor} 35%, #ffffff 80%, ${beamColor} 100%)`,
+                  boxShadow: `0 0 18px ${beamColor}`,
+                }}
+              />
+            )}
+
+            {/* Weakness Target Note Bubbles (1 for normal dungeons, 4-note combo bar for Boss!) */}
+            <div className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+              {wave.map((t, idx) => {
+                const isCur = idx === waveCursor;
+                const isDone = Boolean(t.hit);
+                return (
+                  <div
+                    key={`${idx}-${t.midi}`}
+                    className={`rounded-2xl px-2.5 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-1.5 transition-all ${
+                      isCur ? 'scale-105 shadow-lg' : 'opacity-65 scale-95'
+                    }`}
+                    style={{
+                      backgroundColor: isDone
+                        ? 'rgba(16,185,129,0.28)'
+                        : isCur
+                          ? 'rgba(15,23,42,0.88)'
+                          : 'rgba(15,23,42,0.55)',
+                      border: `2px solid ${
+                        isDone
+                          ? '#34d399'
+                          : isCur
+                            ? t.slide
+                              ? '#f59e0b'
+                              : t.breath === 'blow'
+                                ? '#38bdf8'
+                                : '#fb7185'
+                            : 'rgba(255,255,255,0.2)'
+                      }`,
+                      color: '#ffffff',
+                    }}
+                  >
+                    {isDone ? (
+                      <Check className="h-4 w-4 text-emerald-300" />
+                    ) : (
+                      <>
+                        <JianpuPitchGlyph label={t.jianpu} size={isPhoneLand ? 'sm' : 'md'} />
+                        <div className="flex flex-col leading-tight text-left">
+                          <span className="text-[9px] sm:text-[10px] font-mono opacity-80">{t.noteName}</span>
+                          {showHoleHint && (
+                            <span
+                              className="text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap"
+                              style={{
+                                color: t.slide
+                                  ? '#fbbf24'
+                                  : t.breath === 'blow'
+                                    ? '#7dd3fc'
+                                    : '#fda4af',
+                              }}
+                            >
+                              {t.hole}孔{t.breath === 'blow' ? '吹' : '吸'}
+                              {t.slide ? '+按键' : ''}
+                            </span>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Mic Live Pitch Pointer OR Feedback Tip */}
+            {inputMode === 'mic' ? (
+              <div className="relative z-10 w-full max-w-xs bg-black/45 backdrop-blur-md rounded-xl px-2.5 py-1 border border-white/15 space-y-1">
+                <div className="flex items-center justify-between text-[10px] font-bold text-white">
+                  <span className="inline-flex items-center gap-1">
+                    <Mic className="h-3 w-3 text-emerald-400" />
+                    {micPitch?.midi
+                      ? `听到 ${midiToNoteName(micPitch.midi)}${
+                          micDetectedHole
+                            ? ` (${micDetectedHole.hole}${micDetectedHole.breath === 'blow' ? '吹' : '吸'})`
+                            : ''
+                        }`
+                      : '请对着麦克风吹响目标音...'}
+                  </span>
+                  <span className="tabular-nums text-emerald-300">
+                    {micHoldPct > 0 ? `蓄力 ${micHoldPct}%` : micPitch?.midi ? `${clampedCents > 0 ? '+' : ''}${Math.round(clampedCents)}分` : ''}
+                  </span>
+                </div>
+                {/* Cent pointer + 120ms lock bar */}
+                <div className="relative h-1.5 rounded-full bg-white/15 overflow-hidden">
+                  <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-emerald-400/80" />
+                  {micHoldPct > 0 ? (
+                    <div
+                      className="h-full bg-emerald-400 transition-all duration-75"
+                      style={{ width: `${micHoldPct}%` }}
+                    />
+                  ) : micPitch?.midi ? (
+                    <div
+                      className="absolute top-0 bottom-0 w-2.5 -ml-1.25 rounded-full bg-amber-300 transition-all duration-75"
+                      style={{ left: `${50 + (clampedCents / 50) * 46}%` }}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              statusTip && (
+                <span className="relative z-10 rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200 truncate max-w-full">
+                  {statusTip}
+                </span>
+              )
+            )}
+          </div>
+
+          {/* Right: Monster + Floating Damage Number */}
+          <div className="relative shrink-0">
+            {damagePopup && (
+              <div
+                key={damagePopup.id}
+                className="pointer-events-none absolute -top-2 left-1/2 z-20 whitespace-nowrap text-sm sm:text-lg font-extrabold drop-shadow animate-damage-float"
+                style={{ color: damagePopup.color }}
+              >
+                {damagePopup.text}
+              </div>
+            )}
+            <div
+              key={`mon-${monsterShakeKey}`}
+              className={monsterShakeKey > 0 ? 'animate-battle-shake' : 'animate-monster-bob'}
+            >
+              <MonsterSprite
+                id={activeDungeon.id}
+                shielded={isMonsterShielded}
+                className={isPhoneLand ? 'h-14 w-14' : 'h-20 w-20 lg:h-24 lg:w-24'}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* LOWER HALF: 12-HOLE INTERACTIVE HARMONICA (Touch Input OR Live Mic Highlight) */}
+      <div className="studio-card mobile-land-harmonica-pad shrink-0 rounded-2xl p-2 sm:p-2.5">
+        <HarmonicaVisual
+          activeHole={
+            inputMode === 'mic'
+              ? micDetectedHole?.hole ?? null
+              : showHoleHint
+                ? currentTarget?.hole ?? null
+                : null
+          }
+          activeBreath={
+            inputMode === 'mic'
+              ? micDetectedHole?.breath ?? null
+              : showHoleHint
+                ? currentTarget?.breath ?? null
+                : null
+          }
+          activeSlide={inputMode === 'mic' ? micDetectedHole?.slide ?? false : false}
+          manualSlide={manualSlide}
+          onManualSlideChange={setManualSlide}
+          onManualPlay={handleManualHarmonicaTap}
+          middleCMode={middleCMode}
+          compact
+          interactive
+        />
+      </div>
+
+      {/* VICTORY / DEFEAT RESULTS MODAL */}
+      {battleStatus !== 'playing' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div
+            className="w-full max-w-md rounded-3xl p-5 space-y-4 text-center animate-pop-in"
+            style={{
+              backgroundColor: 'var(--bg-card-solid)',
+              border: '1px solid var(--border-strong)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.5)',
+            }}
+          >
+            <div className="flex flex-col items-center gap-1.5">
+              <div
+                className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg"
+                style={{
+                  background:
+                    battleStatus === 'victory'
+                      ? 'linear-gradient(135deg,#10b981,#f59e0b)'
+                      : 'linear-gradient(135deg,#ef4444,#7f1d1d)',
+                }}
+              >
+                {battleStatus === 'victory' ? <Trophy className="h-6 w-6" /> : <Swords className="h-6 w-6" />}
+              </div>
+              <h2 className="font-music-serif text-xl font-extrabold">
+                {battleStatus === 'victory' ? `击败了 ${activeDungeon.monsterName}！` : '勇者力竭撤退…'}
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                {battleStatus === 'victory'
+                  ? `获得 +${activeDungeon.xpReward} XP，战绩已同步至总等级与本地记录`
+                  : hits >= 3
+                    ? '虽败犹荣！获得 +15 XP 参与奖励，再试一次就能拿下！'
+                    : '调整呼吸与孔位，再来挑战一次吧！'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className="studio-inset rounded-2xl p-2.5">
+                <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>准确率</div>
+                <div className="text-lg font-extrabold tabular-nums" style={{ color: 'var(--success-color)' }}>
+                  {summaryStats.accuracy}%
+                </div>
+              </div>
+              <div className="studio-inset rounded-2xl p-2.5">
+                <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>最高连击</div>
+                <div className="text-lg font-extrabold tabular-nums" style={{ color: 'var(--slide-color)' }}>
+                  {maxCombo} 连
+                </div>
+              </div>
+              <div className="studio-inset rounded-2xl p-2.5">
+                <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>平均反应</div>
+                <div className="text-lg font-extrabold tabular-nums" style={{ color: 'var(--accent-text)' }}>
+                  {summaryStats.avgMs > 0 ? `${(summaryStats.avgMs / 1000).toFixed(2)}s` : '--'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => startDungeon(activeDungeon)}
+                className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-2xl py-2.5 text-xs font-bold cursor-pointer"
+              >
+                <Zap className="h-3.5 w-3.5" /> 再来一局
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveDungeon(null)}
+                className="studio-inset flex-1 inline-flex items-center justify-center gap-1 rounded-2xl py-2.5 text-xs font-bold cursor-pointer"
+              >
+                切换副本
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
