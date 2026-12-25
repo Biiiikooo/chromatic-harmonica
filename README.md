@@ -5,9 +5,6 @@
 **零基础也能看懂、听得清、跟着吹的 12 孔 C 调半音阶口琴互动跟练 PWA**
 
 [![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-B45309?style=for-the-badge)](https://biiiikooo.github.io/chromatic-harmonica/)
-[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite PWA](https://img.shields.io/badge/PWA-离线可用-10B981?style=for-the-badge)](https://vite-pwa-org.netlify.app/)
 
 [🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📖 极简简谱语法](#五自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码) 
 </div>
