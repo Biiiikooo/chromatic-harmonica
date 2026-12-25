@@ -344,7 +344,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 </div>
 
                 <div
-                  className={`sm:flex-1 grid gap-2.5 ${
+                  className={`sm:flex-1 lg:flex-none lg:my-auto grid gap-2.5 lg:gap-3.5 ${
                     chapterQuests.length === 4
                       ? 'grid-cols-2 sm:grid-cols-4'
                       : 'grid-cols-1 sm:grid-cols-3'
@@ -359,7 +359,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                         key={quest.id}
                         type="button"
                         onClick={() => openQuest(quest.id)}
-                        className="studio-card mobile-land-card-pad group relative overflow-hidden flex flex-col justify-between gap-2 rounded-2xl p-3 text-left transition-all hover:-translate-y-0.5 cursor-pointer"
+                        className="studio-card mobile-land-card-pad group relative overflow-hidden flex flex-col gap-2.5 lg:min-h-[225px] lg:max-h-[265px] rounded-2xl p-3 lg:p-4 text-left transition-all hover:-translate-y-0.5 cursor-pointer"
                         style={{
                           borderColor: isNext
                             ? chap.accentColor
@@ -423,7 +423,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                         </div>
 
                         <div
-                          className="flex items-center justify-between pt-2 border-t text-[11px] font-semibold"
+                          className="mt-auto flex items-center justify-between pt-2.5 border-t text-[11px] font-semibold"
                           style={{ borderColor: 'var(--border-color)' }}
                         >
                           <span style={{ color: 'var(--text-muted)' }}>{quest.badgeName}</span>

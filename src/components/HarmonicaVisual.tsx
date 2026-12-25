@@ -35,29 +35,29 @@ export const JianpuPitchGlyph: React.FC<{ label: string; size?: 'sm' | 'md' | 'l
   const lowDots = (label.match(/\./g) || []).length;
   const core = label.replace(/['.]/g, '');
 
-  const dotSize = size === 'lg' ? 'h-1.5 w-1.5' : 'h-1 w-1';
+  const dotSize = size === 'lg' ? 'h-1.5 w-1.5' : size === 'md' ? 'h-1 w-1' : 'h-[3px] w-[3px]';
   const textClass =
     size === 'lg'
       ? 'text-xl sm:text-2xl font-extrabold'
       : size === 'md'
         ? 'text-base font-bold'
         : 'text-xs font-bold';
-
-  const dotMinH = size === 'sm' ? 'min-h-[2px]' : 'min-h-[5px]';
+  // Fixed dot box heights guarantee ZERO vertical layout jump when toggling slide (e.g. Hole 12 B6 -> D7 double dots)!
+  const dotBoxH = size === 'lg' ? 'h-[13px]' : size === 'md' ? 'h-[9px]' : 'h-[7px]';
 
   return (
     <span className="inline-flex flex-col items-center justify-center leading-none">
       {/* Upper dots (High / Double-high octave) */}
-      <span className={`flex flex-col items-center gap-[1px] ${dotMinH} justify-end mb-[1px]`}>
+      <span className={`flex flex-col items-center gap-[1px] ${dotBoxH} justify-end mb-[1px]`}>
         {Array.from({ length: highDots }).map((_, i) => (
-          <span key={`h-${i}`} className={`${dotSize} rounded-full bg-current`} />
+          <span key={`h-${i}`} className={`${dotSize} rounded-full bg-current shrink-0`} />
         ))}
       </span>
       <span className={`${textClass} tabular-nums leading-none`}>{core}</span>
       {/* Lower dots (Low octave) */}
-      <span className={`flex flex-col items-center gap-[1px] ${dotMinH} justify-start mt-[1px]`}>
+      <span className={`flex flex-col items-center gap-[1px] ${dotBoxH} justify-start mt-[1px]`}>
         {Array.from({ length: lowDots }).map((_, i) => (
-          <span key={`l-${i}`} className={`${dotSize} rounded-full bg-current`} />
+          <span key={`l-${i}`} className={`${dotSize} rounded-full bg-current shrink-0`} />
         ))}
       </span>
     </span>
@@ -255,9 +255,9 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
                           : 'none',
                     }}
                   >
-                    <div className="flex items-center justify-between w-full px-0.5">
+                    <div className="flex items-center justify-between w-full px-0.5 h-3.5 shrink-0">
                       <span
-                        className="text-[9px] font-bold tabular-nums"
+                        className="text-[9px] font-bold tabular-nums leading-none"
                         style={{
                           color: isActive
                             ? isBlowLit
@@ -270,7 +270,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
                       </span>
                       {reed.isSpecial12DrawSlide && effectiveSlide && (
                         <span
-                          className="text-[7px] font-bold px-0.5 rounded-sm"
+                          className="text-[7px] font-bold px-0.5 leading-tight rounded-sm"
                           style={{ backgroundColor: 'var(--slide-color)', color: '#fff' }}
                           title="12孔推键吸气特例为 D7"
                         >

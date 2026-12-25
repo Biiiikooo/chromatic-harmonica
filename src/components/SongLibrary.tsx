@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Song, SongCategory, TimeSignature } from '../types';
 import { importSongFromTxt, parseJianpuNotation } from '../engine/parser';
 import { MAJOR_KEYS, resolveTokensToNotes } from '../engine/harmonica';
@@ -144,7 +144,19 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
     });
   }, [allSongs, category, query, masteredSongIds]);
 
-  const ITEMS_PER_PAGE = 6;
+  const [isTallDesktop, setIsTallDesktop] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight >= 640
+  );
+
+  useEffect(() => {
+    const onResize = () => {
+      setIsTallDesktop(window.innerWidth >= 1024 && window.innerHeight >= 640);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const ITEMS_PER_PAGE = isTallDesktop ? 9 : 6;
   const totalPages = Math.max(
     1,
     Math.ceil((category === 'scales' ? MAJOR_KEYS.length : filteredSongs.length) / ITEMS_PER_PAGE)
@@ -152,11 +164,11 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
   const safePage = Math.min(page, totalPages - 1);
   const pagedSongs = useMemo(
     () => filteredSongs.slice(safePage * ITEMS_PER_PAGE, (safePage + 1) * ITEMS_PER_PAGE),
-    [filteredSongs, safePage]
+    [filteredSongs, safePage, ITEMS_PER_PAGE]
   );
   const pagedScales = useMemo(
     () => MAJOR_KEYS.slice(safePage * ITEMS_PER_PAGE, (safePage + 1) * ITEMS_PER_PAGE),
-    [safePage]
+    [safePage, ITEMS_PER_PAGE]
   );
 
   const parsedPreview = useMemo(() => parseJianpuNotation(notation), [notation]);
@@ -539,7 +551,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
       {/* Paginated 1-Screen Content Deck (ZERO Vertical Scrollbar — Click to Flip Pages!) */}
       <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
       {category === 'scales' ? (
-        <div className="sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 gap-2">
+        <div className={`sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 ${isTallDesktop ? 'sm:grid-rows-3' : 'sm:grid-rows-2'}`}>
           {pagedScales.map((k) => (
             <div key={k.id} className="liquid-glass rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
               <div>
@@ -609,7 +621,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
           </p>
         </div>
       ) : (
-        <div className="sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 gap-2 sm:gap-2.5">
+        <div className={`sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 ${isTallDesktop ? 'sm:grid-rows-3' : 'sm:grid-rows-2'}`}>
           {pagedSongs.map((song) => {
             const isActive = song.id === activeSongId;
             const isMastered = masteredSongIds.includes(song.id);
@@ -617,7 +629,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
             return (
               <div
                 key={song.id}
-                className="liquid-glass group rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5 transition-all hover:-translate-y-0.5"
+                className="liquid-glass group rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5 sm:gap-3 transition-all hover:-translate-y-0.5"
                 style={{
                   borderColor: isActive ? 'var(--accent)' : 'var(--border-color)',
                 }}
@@ -626,7 +638,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectSong(song)}
-                  className="relative flex h-14 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-amber-100 shadow-md overflow-hidden cursor-pointer transition-transform group-hover:scale-[1.03]"
+                  className="relative flex h-14 w-12 lg:h-16 lg:w-14 shrink-0 flex-col items-center justify-center rounded-xl text-amber-100 shadow-md overflow-hidden cursor-pointer transition-transform group-hover:scale-[1.03]"
                   style={{
                     background: cover.bg,
                     border: '1px solid rgba(226, 198, 150, 0.25)',
@@ -636,7 +648,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                   <span className="text-[8px] font-semibold tracking-wider opacity-70">
                     {cover.label}
                   </span>
-                  <span className="font-music-serif text-base font-bold leading-tight text-amber-200">
+                  <span className="font-music-serif text-base lg:text-lg font-bold leading-tight text-amber-200">
                     {song.keyName || 'C'}
                   </span>
                   <span className="text-[8px] opacity-75 tabular-nums">
@@ -644,8 +656,8 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                   </span>
                 </button>
 
-                {/* Editorial Song Info */}
-                <div className="min-w-0 flex-1 flex flex-col justify-between h-full py-0.5">
+                {/* Editorial Song Info (compact natural flow — never leaves giant inner gap on desktop!) */}
+                <div className="min-w-0 flex-1 flex flex-col justify-center gap-1">
                   <div>
                     <div className="flex items-center justify-between gap-1">
                       <h3
@@ -665,14 +677,14 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                     </div>
 
                     {song.composer && (
-                      <p className="text-[10px] truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      <p className="text-[10px] lg:text-[11px] truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
                         {song.composer} · {song.bpm} BPM
                       </p>
                     )}
 
                     {(song.story || song.subtitle) && (
                       <p
-                        className="text-[10px] line-clamp-1 mt-0.5"
+                        className="text-[10px] lg:text-[11px] line-clamp-1 lg:line-clamp-2 mt-0.5 leading-snug"
                         style={{ color: 'var(--text-secondary)', opacity: 0.88 }}
                       >
                         {song.story || song.subtitle}
@@ -680,7 +692,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-1.5 flex items-center justify-between gap-1">
+                  <div className="mt-1 flex items-center justify-between gap-1">
                     <div className="flex items-center gap-1">
                       <button
                         type="button"

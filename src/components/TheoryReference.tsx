@@ -243,7 +243,7 @@ const HoldingPostureDiagram: React.FC = () => (
   >
     <svg
       viewBox="0 0 720 206"
-      className="w-full max-w-[660px] max-h-[168px] mx-auto block select-none"
+      className="w-full max-w-[660px] max-h-[168px] lg:max-w-[780px] lg:max-h-[250px] mx-auto block select-none"
       role="img"
       aria-label="12孔半音阶口琴正确拿琴姿势图解"
     >

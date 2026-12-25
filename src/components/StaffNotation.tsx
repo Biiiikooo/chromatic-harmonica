@@ -71,10 +71,10 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
   clefAreaWidth = 54,
   compact = false,
 }) => {
-  const staffHeight = compact ? 56 : 112;
-  const lineGap = compact ? 5.5 : 9; // px between staff lines
+  const staffHeight = compact ? 56 : 96;
+  const lineGap = compact ? 5.5 : 8; // px between staff lines
   const stepPx = lineGap / 2;
-  const bottomLineY = compact ? 40 : 76; // E4 (step 0)
+  const bottomLineY = compact ? 40 : 66; // E4 (step 0)
 
   const totalWidth = Math.max(320, clefAreaWidth + notes.length * noteWidth + 24);
   const stepToY = (step: number) => bottomLineY - step * stepPx;
@@ -110,7 +110,7 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
       <text
         x={compact ? 12 : 14}
         y={bottomLineY + (compact ? 1 : 2)}
-        fontSize={compact ? 33 : 50}
+        fontSize={compact ? 33 : 44}
         fill="var(--staff-ink)"
         fontFamily="serif"
         style={{ userSelect: 'none' }}

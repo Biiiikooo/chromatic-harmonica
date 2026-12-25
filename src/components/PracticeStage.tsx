@@ -19,7 +19,6 @@ import { usePracticePlayer } from '../hooks/usePracticePlayer';
 import { HarmonicaVisual, JianpuPitchGlyph } from './HarmonicaVisual';
 import { DualScoreView } from './DualScoreView';
 import {
-  AlertTriangle,
   ArrowDown,
   ArrowUp,
   CheckCircle2,
@@ -295,7 +294,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col justify-between gap-1.5 sm:gap-2 viewport-fit-height animate-pop-in">
+    <div className="relative flex flex-col justify-between gap-1.5 sm:gap-2 lg:gap-2.5 viewport-fit-height animate-pop-in">
       {/* Gentle Portrait-Only Rotate Hint */}
       {!dismissRotateTip && !landscapeFocus && (
         <div
@@ -599,10 +598,12 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
 
               {!micActive && (
                 <span
-                  className="hidden lg:inline text-[11px] pl-2 border-l"
-                  style={{ color: 'var(--text-secondary)', borderColor: 'var(--border-strong)' }}
+                  className="hidden lg:inline text-[11px] pl-2 border-l truncate max-w-[340px]"
+                  style={{ color: currentNote.radarAlert ? 'var(--slide-color)' : 'var(--text-secondary)', borderColor: 'var(--border-strong)' }}
                 >
-                  {currentNote.beginnerTip}
+                  {currentNote.radarAlert
+                    ? currentNote.radarAlert.text.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '')
+                    : currentNote.beginnerTip}
                 </span>
               )}
             </div>
@@ -618,20 +619,6 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         {micError && (
           <div className="rounded-xl px-3 py-1.5 text-[11px] font-semibold" style={{ backgroundColor: 'var(--draw-bg)', color: 'var(--draw-color)' }}>
             {micError}
-          </div>
-        )}
-
-        {currentNote?.radarAlert && (
-          <div
-            className="rounded-xl px-3 py-1.5 text-[11px] font-bold flex items-center gap-1.5 animate-pop-in"
-            style={{
-              backgroundColor: 'var(--slide-bg)',
-              color: 'var(--slide-color)',
-              border: '1px solid var(--slide-color)',
-            }}
-          >
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-            <span>{currentNote.radarAlert.text.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '')}</span>
           </div>
         )}
 
