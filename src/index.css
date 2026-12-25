@@ -224,6 +224,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+  overscroll-behavior: none;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 

@@ -470,7 +470,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
   };
 
   return (
-    <div className="space-y-4 animate-pop-in">
+    <div className="h-full overflow-y-auto slim-scroll space-y-3 pb-3 pr-1 animate-pop-in">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button

@@ -388,9 +388,13 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Stage (Scrollable cleanly on short landscape phones; 1-screen fit on tall desktops!) */}
+      {/* Main Content Stage (Locked zero-scroll 1-screen stage for Home/Practice/Library/Academy; clean scroll for Guide articles!) */}
       <main
-        className="landscape-compact-main flex-1 min-w-0 min-h-0 overflow-y-auto slim-scroll px-2.5 sm:px-4 lg:px-6 py-2 sm:py-3 pb-20 sm:pb-3 flex flex-col"
+        className={`landscape-compact-main flex-1 min-w-0 min-h-0 px-2.5 sm:px-4 lg:px-6 py-2 sm:py-3 pb-20 sm:pb-3 flex flex-col overscroll-none ${
+          activeTab === 'theory'
+            ? 'overflow-y-auto slim-scroll'
+            : 'overflow-y-auto sm:overflow-hidden'
+        }`}
       >
         <div
           className={`mx-auto w-full max-w-6xl ${

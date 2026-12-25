@@ -539,9 +539,9 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
       {/* Paginated 1-Screen Content Deck (ZERO Vertical Scrollbar — Click to Flip Pages!) */}
       <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
       {category === 'scales' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 sm:grid-rows-2 gap-2">
           {pagedScales.map((k) => (
-            <div key={k.id} className="liquid-glass rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+            <div key={k.id} className="liquid-glass rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

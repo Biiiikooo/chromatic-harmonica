@@ -635,10 +635,10 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
           </div>
         )}
 
-        {/* Floating Fine-Tuning Popover Drawer (Overlays cleanly so opening it NEVER causes page scrollbar!) */}
+        {/* Floating Fine-Tuning Popover Drawer (Scrolls internally if needed; main stage stays 100% locked!) */}
         {controlsExpanded && (
           <div
-            className="sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2 z-30 rounded-2xl p-3.5 shadow-2xl space-y-2.5 animate-pop-in"
+            className="sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-1.5 z-30 max-h-[calc(100dvh-64px)] overflow-y-auto slim-scroll rounded-2xl p-3 shadow-2xl space-y-2.5 animate-pop-in"
             style={{
               backgroundColor: 'var(--bg-card-solid)',
               border: '1px solid var(--border-strong)',
