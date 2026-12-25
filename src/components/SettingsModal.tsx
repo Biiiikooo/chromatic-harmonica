@@ -372,7 +372,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <section className="space-y-2.5 pt-1">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
             <ShieldCheck className="h-3.5 w-3.5" style={{ color: 'var(--success-color)' }} />
-            关于作者 & 免责防倒卖声明
+            作者公告 & 免责防倒卖声明
           </div>
           <AboutAuthorCard compact />
         </section>

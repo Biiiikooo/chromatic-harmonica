@@ -7,9 +7,16 @@
 [![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-B45309?style=for-the-badge)](https://biiiikooo.github.io/chromatic-harmonica/)
 [![Android APK](https://img.shields.io/badge/安卓纯离线版-下载%20APK-10B981?style=for-the-badge)](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest)
 
-[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📱 下载纯离线安卓 APK](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest) · [📖 极简简谱语法](#四自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码)
+[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📱 下载纯离线安卓 APK](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest) · [📺 B站主页反馈](https://b23.tv/nQglX2l) · [🌐 作者主页 douzillaa.art](https://douzillaa.art/)
 
 </div>
+
+---
+
+> **📢 作者公告（提前叠个甲）**  
+> 本人代码纯零基础，乐理和半音阶口琴也完全是纯零基础！这个 App 一开始只是做来给自己慢慢练琴用的，就图个好歹能靠它把一首完整的歌顺顺当当吹出来 🎵。  
+> 如果曲谱、音位、乐理科普或者界面还有不专业、不好用的地方，或者你有任何想法和建议，欢迎直接去我的 **[B站主页](https://b23.tv/nQglX2l)** 私信或评论区反馈，看到都会尽量一点点优化修改！  
+> **永久免费开源，从未授权任何渠道售卖，谨防倒卖受骗。** 请大家轻喷，一起快乐吹琴～
 
 ---
 

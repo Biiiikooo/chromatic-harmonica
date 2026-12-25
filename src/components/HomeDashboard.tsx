@@ -16,12 +16,12 @@ import {
   GraduationCap,
   Library,
   Lightbulb,
+  Megaphone,
   Music2,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
-  ShieldCheck,
   Shuffle,
   Sparkles,
   Trophy,
@@ -104,7 +104,29 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const vp = useViewportSize();
   const useTwoColBento = vp.tier !== 'phone-portrait' && vp.tier !== 'tablet-portrait';
   const [masteredDrawerOpen, setMasteredDrawerOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(() => {
+    try {
+      return window.localStorage.getItem('harmonica_notice_seen_v22') !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const [isFirstLaunchNotice, setIsFirstLaunchNotice] = useState(() => {
+    try {
+      return window.localStorage.getItem('harmonica_notice_seen_v22') !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const handleCloseAbout = () => {
+    setAboutOpen(false);
+    setIsFirstLaunchNotice(false);
+    try {
+      window.localStorage.setItem('harmonica_notice_seen_v22', '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [recOffset, setRecOffset] = useState(() => new Date().getDate());
   const [cardIdx, setCardIdx] = useState(() => (new Date().getDate() + new Date().getHours()) % DAILY_CARDS.length);
 
@@ -189,18 +211,21 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => setAboutOpen(true)}
-            title="查看作者 Douzillaa 主页、开源仓库与免费防倒卖免责声明"
-            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-semibold cursor-pointer transition-opacity hover:opacity-85 whitespace-nowrap"
+            onClick={() => {
+              setIsFirstLaunchNotice(false);
+              setAboutOpen(true);
+            }}
+            title="查看作者公告、B站反馈入口与免费防倒卖声明"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold cursor-pointer transition-opacity hover:opacity-85 whitespace-nowrap"
             style={{
               backgroundColor: 'var(--bg-card)',
               border: '1px solid var(--border-color)',
               color: 'var(--text-secondary)',
             }}
           >
-            <ShieldCheck className="h-3 w-3 shrink-0" style={{ color: 'var(--success-color)' }} />
-            <span>by {AUTHOR_PROFILE.id}</span>
-            <span className="hidden md:inline opacity-70">· 免费声明</span>
+            <Megaphone className="h-3 w-3 shrink-0" style={{ color: 'var(--accent)' }} />
+            <span>公告</span>
+            <span className="opacity-70">· {AUTHOR_PROFILE.id}</span>
           </button>
 
           <div
@@ -671,8 +696,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         </div>
       )}
-      {/* About Author & Anti-Resale Disclaimer Modal */}
-      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      {/* About Author, First-Launch Announcement & Anti-Resale Disclaimer Modal */}
+      <AboutModal open={aboutOpen} onClose={handleCloseAbout} firstLaunch={isFirstLaunchNotice} />
     </div>
   );
 };

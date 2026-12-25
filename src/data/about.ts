@@ -5,13 +5,20 @@
 export const AUTHOR_PROFILE = {
   id: 'Douzillaa',
   tagline: '绘画与独立游戏工坊',
-  appVersion: 'v2.1',
+  appVersion: 'v2.2',
   websiteUrl: 'https://douzillaa.art/',
   websiteLabel: 'douzillaa.art',
   githubUrl: 'https://github.com/Biiiikooo/chromatic-harmonica',
   githubHandle: 'Biiiikooo',
   bilibiliUrl: 'https://b23.tv/nQglX2l',
   bilibiliLabel: 'B站主页',
+};
+
+export const AUTHOR_ANNOUNCEMENT = {
+  versionTag: 'v2.2',
+  headline: '📢 作者公告（提前叠个甲）',
+  body: '本人代码纯零基础，乐理和半音阶口琴也完全是纯零基础！这个 App 一开始只是做来给自己慢慢练琴用的，就图个好歹能靠它把一首完整的歌顺顺当当吹出来 🎵。如果曲谱、音位、乐理科普或者界面还有不专业、不好用的地方，或者你有任何想法和建议，欢迎直接去我的 B 站私信或评论区反馈，看到都会尽量一点点优化修改！请大家轻喷，一起快乐吹琴～',
+  feedbackBtn: '去 B 站提建议 / 反馈',
 };
 
 export const ANTI_RESALE_NOTICE = {
