@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ArticulationMode, MiddleCMode, SoundTimbre, ThemeId, UserProgress } from '../types';
+import { AboutAuthorCard } from './AboutModal';
 import {
   Check,
   RotateCcw,
+  ShieldCheck,
   Sliders,
   Sparkles,
   Volume2,
@@ -364,6 +366,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Section 4: Author Profile, Official Links & Anti-Resale Disclaimer */}
+        <section className="space-y-2.5 pt-1">
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+            <ShieldCheck className="h-3.5 w-3.5" style={{ color: 'var(--success-color)' }} />
+            关于作者 & 免责防倒卖声明
+          </div>
+          <AboutAuthorCard compact />
         </section>
 
         {/* Footer: Compact Local Stats & Reset */}

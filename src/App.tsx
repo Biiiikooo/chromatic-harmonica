@@ -9,6 +9,7 @@ import {
   UserProgress,
 } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { useViewportSize } from './hooks/useViewportSize';
 import { BUILTIN_SONGS } from './data/songs';
 import { computeLevelInfo, QuestDef } from './data/quests';
 import { audioEngine } from './engine/audio';
@@ -276,6 +277,12 @@ export default function App() {
     pomoRemainingSec % 60
   ).padStart(2, '0')}`;
 
+  const vp = useViewportSize();
+  const lockSingleScreen =
+    activeTab !== 'theory' &&
+    vp.tier !== 'phone-portrait' &&
+    vp.tier !== 'tablet-portrait';
+
   return (
     <div className="flex flex-col sm:flex-row h-dvh overflow-hidden">
       <ConfettiBurst triggerKey={confettiKey} />
@@ -388,18 +395,16 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Stage (Locked zero-scroll 1-screen stage for Home/Practice/Library/Academy; clean scroll for Guide articles!) */}
+      {/* Main Content Stage (Fluidly locks 1-screen on Landscape Phone / Landscape Tablet / Desktop; smooth scroll on Portrait Phone / Portrait Tablet / Guide!) */}
       <main
         className={`landscape-compact-main flex-1 min-w-0 min-h-0 px-2.5 sm:px-4 lg:px-6 py-2 sm:py-3 pb-20 sm:pb-3 flex flex-col overscroll-none ${
-          activeTab === 'theory'
-            ? 'overflow-y-auto slim-scroll'
-            : 'overflow-y-auto sm:overflow-hidden'
+          lockSingleScreen ? 'overflow-hidden' : 'overflow-y-auto slim-scroll'
         }`}
       >
         <div
           className={`mx-auto w-full max-w-6xl ${
             activeTab === 'home' || activeTab === 'practice' || activeTab === 'library' || activeTab === 'quests'
-              ? 'viewport-fit-height flex flex-col'
+              ? 'viewport-fit-height xl:max-h-[820px] xl:my-auto flex flex-col'
               : ''
           }`}
         >

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ResolvedNote, ScoreViewMode } from '../types';
 import { StaffNotation } from './StaffNotation';
 import { JianpuPitchGlyph } from './HarmonicaVisual';
+import { useViewportSize } from '../hooks/useViewportSize';
 import { Eye, EyeOff, HelpCircle, Music2 } from 'lucide-react';
 
 type HoleHintMode = 'all' | 'slide-only' | 'hidden';
@@ -40,17 +41,10 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
 }) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [holeHintMode, setHoleHintMode] = useState<HoleHintMode>('all');
-  const [isCompactLandscape, setIsCompactLandscape] = useState(
-    () => typeof window !== 'undefined' && window.innerHeight <= 540 && window.innerWidth > window.innerHeight
-  );
-
-  useEffect(() => {
-    const onResize = () => {
-      setIsCompactLandscape(window.innerHeight <= 540 && window.innerWidth > window.innerHeight);
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  const vp = useViewportSize();
+  const isCompactLandscape = vp.tier === 'phone-landscape';
+  const staffDensity: 'compact' | 'medium' | 'full' =
+    vp.height <= 460 ? 'compact' : vp.height <= 680 ? 'medium' : 'full';
 
   const cycleHoleHintMode = () => {
     setHoleHintMode((m) => (m === 'all' ? 'slide-only' : m === 'slide-only' ? 'hidden' : 'all'));
@@ -162,7 +156,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
               loopRange={loopRange}
               noteWidth={NOTE_COL_WIDTH}
               clefAreaWidth={CLEF_WIDTH}
-              compact={isCompactLandscape}
+              density={staffDensity}
             />
           )}
 

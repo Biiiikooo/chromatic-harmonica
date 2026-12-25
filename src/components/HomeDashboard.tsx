@@ -3,6 +3,9 @@ import { Song, TabId, ThemeId, UserProgress } from '../types';
 import { computeLevelInfo, QUESTS } from '../data/quests';
 import { DAILY_CARDS } from '../data/dailyCards';
 import { getTimeSlotForHour } from '../data/recommendations';
+import { AUTHOR_PROFILE } from '../data/about';
+import { AboutModal } from './AboutModal';
+import { useViewportSize } from '../hooks/useViewportSize';
 import {
   BookOpen,
   CheckCircle2,
@@ -17,6 +20,7 @@ import {
   Play,
   RefreshCw,
   RotateCcw,
+  ShieldCheck,
   Shuffle,
   Sparkles,
   Trophy,
@@ -94,7 +98,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onSelectSong,
   onToggleMastered,
 }) => {
+  const vp = useViewportSize();
+  const useTwoColBento = vp.tier !== 'phone-portrait' && vp.tier !== 'tablet-portrait';
   const [masteredDrawerOpen, setMasteredDrawerOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [recOffset, setRecOffset] = useState(() => new Date().getDate());
   const [cardIdx, setCardIdx] = useState(() => (new Date().getDate() + new Date().getHours()) % DAILY_CARDS.length);
 
@@ -175,43 +182,61 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </span>
         </div>
 
-        {/* 1-Tap Theme Orbs */}
-        <div
-          className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 sm:px-2 sm:py-1 shrink-0"
-          style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}
-        >
-          {QUICK_THEMES.map((t) => {
-            const active = theme === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => onThemeChange(t.id)}
-                title={t.label}
-                className="flex items-center gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-all whitespace-nowrap"
-                style={{
-                  backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
-                  color: active ? 'var(--accent-text)' : 'var(--text-muted)',
-                }}
-              >
-                <span
-                  className="h-3 w-3 rounded-full shrink-0 shadow-sm"
+        {/* Right Controls: Author/Anti-Resale Chip + 1-Tap Theme Orbs */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            title="查看作者 Douzillaa 主页、开源仓库与免费防倒卖免责声明"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-semibold cursor-pointer transition-opacity hover:opacity-85 whitespace-nowrap"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <ShieldCheck className="h-3 w-3 shrink-0" style={{ color: 'var(--success-color)' }} />
+            <span>by {AUTHOR_PROFILE.id}</span>
+            <span className="hidden md:inline opacity-70">· 免费声明</span>
+          </button>
+
+          <div
+            className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 sm:px-2 sm:py-1 shrink-0"
+            style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}
+          >
+            {QUICK_THEMES.map((t) => {
+              const active = theme === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onThemeChange(t.id)}
+                  title={t.label}
+                  className="flex items-center gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-all whitespace-nowrap"
                   style={{
-                    background: t.swatch,
-                    border: active ? '1.5px solid var(--accent)' : '1px solid rgba(128,128,128,0.35)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
+                    color: active ? 'var(--accent-text)' : 'var(--text-muted)',
                   }}
-                />
-                <span className="hidden lg:inline">{t.label}</span>
-              </button>
-            );
-          })}
+                >
+                  <span
+                    className="h-3 w-3 rounded-full shrink-0 shadow-sm"
+                    style={{
+                      background: t.swatch,
+                      border: active ? '1.5px solid var(--accent)' : '1px solid rgba(128,128,128,0.35)',
+                    }}
+                  />
+                  <span className="hidden lg:inline">{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* MAIN BENTO WIDGET GRID (2-column horizontal Bento on Landscape Phone & Desktop; fills height cleanly!) */}
-      <div className="sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-12 gap-2.5 lg:gap-3">
+      {/* MAIN FLUID BENTO GRID (Adapts cleanly across Phone, Portrait/Landscape Tablet & Desktop!) */}
+      <div className={`sm:flex-1 sm:min-h-0 grid gap-2.5 lg:gap-3 ${useTwoColBento ? 'grid-cols-12' : 'grid-cols-1'}`}>
         {/* LEFT COLUMN (5 cols): Flip-Clock Pomodoro + Daily Inspiration/Theory/Story Card */}
-        <div className="sm:col-span-5 flex flex-col gap-2.5 lg:gap-3 sm:min-h-0">
+        <div className={`${useTwoColBento ? 'col-span-5' : ''} flex flex-col gap-2.5 lg:gap-3 sm:min-h-0`}>
           {/* Flip-Clock Pomodoro Widget */}
           <section className="mobile-land-card-pad sm:flex-1 liquid-glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-2 relative overflow-hidden">
             <div
@@ -342,7 +367,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* RIGHT COLUMN (7 cols): Total Practice + 7-Day Curve, Auto-Time Vinyl Recommender, Mastered & Shortcuts */}
-        <div className="sm:col-span-7 flex flex-col gap-2.5 lg:gap-3 sm:min-h-0">
+        <div className={`${useTwoColBento ? 'col-span-7' : ''} flex flex-col gap-2.5 lg:gap-3 sm:min-h-0`}>
           {/* Top Row: Total Practice Time & 7-Day Curve + Mastered Songs */}
           <div className="grid grid-cols-12 gap-2.5 sm:flex-1 sm:min-h-0">
             {/* Total Practice Time + 7-Day Trend Wave Widget */}
@@ -625,6 +650,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         </div>
       )}
+      {/* About Author & Anti-Resale Disclaimer Modal */}
+      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { computeLevelInfo, QUEST_CHAPTERS, QUESTS, QuestDef } from '../data/ques
 import { DOUBLE_STOP_PRESETS } from '../data/notationDict';
 import { HarmonicaVisual, JianpuPitchGlyph } from './HarmonicaVisual';
 import { audioEngine } from '../engine/audio';
+import { useViewportSize } from '../hooks/useViewportSize';
 import {
   ArrowRight,
   Award,
@@ -76,6 +77,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
   onCompleteQuest,
   onJumpToPracticeSong,
 }) => {
+  const vp = useViewportSize();
   const [activeQuestId, setActiveQuestId] = useState<string | null>(null);
   // Default directly to the user's current active chapter so there is ZERO endless scrolling!
   const [chapterFilter, setChapterFilter] = useState<QuestDef['chapter']>(() => {
@@ -345,9 +347,13 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
 
                 <div
                   className={`sm:flex-1 lg:flex-none lg:my-auto grid gap-2.5 lg:gap-3.5 ${
-                    chapterQuests.length === 4
-                      ? 'grid-cols-2 sm:grid-cols-4'
-                      : 'grid-cols-1 sm:grid-cols-3'
+                    vp.tier === 'phone-portrait'
+                      ? 'grid-cols-1'
+                      : vp.tier === 'tablet-portrait'
+                        ? 'grid-cols-2'
+                        : chapterQuests.length === 4
+                          ? 'grid-cols-4'
+                          : 'grid-cols-3'
                   }`}
                 >
                   {chapterQuests.map((quest) => {

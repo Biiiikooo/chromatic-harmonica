@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Song, SongCategory, TimeSignature } from '../types';
 import { importSongFromTxt, parseJianpuNotation } from '../engine/parser';
 import { MAJOR_KEYS, resolveTokensToNotes } from '../engine/harmonica';
 import { buildMajorScaleSong } from '../data/songs';
 import { audioEngine } from '../engine/audio';
+import { useViewportSize } from '../hooks/useViewportSize';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -144,19 +145,32 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
     });
   }, [allSongs, category, query, masteredSongIds]);
 
-  const [isTallDesktop, setIsTallDesktop] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerHeight >= 640
-  );
+  const vp = useViewportSize();
+  // Universal fluid grid calculation across Phone Portrait/Landscape, Tablet Portrait/Landscape, and Desktop!
+  const gridCols =
+    vp.tier === 'tablet-portrait'
+      ? 2
+      : vp.width >= 720
+        ? 3
+        : vp.width >= 540
+          ? 2
+          : 1;
+  const gridRows =
+    vp.tier === 'tablet-portrait'
+      ? 4
+      : vp.tier === 'phone-portrait'
+        ? 5
+        : vp.height >= 740
+          ? 4
+          : vp.height >= 520
+            ? 3
+            : 2;
+  const ITEMS_PER_PAGE = gridCols * gridRows;
+  const gridColsClass =
+    gridCols === 3 ? 'grid-cols-3' : gridCols === 2 ? 'grid-cols-2' : 'grid-cols-1';
+  const gridRowsClass =
+    gridRows === 4 ? 'sm:grid-rows-4' : gridRows === 3 ? 'sm:grid-rows-3' : 'sm:grid-rows-2';
 
-  useEffect(() => {
-    const onResize = () => {
-      setIsTallDesktop(window.innerWidth >= 1024 && window.innerHeight >= 640);
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const ITEMS_PER_PAGE = isTallDesktop ? 9 : 6;
   const totalPages = Math.max(
     1,
     Math.ceil((category === 'scales' ? MAJOR_KEYS.length : filteredSongs.length) / ITEMS_PER_PAGE)
@@ -551,7 +565,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
       {/* Paginated 1-Screen Content Deck (ZERO Vertical Scrollbar — Click to Flip Pages!) */}
       <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
       {category === 'scales' ? (
-        <div className={`sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 ${isTallDesktop ? 'sm:grid-rows-3' : 'sm:grid-rows-2'}`}>
+        <div className={`sm:flex-1 sm:min-h-0 grid gap-2 sm:gap-2.5 ${gridColsClass} ${gridRowsClass}`}>
           {pagedScales.map((k) => (
             <div key={k.id} className="liquid-glass rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between gap-1.5">
               <div>
@@ -621,7 +635,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
           </p>
         </div>
       ) : (
-        <div className={`sm:flex-1 sm:min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 ${isTallDesktop ? 'sm:grid-rows-3' : 'sm:grid-rows-2'}`}>
+        <div className={`sm:flex-1 sm:min-h-0 grid gap-2 sm:gap-2.5 ${gridColsClass} ${gridRowsClass}`}>
           {pagedSongs.map((song) => {
             const isActive = song.id === activeSongId;
             const isMastered = masteredSongIds.includes(song.id);
