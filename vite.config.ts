@@ -43,7 +43,7 @@ export default defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,mp3}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,jpg,jpeg,gif,json,ico,woff2,mp3}'],
       },
     }),
   ],

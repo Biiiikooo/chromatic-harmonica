@@ -14,6 +14,9 @@ import { BUILTIN_SONGS } from './data/songs';
 import { computeLevelInfo, QuestDef } from './data/quests';
 import { audioEngine } from './engine/audio';
 import { SettingsModal } from './components/SettingsModal';
+import { ArtStudioModal } from './components/ArtStudioModal';
+import { CustomArtImg } from './components/CustomArtImg';
+import { ArtSlotId, useArtStore, useArtUrl } from './engine/artAssets';
 import { ConfettiBurst } from './components/ConfettiBurst';
 import { HomeDashboard } from './components/HomeDashboard';
 import { QuestAdventure } from './components/QuestAdventure';
@@ -25,13 +28,14 @@ import { BookOpen, Clock, GraduationCap, Home, Library, Music2, Settings, Zap } 
 const NAV_TABS: {
   id: TabId;
   icon: React.ComponentType<{ className?: string }>;
+  artSlot: ArtSlotId;
   label: string;
 }[] = [
-  { id: 'practice', icon: Music2, label: '练琴' },
-  { id: 'library', icon: Library, label: '曲库' },
-  { id: 'home', icon: Home, label: '主页' },
-  { id: 'quests', icon: GraduationCap, label: '学院' },
-  { id: 'theory', icon: BookOpen, label: '指南' },
+  { id: 'practice', icon: Music2, artSlot: 'navPractice', label: '练琴' },
+  { id: 'library', icon: Library, artSlot: 'navLibrary', label: '曲库' },
+  { id: 'home', icon: Home, artSlot: 'navHome', label: '主页' },
+  { id: 'quests', icon: GraduationCap, artSlot: 'navQuests', label: '学院' },
+  { id: 'theory', icon: BookOpen, artSlot: 'navTheory', label: '指南' },
 ];
 
 function getTodayDateKey(): string {
@@ -45,6 +49,9 @@ export default function App() {
   const [theorySubTab, setTheorySubTab] = useState<TheorySubTab>('technique');
   const [academyLaunchMode, setAcademyLaunchMode] = useState<'quests' | 'arcade'>('quests');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [artStudioOpen, setArtStudioOpen] = useState(false);
+  const { cmsSongs } = useArtStore();
+  const bgHomeUrl = useArtUrl('bgHome');
 
   const [middleCMode, setMiddleCMode] = useLocalStorage<MiddleCMode>(
     'harmonica_middle_c_v1',
@@ -283,7 +290,10 @@ export default function App() {
     });
   };
 
-  const allSongs = useMemo(() => [...customSongs, ...BUILTIN_SONGS], [customSongs]);
+  const allSongs = useMemo(
+    () => [...customSongs, ...cmsSongs, ...BUILTIN_SONGS],
+    [customSongs, cmsSongs]
+  );
   const pomoClockMini = `${String(Math.floor(pomoRemainingSec / 60)).padStart(2, '0')}:${String(
     pomoRemainingSec % 60
   ).padStart(2, '0')}`;
@@ -294,7 +304,20 @@ export default function App() {
     vp.tier !== 'tablet-portrait';
 
   return (
-    <div className="flex flex-col sm:flex-row h-dvh overflow-hidden">
+    <div className="relative flex flex-col sm:flex-row h-dvh overflow-hidden">
+      {/* Optional User-Drawn Global Atmosphere Background (from Art Studio / Pages CMS) */}
+      {bgHomeUrl && (
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+          <img src={bgHomeUrl} alt="" className="h-full w-full object-cover opacity-30" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, color-mix(in srgb, var(--bg-page) 45%, transparent) 0%, color-mix(in srgb, var(--bg-page) 86%, transparent) 100%)',
+            }}
+          />
+        </div>
+      )}
       <ConfettiBurst triggerKey={confettiKey} />
 
       {/* SEAMLESS FULL-BLEED LEFT RAIL (Background extends flush under front camera cutout — ZERO black bar!
@@ -329,7 +352,12 @@ export default function App() {
                   boxShadow: isHome && !active ? 'inset 0 0 0 1px var(--border-strong)' : undefined,
                 }}
               >
-                <Icon className="h-[17px] w-[17px] shrink-0" />
+                <CustomArtImg
+                  slot={tab.artSlot}
+                  alt={tab.label}
+                  className="h-[19px] w-[19px] object-contain shrink-0"
+                  fallback={<Icon className="h-[17px] w-[17px] shrink-0" />}
+                />
                 <span className="text-[10px] font-bold leading-none whitespace-nowrap">{tab.label}</span>
               </button>
             );
@@ -359,7 +387,12 @@ export default function App() {
             }}
             title="设置（主题 / 音量 / 琴型标准）"
           >
-            <Settings className="h-[17px] w-[17px] shrink-0" />
+            <CustomArtImg
+              slot="navSettings"
+              alt="设置"
+              className="h-[19px] w-[19px] object-contain shrink-0"
+              fallback={<Settings className="h-[17px] w-[17px] shrink-0" />}
+            />
             <span className="leading-none whitespace-nowrap">设置</span>
           </button>
         </nav>
@@ -407,7 +440,7 @@ export default function App() {
 
       {/* Main Content Stage (Fluidly locks 1-screen on Landscape Phone / Landscape Tablet / Desktop; smooth scroll on Portrait Phone / Portrait Tablet / Guide!) */}
       <main
-        className={`landscape-compact-main flex-1 min-w-0 min-h-0 px-2 sm:px-3 lg:px-5 py-2 sm:py-2.5 pb-20 sm:pb-2.5 flex flex-col overscroll-none ${
+        className={`relative z-10 landscape-compact-main flex-1 min-w-0 min-h-0 px-2 sm:px-3 lg:px-5 py-2 sm:py-2.5 pb-20 sm:pb-2.5 flex flex-col overscroll-none ${
           lockSingleScreen ? 'overflow-hidden' : 'overflow-y-auto slim-scroll'
         }`}
       >
@@ -543,7 +576,12 @@ export default function App() {
                   color: active ? 'var(--accent-fg)' : 'var(--text-muted)',
                 }}
               >
-                <Icon className="h-4 w-4" />
+                <CustomArtImg
+                  slot={tab.artSlot}
+                  alt={tab.label}
+                  className="h-4 w-4 object-contain"
+                  fallback={<Icon className="h-4 w-4" />}
+                />
                 <span className="text-[10px] font-bold">{tab.label}</span>
               </button>
             );
@@ -579,7 +617,14 @@ export default function App() {
         onSfxEnabledChange={setSfxEnabled}
         progress={progress}
         onResetProgress={handleResetProgress}
+        onOpenArtStudio={() => {
+          setSettingsOpen(false);
+          setArtStudioOpen(true);
+        }}
       />
+
+      {/* Built-in Drag-and-Drop Visual Art Studio */}
+      <ArtStudioModal open={artStudioOpen} onClose={() => setArtStudioOpen(false)} />
     </div>
   );
 }

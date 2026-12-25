@@ -8,6 +8,8 @@ import {
 import { audioEngine } from '../engine/audio';
 import { MicrophonePitchListener, PitchDetectionResult } from '../engine/pitchDetector';
 import { HarmonicaVisual, JianpuPitchGlyph } from './HarmonicaVisual';
+import { CustomArtImg } from './CustomArtImg';
+import { ArtSlotId, useArtUrl } from '../engine/artAssets';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useViewportSize } from '../hooks/useViewportSize';
 import {
@@ -240,32 +242,46 @@ const HeroCatSprite: React.FC<{ className?: string; aegis?: boolean }> = ({
         }}
       />
     )}
-    <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
-      <rect x="4" y="18" width="6" height="3" fill="#f59e0b" />
-      <rect x="2" y="20" width="4" height="3" fill="#d97706" />
-      <rect x="9" y="5" width="3" height="4" fill="#334155" />
-      <rect x="19" y="5" width="3" height="4" fill="#334155" />
-      <rect x="10" y="6" width="1" height="2" fill="#fb7185" />
-      <rect x="20" y="6" width="1" height="2" fill="#fb7185" />
-      <rect x="9" y="8" width="13" height="10" fill="#1e293b" />
-      <rect x="10" y="9" width="11" height="8" fill="#334155" />
-      <rect x="13" y="11" width="2" height="2" fill="#fde047" />
-      <rect x="18" y="11" width="2" height="2" fill="#fde047" />
-      <rect x="16" y="14" width="2" height="1" fill="#fb7185" />
-      <rect x="9" y="18" width="12" height="9" fill="#0f172a" />
-      <rect x="10" y="18" width="10" height="2" fill="#f59e0b" />
-      <rect x="11" y="20" width="8" height="6" fill="#475569" />
-      <rect x="10" y="27" width="3" height="2" fill="#1e293b" />
-      <rect x="17" y="27" width="3" height="2" fill="#1e293b" />
-      <rect x="19" y="15" width="9" height="4" fill="#e2e8f0" />
-      <rect x="20" y="16" width="7" height="2" fill="#0f172a" />
-      <rect x="21" y="16" width="2" height="2" fill="#38bdf8" />
-      <rect x="28" y="16" width="2" height="2" fill="#f59e0b" />
-    </svg>
+    <CustomArtImg
+      slot="heroCat"
+      alt="口琴勇者"
+      className={`${className} object-contain`}
+      fallback={
+        <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
+          <rect x="4" y="18" width="6" height="3" fill="#f59e0b" />
+          <rect x="2" y="20" width="4" height="3" fill="#d97706" />
+          <rect x="9" y="5" width="3" height="4" fill="#334155" />
+          <rect x="19" y="5" width="3" height="4" fill="#334155" />
+          <rect x="10" y="6" width="1" height="2" fill="#fb7185" />
+          <rect x="20" y="6" width="1" height="2" fill="#fb7185" />
+          <rect x="9" y="8" width="13" height="10" fill="#1e293b" />
+          <rect x="10" y="9" width="11" height="8" fill="#334155" />
+          <rect x="13" y="11" width="2" height="2" fill="#fde047" />
+          <rect x="18" y="11" width="2" height="2" fill="#fde047" />
+          <rect x="16" y="14" width="2" height="1" fill="#fb7185" />
+          <rect x="9" y="18" width="12" height="9" fill="#0f172a" />
+          <rect x="10" y="18" width="10" height="2" fill="#f59e0b" />
+          <rect x="11" y="20" width="8" height="6" fill="#475569" />
+          <rect x="10" y="27" width="3" height="2" fill="#1e293b" />
+          <rect x="17" y="27" width="3" height="2" fill="#1e293b" />
+          <rect x="19" y="15" width="9" height="4" fill="#e2e8f0" />
+          <rect x="20" y="16" width="7" height="2" fill="#0f172a" />
+          <rect x="21" y="16" width="2" height="2" fill="#38bdf8" />
+          <rect x="28" y="16" width="2" height="2" fill="#f59e0b" />
+        </svg>
+      }
+    />
   </div>
 );
 
-/** 4 Handcrafted Pixel-Art Monster SVG Sprites */
+const MONSTER_ART_SLOT: Record<DungeonId, ArtSlotId> = {
+  'slime-meadow': 'bossSlime',
+  'shield-dungeon': 'bossGolem',
+  'canyon-leap': 'bossDragon',
+  'boss-combo': 'bossLord',
+};
+
+/** 4 Handcrafted Pixel-Art Monster SVG Sprites (auto-replaced when custom art is uploaded!) */
 const MonsterSprite: React.FC<{ id: DungeonId; shielded?: boolean; className?: string }> = ({
   id,
   shielded = false,
@@ -282,7 +298,13 @@ const MonsterSprite: React.FC<{ id: DungeonId; shielded?: boolean; className?: s
         }}
       />
     )}
-    {id === 'slime-meadow' && (
+    <CustomArtImg
+      slot={MONSTER_ART_SLOT[id]}
+      alt={id}
+      className={`${className} object-contain`}
+      fallback={
+        <>
+          {id === 'slime-meadow' && (
       <svg viewBox="0 0 32 32" shapeRendering="crispEdges" className={className} aria-hidden="true">
         <rect x="11" y="5" width="2" height="3" fill="#facc15" />
         <rect x="15" y="4" width="2" height="4" fill="#facc15" />
@@ -346,6 +368,9 @@ const MonsterSprite: React.FC<{ id: DungeonId; shielded?: boolean; className?: s
         <rect x="13" y="21" width="6" height="4" fill="#f59e0b" />
       </svg>
     )}
+        </>
+      }
+    />
   </div>
 );
 
@@ -365,6 +390,7 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
 }) => {
   const vp = useViewportSize();
   const isPhoneLand = vp.tier === 'phone-landscape';
+  const bgBattleUrl = useArtUrl('bgBattle');
 
   const [records, setRecords] = useLocalStorage<Partial<Record<DungeonId, DungeonRecord>>>(
     'harmonica_battle_records_v1',
@@ -1203,6 +1229,13 @@ export const MonsterBattle: React.FC<MonsterBattleProps> = ({
           borderColor: 'var(--border-strong)',
         }}
       >
+        {bgBattleUrl && (
+          <img
+            src={bgBattleUrl}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50"
+          />
+        )}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-10 opacity-20"
           style={{

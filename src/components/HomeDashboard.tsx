@@ -5,6 +5,7 @@ import { DAILY_CARDS } from '../data/dailyCards';
 import { getTimeSlotForHour } from '../data/recommendations';
 import { AUTHOR_PROFILE } from '../data/about';
 import { AboutModal } from './AboutModal';
+import { CustomArtImg } from './CustomArtImg';
 import { useViewportSize } from '../hooks/useViewportSize';
 import {
   BookOpen,
@@ -507,8 +508,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   padding: '2.5px',
                 }}
               >
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-900/90 text-white animate-spin" style={{ animationDuration: '10s' }}>
-                  <Disc3 className="h-5 w-5 opacity-90" />
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-900/90 text-white animate-spin overflow-hidden" style={{ animationDuration: '10s' }}>
+                  <CustomArtImg
+                    slot="vinylCover"
+                    alt="唱片封面"
+                    className="h-full w-full object-cover"
+                    fallback={<Disc3 className="h-5 w-5 opacity-90" />}
+                  />
                 </div>
               </div>
 
@@ -599,10 +605,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               style={{ borderColor: 'rgba(124, 58, 237, 0.45)' }}
             >
               <div
-                className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl text-white"
+                className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl text-white overflow-hidden"
                 style={{ background: 'linear-gradient(135deg, #0284c7 0%, #7c3aed 55%, #f59e0b 100%)' }}
               >
-                <Gamepad2 className="h-3.5 w-3.5" />
+                <CustomArtImg
+                  slot="iconArcade"
+                  alt="街机厅"
+                  className="h-full w-full object-contain p-0.5"
+                  fallback={<Gamepad2 className="h-3.5 w-3.5" />}
+                />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-extrabold whitespace-nowrap">街机厅</div>

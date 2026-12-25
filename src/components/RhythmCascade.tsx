@@ -5,6 +5,7 @@ import { midiToNoteName, resolveTokensToNotes, selectBestHoleAction } from '../e
 import { audioEngine } from '../engine/audio';
 import { MicrophonePitchListener, PitchDetectionResult } from '../engine/pitchDetector';
 import { HarmonicaVisual } from './HarmonicaVisual';
+import { useArtUrl } from '../engine/artAssets';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useViewportSize } from '../hooks/useViewportSize';
 import {
@@ -78,6 +79,7 @@ export const RhythmCascade: React.FC<RhythmCascadeProps> = ({
     'harmonica_rhythm_scores_v1',
     {}
   );
+  const bgRhythmUrl = useArtUrl('bgRhythm');
 
   const [selectedSongId, setSelectedSongId] = useState<string>(
     () => initialSongId || allSongs.find((s) => s.id === 'twinkle-star')?.id || allSongs[0].id
@@ -698,6 +700,13 @@ export const RhythmCascade: React.FC<RhythmCascadeProps> = ({
           borderColor: isFever ? '#f59e0b' : 'var(--border-strong)',
         }}
       >
+        {bgRhythmUrl && (
+          <img
+            src={bgRhythmUrl}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+          />
+        )}
         {/* Top Song Progress Line */}
         <div className="absolute inset-x-0 top-0 h-1 bg-white/10 z-20">
           <div

@@ -1,0 +1,171 @@
+# Pages CMS 可视化后台配置文件（打开 https://app.pagescms.org/ 用 GitHub 登录即可免代码换图改字！）
+media:
+  input: public/art
+  output: /art
+  extensions: [png, jpg, jpeg, webp, gif, svg]
+
+content:
+  - name: art-manifest
+    label: 🎨 美术立绘与图标替换
+    type: file
+    path: public/content/art-manifest.json
+    fields:
+      - name: heroCat
+        label: 主角 · 口琴勇者立绘（建议 256x256 透明底 PNG/GIF）
+        type: image
+      - name: bossSlime
+        label: 怪兽1 · 果冻史莱姆王（建议 256x256 透明底 PNG/GIF）
+        type: image
+      - name: bossGolem
+        label: 怪兽2 · 半音黑铁傀儡（建议 256x256 透明底 PNG/GIF）
+        type: image
+      - name: bossDragon
+        label: 怪兽3 · 疾风音翼飞龙（建议 256x256 透明底 PNG/GIF）
+        type: image
+      - name: bossLord
+        label: 怪兽4 · 节拍暗金魔王（建议 256x256 透明底 PNG/GIF）
+        type: image
+      - name: navPractice
+        label: 导航图标 · 练琴（建议 128x128 透明底）
+        type: image
+      - name: navLibrary
+        label: 导航图标 · 曲库（建议 128x128 透明底）
+        type: image
+      - name: navHome
+        label: 导航图标 · 主页（建议 128x128 透明底）
+        type: image
+      - name: navQuests
+        label: 导航图标 · 学院（建议 128x128 透明底）
+        type: image
+      - name: navTheory
+        label: 导航图标 · 指南（建议 128x128 透明底）
+        type: image
+      - name: navSettings
+        label: 导航图标 · 设置（建议 128x128 透明底）
+        type: image
+      - name: iconArcade
+        label: 主页图标 · 街机厅（建议 128x128 透明底）
+        type: image
+      - name: vinylCover
+        label: 主页装饰 · 黑胶唱片封面（建议 256x256）
+        type: image
+      - name: authorAvatar
+        label: 个人品牌 · 作者头像（建议 256x256）
+        type: image
+      - name: bgHome
+        label: 场景背景 · 主页/全局壁纸（建议 1600x900 横图）
+        type: image
+      - name: bgBattle
+        label: 场景背景 · 打怪舞台背景（建议 1200x420 横图）
+        type: image
+      - name: bgRhythm
+        label: 场景背景 · 音符瀑布音游背景（建议 1200x420 横图）
+        type: image
+
+  - name: site-config
+    label: 📢 作者公告与主页链接
+    type: file
+    path: public/content/site-config.json
+    fields:
+      - name: authorId
+        label: 作者 ID
+        type: string
+      - name: tagline
+        label: 个人简介副标题
+        type: string
+      - name: websiteUrl
+        label: 个人网站链接
+        type: string
+      - name: websiteLabel
+        label: 个人网站显示文字
+        type: string
+      - name: bilibiliUrl
+        label: B站主页链接
+        type: string
+      - name: bilibiliLabel
+        label: B站按钮文字
+        type: string
+      - name: githubUrl
+        label: GitHub 仓库链接
+        type: string
+      - name: githubHandle
+        label: GitHub 账号名
+        type: string
+      - name: announcementHeadline
+        label: 叠甲公告标题
+        type: string
+      - name: announcementBody
+        label: 叠甲公告正文
+        type: text
+      - name: announcementFeedbackBtn
+        label: 公告反馈按钮文字
+        type: string
+      - name: antiResaleHeadline
+        label: 防倒卖声明标题
+        type: string
+      - name: antiResaleSummary
+        label: 防倒卖声明正文
+        type: text
+
+  - name: extra-songs
+    label: 🎵 云端新增曲库（填完保存自动进曲库）
+    type: file
+    path: public/content/extra-songs.json
+    fields:
+      - name: songs
+        label: 曲目列表
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: 唯一英文ID（例如 my-song-1）
+            type: string
+            required: true
+          - name: title
+            label: 曲名
+            type: string
+            required: true
+          - name: composer
+            label: 作者 / 出处
+            type: string
+          - name: category
+            label: 曲库分类
+            type: select
+            options:
+              values:
+                - value: beginner
+                  label: 零基础入门
+                - value: festival
+                  label: 节日庆典
+                - value: classic
+                  label: 古典与民谣
+                - value: upbeat
+                  label: 欢快节奏
+                - value: advanced
+                  label: 进阶炫技
+                - value: exercise
+                  label: 基本功专项
+          - name: difficulty
+            label: 难度星级（1~5）
+            type: number
+          - name: bpm
+            label: 推荐速度 BPM（如 96）
+            type: number
+          - name: timeSignature
+            label: 拍号
+            type: select
+            options:
+              values:
+                - value: '4/4'
+                  label: '4/4'
+                - value: '3/4'
+                  label: '3/4'
+                - value: '2/4'
+                  label: '2/4'
+          - name: story
+            label: 曲目简介 / 小故事
+            type: text
+          - name: notation
+            label: 简谱内容（1~7中音，5.低音，1'高音，-延一拍，/半拍，|小节线）
+            type: text
+            required: true

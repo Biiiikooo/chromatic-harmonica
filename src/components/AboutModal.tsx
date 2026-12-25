@@ -1,5 +1,7 @@
 import React from 'react';
-import { ANTI_RESALE_NOTICE, AUTHOR_ANNOUNCEMENT, AUTHOR_PROFILE } from '../data/about';
+import { ANTI_RESALE_NOTICE, AUTHOR_PROFILE } from '../data/about';
+import { useArtStore } from '../engine/artAssets';
+import { CustomArtImg } from './CustomArtImg';
 import { ExternalLink, Github, Globe, Megaphone, ShieldAlert, Tv, X } from 'lucide-react';
 
 interface AboutAuthorCardProps {
@@ -7,6 +9,7 @@ interface AboutAuthorCardProps {
 }
 
 export const AboutAuthorCard: React.FC<AboutAuthorCardProps> = ({ compact = false }) => {
+  const { siteConfig } = useArtStore();
   const links: {
     label: string;
     sub: string;
@@ -15,22 +18,22 @@ export const AboutAuthorCard: React.FC<AboutAuthorCardProps> = ({ compact = fals
   }[] = [
     {
       label: '个人网站',
-      sub: AUTHOR_PROFILE.websiteLabel,
-      url: AUTHOR_PROFILE.websiteUrl,
+      sub: siteConfig.websiteLabel,
+      url: siteConfig.websiteUrl,
       icon: Globe,
     },
     {
       label: 'GitHub 开源仓库',
-      sub: AUTHOR_PROFILE.githubHandle,
-      url: AUTHOR_PROFILE.githubUrl,
+      sub: siteConfig.githubHandle,
+      url: siteConfig.githubUrl,
       icon: Github,
     },
-    ...(AUTHOR_PROFILE.bilibiliUrl
+    ...(siteConfig.bilibiliUrl
       ? [
           {
-            label: AUTHOR_PROFILE.bilibiliLabel,
-            sub: AUTHOR_PROFILE.id,
-            url: AUTHOR_PROFILE.bilibiliUrl,
+            label: siteConfig.bilibiliLabel,
+            sub: siteConfig.authorId,
+            url: siteConfig.bilibiliUrl,
             icon: Tv,
           },
         ]
@@ -50,23 +53,23 @@ export const AboutAuthorCard: React.FC<AboutAuthorCardProps> = ({ compact = fals
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-extrabold" style={{ color: 'var(--accent-text)' }}>
             <Megaphone className="h-4 w-4 shrink-0" />
-            <span>{AUTHOR_ANNOUNCEMENT.headline}</span>
+            <span>{siteConfig.announcementHeadline}</span>
           </div>
-          {AUTHOR_PROFILE.bilibiliUrl && (
+          {siteConfig.bilibiliUrl && (
             <a
-              href={AUTHOR_PROFILE.bilibiliUrl}
+              href={siteConfig.bilibiliUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
             >
               <Tv className="h-3 w-3 shrink-0" />
-              <span>{AUTHOR_ANNOUNCEMENT.feedbackBtn}</span>
+              <span>{siteConfig.announcementFeedbackBtn}</span>
               <ExternalLink className="h-2.5 w-2.5 shrink-0" />
             </a>
           )}
         </div>
         <p className="text-[11px] sm:text-xs leading-relaxed font-medium" style={{ color: 'var(--text-primary)' }}>
-          {AUTHOR_ANNOUNCEMENT.body}
+          {siteConfig.announcementBody}
         </p>
       </div>
 
@@ -76,21 +79,30 @@ export const AboutAuthorCard: React.FC<AboutAuthorCardProps> = ({ compact = fals
         style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-music-serif text-sm sm:text-base font-bold">
-                {AUTHOR_PROFILE.id}
-              </span>
-              <span
-                className="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-              >
-                {AUTHOR_PROFILE.appVersion}
-              </span>
+          <div className="flex items-center gap-2.5">
+            <CustomArtImg
+              slot="authorAvatar"
+              alt={siteConfig.authorId}
+              className="h-10 w-10 rounded-full object-cover shrink-0 border"
+              style={{ borderColor: 'var(--accent)' }}
+              fallback={null}
+            />
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-music-serif text-sm sm:text-base font-bold">
+                  {siteConfig.authorId}
+                </span>
+                <span
+                  className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                >
+                  {AUTHOR_PROFILE.appVersion}
+                </span>
+              </div>
+              <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                {siteConfig.tagline} · 独立制作与开源维护
+              </p>
             </div>
-            <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              {AUTHOR_PROFILE.tagline} · 独立制作与开源维护
-            </p>
           </div>
         </div>
 
@@ -130,10 +142,10 @@ export const AboutAuthorCard: React.FC<AboutAuthorCardProps> = ({ compact = fals
       >
         <div className="flex items-center gap-1.5 text-xs font-extrabold" style={{ color: 'var(--slide-color)' }}>
           <ShieldAlert className="h-4 w-4 shrink-0" />
-          <span>{ANTI_RESALE_NOTICE.headline}</span>
+          <span>{siteConfig.antiResaleHeadline}</span>
         </div>
         <p className="text-[11px] sm:text-xs leading-relaxed font-medium" style={{ color: 'var(--text-primary)' }}>
-          {ANTI_RESALE_NOTICE.summary}
+          {siteConfig.antiResaleSummary}
         </p>
         <ul className="space-y-1 pt-1 border-t text-[11px] leading-relaxed" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
           {ANTI_RESALE_NOTICE.clauses.map((clause, i) => (
