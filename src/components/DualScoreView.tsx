@@ -40,6 +40,17 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
 }) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [holeHintMode, setHoleHintMode] = useState<HoleHintMode>('all');
+  const [isCompactLandscape, setIsCompactLandscape] = useState(
+    () => typeof window !== 'undefined' && window.innerHeight <= 540 && window.innerWidth > window.innerHeight
+  );
+
+  useEffect(() => {
+    const onResize = () => {
+      setIsCompactLandscape(window.innerHeight <= 540 && window.innerWidth > window.innerHeight);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const cycleHoleHintMode = () => {
     setHoleHintMode((m) => (m === 'all' ? 'slide-only' : m === 'slide-only' ? 'hidden' : 'all'));
@@ -151,12 +162,13 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
               loopRange={loopRange}
               noteWidth={NOTE_COL_WIDTH}
               clefAreaWidth={CLEF_WIDTH}
+              compact={isCompactLandscape}
             />
           )}
 
           {(viewMode === 'jianpu' || viewMode === 'dual') && (
             <div
-              className="flex items-stretch py-1.5"
+              className="mobile-land-jianpu-row flex items-stretch py-1.5"
               style={{
                 paddingLeft: viewMode === 'dual' ? `${CLEF_WIDTH}px` : '12px',
                 paddingRight: '24px',
@@ -195,7 +207,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
                         ? '1.5px solid var(--border-strong)'
                         : '1px solid transparent',
                     }}
-                    className="shrink-0 flex flex-col items-center justify-between rounded-lg py-1 px-0.5 transition-all cursor-pointer hover:opacity-90"
+                    className="shrink-0 flex flex-col items-center justify-between rounded-lg py-0.5 sm:py-1 px-0.5 transition-all cursor-pointer hover:opacity-90"
                   >
                     {viewMode === 'jianpu' && (loopRange?.a === idx || loopRange?.b === idx) && (
                       <span
@@ -226,7 +238,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
                           isUnderlined ? 'border-b-2 border-current pb-0.5' : ''
                         }
                       >
-                        <JianpuPitchGlyph label={note.jianpuDisplay} size="md" />
+                        <JianpuPitchGlyph label={note.jianpuDisplay} size={isCompactLandscape ? 'sm' : 'md'} />
                       </span>
                       {!isUnderlined && durDecor && (
                         <span
@@ -240,7 +252,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
 
                     {/* Hole + Breath + Slide Indicator (Supports progressive scaffolding!) */}
                     {holeHintMode !== 'hidden' && (
-                      <div className="mt-1.5 min-h-[20px] flex items-center justify-center">
+                      <div className="mt-0.5 sm:mt-1 min-h-[18px] flex items-center justify-center">
                         {note.midi === null ? (
                           holeHintMode === 'all' ? (
                             <span

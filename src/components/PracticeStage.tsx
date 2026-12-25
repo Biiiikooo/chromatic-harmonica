@@ -328,11 +328,11 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
 
       {/* UNIFIED TOP CONSOLE: Song + Inline Transport + Compact 1-Line Note Ribbon */}
       <div className="studio-card mobile-land-card-pad relative z-20 shrink-0 rounded-2xl px-3 py-2 space-y-1.5">
-        {/* Row 1: Title + Clean Single-Row Non-Wrapping Transport */}
+        {/* Row 1: Title + Inline Compact Note Pill (Mobile Landscape) + Clean Single-Row Transport */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
           <div className="flex items-center justify-between gap-1.5 min-w-0">
             <div className="min-w-0 flex items-center gap-1.5">
-              <h1 className="font-music-serif text-sm sm:text-base font-bold tracking-wide truncate max-w-[150px] lg:max-w-[240px]">
+              <h1 className="font-music-serif text-sm sm:text-base font-bold tracking-wide truncate max-w-[115px] lg:max-w-[220px]">
                 {song.title}
               </h1>
               {song.composer && (
@@ -341,16 +341,53 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                 </span>
               )}
               <span
-                className="shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                className="mobile-land-hide shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
               >
                 {activeKey.id}调 · {song.timeSignature}
               </span>
+              {/* Inline Active Note Pill shown ONLY on compact mobile landscape so Top Console is 1 sleek row! */}
+              {currentNote && (
+                <div className="hidden mobile-land-show items-center gap-1 shrink-0">
+                  <span
+                    className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white whitespace-nowrap"
+                    style={{
+                      backgroundColor:
+                        currentNote.breath === 'blow'
+                          ? 'var(--blow-color)'
+                          : currentNote.breath === 'draw'
+                            ? 'var(--draw-color)'
+                            : 'var(--text-muted)',
+                    }}
+                  >
+                    {currentNote.hole !== null ? `${currentNote.hole}孔` : '休'}
+                    {currentNote.breath === 'blow' ? '↑吹' : currentNote.breath === 'draw' ? '↓吸' : ''}
+                  </span>
+                  {currentNote.slide && (
+                    <span
+                      className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap"
+                      style={{
+                        backgroundColor: 'var(--slide-bg)',
+                        color: 'var(--slide-color)',
+                        border: '1px solid var(--slide-color)',
+                      }}
+                    >
+                      <Lock className="h-2.5 w-2.5" /> 按键
+                    </span>
+                  )}
+                  <span className="text-[11px] font-bold whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
+                    {currentNote.jianpuDisplay}
+                  </span>
+                  <span className="text-[10px] tabular-nums whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+                    {player.currentIndex + 1}/{resolvedNotes.length}
+                  </span>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={onToggleMastered}
                 title={isMastered ? '已学会，点击取消标记' : '吹会这首歌后点此打卡收藏'}
-                className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer transition-colors"
+                className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold cursor-pointer transition-colors"
                 style={{
                   backgroundColor: isMastered ? 'var(--success-bg)' : 'var(--bg-elevated)',
                   color: isMastered ? 'var(--success-color)' : 'var(--text-muted)',
@@ -484,10 +521,10 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
           </div>
         </div>
 
-        {/* Row 2: Compact 1-Line Active Note Strip + Live Mic Feedback */}
+        {/* Row 2: Full Note Strip (shown on Desktop/Portrait; merged inline on short landscape phones!) */}
         {currentNote && (
           <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs"
+            className="mobile-land-hide flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs"
             style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}
           >
             <div className="flex flex-wrap items-center gap-2 min-w-0">

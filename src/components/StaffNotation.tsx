@@ -9,6 +9,7 @@ interface StaffNotationProps {
   /** Column width in px so DualScoreView can align Jianpu & Hole row pixel-for-pixel */
   noteWidth?: number;
   clefAreaWidth?: number;
+  compact?: boolean;
 }
 
 /**
@@ -68,11 +69,12 @@ export const StaffNotation: React.FC<StaffNotationProps> = ({
   loopRange,
   noteWidth = 56,
   clefAreaWidth = 54,
+  compact = false,
 }) => {
-  const staffHeight = 112;
-  const lineGap = 9; // px between staff lines (each diatonic step = 4.5px)
+  const staffHeight = compact ? 68 : 112;
+  const lineGap = compact ? 6 : 9; // px between staff lines
   const stepPx = lineGap / 2;
-  const bottomLineY = 76; // E4 (step 0)
+  const bottomLineY = compact ? 48 : 76; // E4 (step 0)
 
   const totalWidth = Math.max(320, clefAreaWidth + notes.length * noteWidth + 24);
   const stepToY = (step: number) => bottomLineY - step * stepPx;

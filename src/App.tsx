@@ -26,9 +26,9 @@ const NAV_TABS: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
 }[] = [
-  { id: 'home', icon: Home, label: '主页' },
   { id: 'practice', icon: Music2, label: '练琴' },
   { id: 'library', icon: Library, label: '曲库' },
+  { id: 'home', icon: Home, label: '主页' },
   { id: 'quests', icon: GraduationCap, label: '学院' },
   { id: 'theory', icon: BookOpen, label: '指南' },
 ];
@@ -277,41 +277,39 @@ export default function App() {
   ).padStart(2, '0')}`;
 
   return (
-    <div
-      className="flex flex-col sm:flex-row h-dvh overflow-hidden"
-      style={{
-        paddingLeft: 'env(safe-area-inset-left)',
-        paddingRight: 'env(safe-area-inset-right)',
-        paddingTop: 'env(safe-area-inset-top)',
-        paddingBottom: 'env(safe-area-inset-bottom)',
-      }}
-    >
+    <div className="flex flex-col sm:flex-row h-dvh overflow-hidden">
       <ConfettiBurst triggerKey={confettiKey} />
 
-      {/* ULTRA-SLIM LEFT ICON-RAIL NAVIGATION (5 Tabs + Settings — always fits even on 340px landscape phones!) */}
+      {/* SEAMLESS FULL-BLEED LEFT RAIL (Background extends flush under front camera cutout — ZERO black bar!
+          5 tabs symmetrically centered around 主页 + balanced Settings button!) */}
       <aside
-        className="mobile-land-rail hidden sm:flex shrink-0 flex-col items-center justify-between border-r backdrop-blur-xl z-30 w-[60px] py-2.5 px-1.5 overflow-y-auto no-scrollbar"
+        className="mobile-land-rail hidden sm:flex shrink-0 flex-col items-center justify-evenly border-r backdrop-blur-xl z-30 py-2 pr-1.5"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--bg-card-solid) 88%, transparent)',
+          paddingLeft: 'calc(6px + var(--cutout-left, 0px))',
+          width: 'calc(60px + var(--cutout-left, 0px))',
+          backgroundColor: 'color-mix(in srgb, var(--bg-card-solid) 92%, transparent)',
           borderColor: 'var(--border-color)',
         }}
         aria-label="左侧主导航"
       >
-        {/* 5 Compact Nav Tabs (Removed redundant top clef emblem so Settings never clips!) */}
-        <nav className="flex flex-col items-center gap-1 w-full" aria-label="功能切换">
+        <nav className="flex flex-col items-center justify-evenly flex-1 w-full gap-1" aria-label="功能切换">
           {NAV_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
+            const isHome = tab.id === 'home';
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 title={tab.label}
-                className="mobile-land-rail-btn flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-2 transition-all cursor-pointer shrink-0"
+                className={`flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-1.5 transition-all cursor-pointer shrink-0 ${
+                  isHome ? 'ring-1 ring-inset' : ''
+                }`}
                 style={{
-                  background: active ? 'var(--accent-grad)' : 'transparent',
-                  color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                  background: active ? 'var(--accent-grad)' : isHome ? 'var(--accent-soft)' : 'transparent',
+                  color: active ? 'var(--accent-fg)' : isHome ? 'var(--accent-text)' : 'var(--text-secondary)',
+                  boxShadow: isHome && !active ? 'inset 0 0 0 1px var(--border-strong)' : undefined,
                 }}
               >
                 <Icon className="h-[17px] w-[17px] shrink-0" />
@@ -319,18 +317,12 @@ export default function App() {
               </button>
             );
           })}
-        </nav>
 
-        {/* Bottom Always-Visible Settings (+ Live Pomodoro Pill when running) */}
-        <div
-          className="flex flex-col items-center gap-1 w-full pt-1.5 border-t shrink-0"
-          style={{ borderColor: 'var(--border-color)' }}
-        >
           {pomoRunning && (
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="flex flex-col items-center justify-center w-full rounded-xl py-1 text-[9px] font-extrabold tabular-nums cursor-pointer"
+              className="flex flex-col items-center justify-center w-full rounded-xl py-1 text-[9px] font-extrabold tabular-nums cursor-pointer shrink-0"
               style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}
               title="番茄钟专注计时中，点击返回主页"
             >
@@ -342,13 +334,18 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="mobile-land-rail-btn studio-inset flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-1.5 text-[10px] font-semibold cursor-pointer hover:opacity-85 shrink-0"
+            className="flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-1.5 text-[10px] font-semibold cursor-pointer hover:opacity-85 shrink-0"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              color: 'var(--text-secondary)',
+              border: '1px solid var(--border-color)',
+            }}
             title="设置（主题 / 音量 / 琴型标准）"
           >
             <Settings className="h-[17px] w-[17px] shrink-0" />
             <span className="leading-none whitespace-nowrap">设置</span>
           </button>
-        </div>
+        </nav>
       </aside>
 
       {/* Mobile Portrait Minimal Top Bar (Hidden on sm+ / landscape where Slim Left Rail takes over) */}

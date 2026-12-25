@@ -256,11 +256,11 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
   return (
     <div className="desktop-fit-height flex flex-col justify-between gap-2.5 animate-pop-in">
       {/* Header Banner + Actions */}
-      <div className="liquid-glass mobile-land-card-pad shrink-0 rounded-2xl sm:rounded-3xl p-3 sm:p-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <h1 className="font-music-serif text-lg sm:text-xl font-bold tracking-wide shrink-0">曲库</h1>
-            <div className="studio-inset flex items-center rounded-full px-3 w-48 sm:w-64">
+      <div className="liquid-glass mobile-land-card-pad shrink-0 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <h1 className="font-music-serif text-base sm:text-lg font-bold tracking-wide shrink-0 whitespace-nowrap">曲库</h1>
+            <div className="studio-inset flex items-center rounded-full px-2.5 flex-1 max-w-[240px]">
               <Search className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
               <input
                 type="text"
@@ -270,24 +270,24 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                   setPage(0);
                 }}
                 placeholder="搜曲名 / 作者..."
-                className="w-full bg-transparent px-2 py-1.5 text-xs outline-none"
+                className="w-full bg-transparent px-1.5 py-1 text-xs outline-none"
               />
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => openNewEditor('write')}
-              className="btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer"
+              className="btn-primary inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold cursor-pointer whitespace-nowrap"
             >
-              <FilePlus2 className="h-3.5 w-3.5" /> 写谱
+              <FilePlus2 className="h-3.5 w-3.5 shrink-0" /> 写谱
             </button>
             <button
               type="button"
               onClick={() => openNewEditor('import')}
-              className="studio-inset inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
+              className="studio-inset inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
-              <Upload className="h-3.5 w-3.5" /> 导入 .txt
+              <Upload className="h-3.5 w-3.5 shrink-0" /> 导入
             </button>
             <input
               ref={fileInputRef}
@@ -319,7 +319,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                   setCategory(tab.id);
                   setPage(0);
                 }}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer tabular-nums"
+                className="shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer tabular-nums whitespace-nowrap"
                 style={{
                   background: active ? 'var(--accent-grad)' : 'var(--bg-elevated)',
                   color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
@@ -609,7 +609,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {pagedSongs.map((song) => {
             const isActive = song.id === activeSongId;
             const isMastered = masteredSongIds.includes(song.id);
@@ -617,7 +617,7 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
             return (
               <div
                 key={song.id}
-                className="liquid-glass group rounded-2xl p-3.5 flex items-center gap-3.5 transition-all hover:-translate-y-0.5"
+                className="liquid-glass group rounded-2xl p-2.5 flex items-center gap-2.5 transition-all hover:-translate-y-0.5"
                 style={{
                   borderColor: isActive ? 'var(--accent)' : 'var(--border-color)',
                 }}
@@ -626,43 +626,36 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectSong(song)}
-                  className="relative flex h-16 w-15 shrink-0 flex-col items-center justify-center rounded-2xl text-amber-100 shadow-md overflow-hidden cursor-pointer transition-transform group-hover:scale-[1.03]"
+                  className="relative flex h-13 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-amber-100 shadow-md overflow-hidden cursor-pointer transition-transform group-hover:scale-[1.03]"
                   style={{
                     background: cover.bg,
                     border: '1px solid rgba(226, 198, 150, 0.25)',
                   }}
                   title={`演奏 ${song.title}`}
                 >
-                  <span className="text-[9px] font-semibold tracking-widest opacity-70">
+                  <span className="text-[8px] font-semibold tracking-wider opacity-70">
                     {cover.label}
                   </span>
-                  <span className="font-music-serif text-lg font-bold leading-tight text-amber-200">
+                  <span className="font-music-serif text-base font-bold leading-tight text-amber-200">
                     {song.keyName || 'C'}
                   </span>
-                  <span className="text-[9px] opacity-75 tabular-nums">
+                  <span className="text-[8px] opacity-75 tabular-nums">
                     {song.timeSignature}
                   </span>
                 </button>
 
                 {/* Editorial Song Info */}
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
-                      <h3
-                        onClick={() => onSelectSong(song)}
-                        className="font-music-serif text-sm sm:text-[15px] font-bold tracking-wide truncate cursor-pointer hover:underline"
-                      >
-                        {song.title}
-                      </h3>
-                      {song.composer && (
-                        <span className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
-                          — {song.composer}
-                        </span>
-                      )}
-                    </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <h3
+                      onClick={() => onSelectSong(song)}
+                      className="font-music-serif text-xs sm:text-sm font-bold tracking-wide truncate cursor-pointer hover:underline"
+                    >
+                      {song.title}
+                    </h3>
                     {song.year && (
                       <span
-                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums"
+                        className="shrink-0 rounded px-1 py-0.5 text-[9px] font-medium tabular-nums"
                         style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-muted)' }}
                       >
                         {song.year}
@@ -670,39 +663,39 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
                     )}
                   </div>
 
-                  {(song.story || song.subtitle) && (
+                  {(song.composer || song.story || song.subtitle) && (
                     <p
-                      className="text-[11px] line-clamp-1 leading-relaxed mt-1"
-                      style={{ color: 'var(--text-secondary)' }}
+                      className="text-[10px] truncate mt-0.5"
+                      style={{ color: 'var(--text-muted)' }}
                     >
-                      {song.story || song.subtitle}
+                      {song.composer || song.story || song.subtitle}
                     </p>
                   )}
 
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
+                  <div className="mt-1.5 flex items-center justify-between gap-1">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => onSelectSong(song)}
-                        className="btn-primary inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold cursor-pointer"
+                        className="btn-primary inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold cursor-pointer whitespace-nowrap"
                       >
-                        <Play className="h-3 w-3" /> 演奏
+                        <Play className="h-2.5 w-2.5" /> 演奏
                       </button>
                       <button
                         type="button"
                         onClick={() => onToggleMastered(song.id)}
-                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold cursor-pointer whitespace-nowrap"
                         style={{
                           backgroundColor: isMastered ? 'var(--success-bg)' : 'var(--bg-elevated)',
                           color: isMastered ? 'var(--success-color)' : 'var(--text-muted)',
                           border: `1px solid ${isMastered ? 'var(--success-color)' : 'var(--border-color)'}`,
                         }}
                       >
-                        <CheckCircle2 className="h-3 w-3" />
-                        <span>{isMastered ? '已学会' : '打卡'}</span>
+                        <CheckCircle2 className="h-2.5 w-2.5" />
+                        <span>{isMastered ? '已会' : '打卡'}</span>
                       </button>
-                      <span className="hidden sm:inline text-[10px] font-medium tabular-nums ml-0.5" style={{ color: 'var(--text-muted)' }}>
-                        {song.bpm} BPM
+                      <span className="hidden xl:inline text-[10px] font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                        {song.bpm}
                       </span>
                     </div>
 

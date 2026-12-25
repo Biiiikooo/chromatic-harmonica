@@ -238,12 +238,12 @@ const MiniRhythmSvg: React.FC<{ kind: RhythmGlyphDef['id'] }> = ({ kind }) => {
 
 const HoldingPostureDiagram: React.FC = () => (
   <div
-    className="w-full overflow-x-auto slim-scroll rounded-2xl p-3 sm:p-4"
+    className="w-full overflow-x-auto slim-scroll rounded-2xl p-2 sm:p-3"
     style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}
   >
     <svg
       viewBox="0 0 720 206"
-      className="w-full max-w-[700px] mx-auto block select-none"
+      className="w-full max-w-[660px] max-h-[168px] mx-auto block select-none"
       role="img"
       aria-label="12孔半音阶口琴正确拿琴姿势图解"
     >
@@ -601,9 +601,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
   return (
     <div className="animate-pop-in space-y-2">
-      {/* Mobile Sleek Horizontal Chapter + Topic Selector */}
-      <div className="lg:hidden space-y-1.5">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar snap-x">
+      {/* Mobile Sleek Compact Chapter + Topic Bar (tight single-row feel on landscape!) */}
+      <div className="lg:hidden flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar snap-x">
           {DIRECTORY.map((chap) => {
             const isCur = chap.id === activeChapter.id;
             return (
@@ -611,7 +611,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 key={chap.id}
                 type="button"
                 onClick={() => setActiveTopic(chap.topics[0].id)}
-                className="shrink-0 snap-start rounded-full px-3 py-1 text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap"
+                className="shrink-0 snap-start rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap"
                 style={{
                   background: isCur ? 'var(--accent-grad)' : 'var(--bg-card)',
                   color: isCur ? 'var(--accent-fg)' : 'var(--text-secondary)',
@@ -624,7 +624,8 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
           })}
         </div>
         {activeChapter.topics.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar snap-x">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar snap-x">
+            <span className="hidden sm:inline text-xs opacity-35 px-0.5">|</span>
             {activeChapter.topics.map((t) => {
               const active = activeTopic === t.id;
               return (
@@ -632,7 +633,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setActiveTopic(t.id)}
-                  className="shrink-0 snap-start rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all"
+                  className="shrink-0 snap-start rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-all whitespace-nowrap"
                   style={{
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-elevated)',
                     color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
@@ -716,32 +717,32 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
           {/* === TOPIC 2: HOLD === */}
           {activeTopic === 'hold' && (
-            <div className="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="studio-card mobile-land-card-pad rounded-2xl p-3.5 sm:p-4 space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-music-serif text-lg font-bold">持琴姿势</h2>
-                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                <h2 className="font-music-serif text-base sm:text-lg font-bold">持琴姿势</h2>
+                <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   挺胸把琴送到嘴边，不要低头凑琴
                 </span>
               </div>
 
               <HoldingPostureDiagram />
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
-                  <div className="text-xs font-bold" style={{ color: 'var(--blow-color)' }}>1. 认清左右</div>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="rounded-xl p-2 sm:p-2.5 space-y-0.5" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
+                  <div className="text-[11px] font-bold" style={{ color: 'var(--blow-color)' }}>1. 认清左右</div>
+                  <p className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
                     1 孔低音在最左，金属推键在最右，琴身保持水平。
                   </p>
                 </div>
-                <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
-                  <div className="text-xs font-bold" style={{ color: 'var(--slide-color)' }}>2. 左托右按</div>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                <div className="rounded-xl p-2 sm:p-2.5 space-y-0.5" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
+                  <div className="text-[11px] font-bold" style={{ color: 'var(--slide-color)' }}>2. 左托右按</div>
+                  <p className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
                     左手虎口轻托左侧承重，右手轻包右侧，食指自然搭在推键上。
                   </p>
                 </div>
-                <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
-                  <div className="text-xs font-bold" style={{ color: 'var(--accent-text)' }}>3. 头不动手移琴</div>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                <div className="rounded-xl p-2 sm:p-2.5 space-y-0.5" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
+                  <div className="text-[11px] font-bold" style={{ color: 'var(--accent-text)' }}>3. 头不动手移琴</div>
+                  <p className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
                     换孔时头部保持静止，仅靠双手带动口琴在嘴前左右平移。
                   </p>
                 </div>

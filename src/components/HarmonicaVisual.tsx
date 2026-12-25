@@ -43,17 +43,19 @@ export const JianpuPitchGlyph: React.FC<{ label: string; size?: 'sm' | 'md' | 'l
         ? 'text-base font-bold'
         : 'text-xs font-bold';
 
+  const dotMinH = size === 'sm' ? 'min-h-[3px]' : 'min-h-[5px]';
+
   return (
     <span className="inline-flex flex-col items-center justify-center leading-none">
       {/* Upper dots (High / Double-high octave) */}
-      <span className="flex flex-col items-center gap-[1.5px] min-h-[5px] justify-end mb-[1px]">
+      <span className={`flex flex-col items-center gap-[1px] ${dotMinH} justify-end mb-[1px]`}>
         {Array.from({ length: highDots }).map((_, i) => (
           <span key={`h-${i}`} className={`${dotSize} rounded-full bg-current`} />
         ))}
       </span>
       <span className={`${textClass} tabular-nums leading-none`}>{core}</span>
       {/* Lower dots (Low octave) */}
-      <span className="flex flex-col items-center gap-[1.5px] min-h-[5px] justify-start mt-[1px]">
+      <span className={`flex flex-col items-center gap-[1px] ${dotMinH} justify-start mt-[1px]`}>
         {Array.from({ length: lowDots }).map((_, i) => (
           <span key={`l-${i}`} className={`${dotSize} rounded-full bg-current`} />
         ))}
@@ -156,7 +158,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
         {/* Scrollable 12-Hole Brushed Metal Body */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 min-w-0 overflow-x-auto slim-scroll rounded-l-2xl rounded-r-md p-1.5 sm:p-2"
+          className="mobile-land-harmonica-pad flex-1 min-w-0 overflow-x-auto slim-scroll rounded-l-2xl rounded-r-md p-1.5 sm:p-2"
           style={{
             background:
               'linear-gradient(180deg, var(--harp-metal-1) 0%, var(--harp-metal-2) 55%, var(--harp-metal-3) 100%)',
@@ -298,7 +300,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
                             color: isBlowLit ? '#ffffff' : 'rgba(186, 230, 253, 0.92)',
                           }}
                         >
-                          <span className="text-[8px] opacity-65 leading-none mb-0.5">吹</span>
+                          <span className="mobile-land-hide text-[8px] opacity-65 leading-none mb-0.5">吹</span>
                           <JianpuPitchGlyph label={blowLabel} size="sm" />
                         </button>
 
@@ -317,7 +319,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
                             color: isDrawLit ? '#ffffff' : 'rgba(254, 205, 211, 0.92)',
                           }}
                         >
-                          <span className="text-[8px] opacity-65 leading-none mb-0.5">吸</span>
+                          <span className="mobile-land-hide text-[8px] opacity-65 leading-none mb-0.5">吸</span>
                           <JianpuPitchGlyph label={drawLabel} size="sm" />
                         </button>
                       </>

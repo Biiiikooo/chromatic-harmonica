@@ -228,8 +228,8 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
             </button>
           </div>
 
-          <div className="relative z-10 mt-2 space-y-1">
-            <div className="flex justify-between text-[11px] font-medium text-white/80 tabular-nums">
+          <div className="relative z-10 mt-1.5 space-y-1">
+            <div className="mobile-land-hide flex justify-between text-[11px] font-medium text-white/80 tabular-nums">
               <span>当前经验 {progress.xp} XP</span>
               <span>
                 升级还需 {Math.max(0, levelInfo.nextLevelXp - levelInfo.currentLevelXp)} XP ({levelInfo.progressPct}%)
@@ -261,8 +261,8 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
           )}
         </div>
 
-        {/* Instant Category Stage Switcher (Click a stage -> shows ONLY its 3-4 lessons immediately, zero scrolling!) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        {/* Instant Category Stage Switcher */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           {QUEST_CHAPTERS.map((c, idx) => {
             const active = chapterFilter === c.id;
             const stageQs = QUESTS.filter((q) => q.chapter === c.id);
@@ -272,7 +272,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 key={c.id}
                 type="button"
                 onClick={() => setChapterFilter(c.id)}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap"
                 style={{
                   background: active ? c.gradient : 'var(--bg-card)',
                   color: active ? '#ffffff' : 'var(--text-secondary)',
@@ -280,7 +280,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                 }}
               >
                 <span
-                  className="h-2 w-2 rounded-full"
+                  className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: active ? '#ffffff' : c.accentColor }}
                 />
                 <span>{idx + 1}. {c.title}</span>
@@ -293,7 +293,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
         </div>
 
         {/* 5 Stages Roadmap */}
-        <div className="space-y-5">
+        <div className="space-y-2.5">
           {visibleChapters.map((chap) => {
             const chapterQuests = QUESTS.filter((q) => q.chapter === chap.id);
             const clearedCount = chapterQuests.filter((q) =>
@@ -301,8 +301,8 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
             ).length;
 
             return (
-              <section key={chap.id} className="space-y-3">
-                <div className="flex items-center justify-between gap-2 px-1">
+              <section key={chap.id} className="space-y-2">
+                <div className="mobile-land-hide flex items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className="h-7 w-1.5 shrink-0 rounded-full"
@@ -343,7 +343,13 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div
+                  className={`grid gap-2 ${
+                    chapterQuests.length === 4
+                      ? 'grid-cols-2 sm:grid-cols-4'
+                      : 'grid-cols-1 sm:grid-cols-3'
+                  }`}
+                >
                   {chapterQuests.map((quest) => {
                     const done = progress.completedQuests.includes(quest.id);
                     const isNext = nextRecommendedQuest.id === quest.id && !done;
@@ -353,7 +359,7 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                         key={quest.id}
                         type="button"
                         onClick={() => openQuest(quest.id)}
-                        className="studio-card group relative overflow-hidden flex flex-col justify-between gap-3 rounded-2xl p-4 text-left transition-all hover:-translate-y-1 cursor-pointer"
+                        className="studio-card mobile-land-card-pad group relative overflow-hidden flex flex-col justify-between gap-2 rounded-2xl p-3 text-left transition-all hover:-translate-y-0.5 cursor-pointer"
                         style={{
                           borderColor: isNext
                             ? chap.accentColor
@@ -372,9 +378,9 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
                           }}
                         />
 
-                        <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="flex items-center justify-between gap-1.5 pt-0.5">
                           <span
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-xs font-extrabold tabular-nums text-white shadow-sm"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[11px] font-extrabold tabular-nums text-white shadow-sm shrink-0"
                             style={{
                               background: done
                                 ? 'linear-gradient(135deg, #16a34a, #34d399)'

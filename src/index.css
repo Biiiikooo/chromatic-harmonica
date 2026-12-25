@@ -374,6 +374,13 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
   cursor: pointer;
 }
 
+:root {
+  --cutout-left: env(safe-area-inset-left, 0px);
+  --cutout-right: env(safe-area-inset-right, 0px);
+  --cutout-top: env(safe-area-inset-top, 0px);
+  --cutout-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Lock 1-screen height ONLY on tall desktop/tablet screens (NEVER crush short landscape phones!) */
 @media (min-width: 1024px) and (min-height: 640px) {
   .desktop-fit-height {
@@ -381,49 +388,53 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
   }
 }
 
-/* True Mobile Landscape Concert Optimization (fits 12 holes + note ribbon + score on 1 screen!) */
+/* True Mobile Landscape Concert Optimization (fits EVERY page cleanly on 1 screen!) */
 @media (orientation: landscape) and (max-height: 540px) {
   .landscape-hide-mobile,
   .mobile-land-hide {
     display: none !important;
   }
+  .mobile-land-show {
+    display: flex !important;
+  }
   .landscape-compact-header {
     height: 2.5rem !important;
   }
   .landscape-compact-main {
-    padding-top: 0.35rem !important;
-    padding-bottom: 0.45rem !important;
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.3rem !important;
+    padding-left: 0.5rem !important;
+    padding-right: max(0.5rem, var(--cutout-right, 0px)) !important;
   }
   .mobile-land-rail {
-    width: 54px !important;
-    padding-top: 0.35rem !important;
-    padding-bottom: 0.35rem !important;
-  }
-  .mobile-land-rail-btn {
-    padding-top: 0.32rem !important;
-    padding-bottom: 0.32rem !important;
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
   }
   .mobile-land-flip-digit {
-    height: 2.75rem !important;
-    width: 2.25rem !important;
-    font-size: 1.35rem !important;
-    border-radius: 0.75rem !important;
+    height: 2.6rem !important;
+    width: 2.15rem !important;
+    font-size: 1.3rem !important;
+    border-radius: 0.7rem !important;
   }
   .mobile-land-card-pad {
-    padding: 0.5rem 0.65rem !important;
+    padding: 0.38rem 0.6rem !important;
   }
   .mobile-land-harmonica-pad {
-    padding: 0.35rem 0.5rem !important;
+    padding: 0.28rem 0.45rem !important;
   }
   .mobile-land-hole-btn {
-    padding-top: 0.1rem !important;
-    padding-bottom: 0.1rem !important;
+    padding-top: 0.12rem !important;
+    padding-bottom: 0.12rem !important;
   }
   .mobile-land-slide-btn {
-    padding-top: 0.55rem !important;
-    padding-bottom: 0.55rem !important;
-    padding-left: 0.45rem !important;
-    padding-right: 0.45rem !important;
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+  }
+  .mobile-land-jianpu-row {
+    padding-top: 0.18rem !important;
+    padding-bottom: 0.18rem !important;
   }
 }
 
