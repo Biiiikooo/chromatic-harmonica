@@ -4,10 +4,10 @@
 
 **零基础也能看懂、听得清、跟着吹的 12 孔 C 调半音阶口琴互动跟练应用**
 
-[![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-B45309?style=for-the-badge)](https://biiiikooo.github.io/chromatic-harmonica/)
-[![Android APK](https://img.shields.io/badge/安卓纯离线版-下载%20APK-10B981?style=for-the-badge)](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest)
+[![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-B45309?style=for-the-badge)](https://douzillaa.github.io/chromatic-harmonica/)
+[![Android APK](https://img.shields.io/badge/安卓纯离线版-下载%20APK-10B981?style=for-the-badge)](https://github.com/Douzillaa/chromatic-harmonica/releases/latest)
 
-[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📱 下载纯离线安卓 APK](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest) · [📺 B站主页反馈](https://b23.tv/nQglX2l) · [🌐 作者主页 douzillaa.art](https://douzillaa.art/)
+[🚀 立即在线练琴](https://douzillaa.github.io/chromatic-harmonica/) · [📱 下载纯离线安卓 APK](https://github.com/Douzillaa/chromatic-harmonica/releases/latest) · [📺 B站主页反馈](https://b23.tv/nQglX2l) · [🌐 作者主页 douzillaa.art](https://douzillaa.art/)
 
 </div>
 
