@@ -110,21 +110,7 @@ chromatic-harmonica/
 
 ---
 
-## 四、GitHub Pages 自动部署（已配好全自动流水线）
-
-仓库里已经写好了 `.github/workflows/deploy.yml`，只需要在 GitHub 网页开启一次开关：
-
-1. 进入本仓库页面 → 点顶部 **Settings** → 左侧点 **Pages**。
-2. 在 **Build and deployment → Source** 下拉框中，选择 **GitHub Actions**。
-3. 点顶部 **Actions** 标签页，等待绿灯完成（约 1 分钟；如果还没触发，点右侧 **Run workflow** 手动点一次）。
-4. 完成后即可通过下方网址随时访问：
-   👉 **https://biiiikooo.github.io/chromatic-harmonica/**
-
-> 以后只要向 `main` 分支提交或在线编辑任何文件，GitHub Actions 都会自动重新构建并发布最新版。
-
----
-
-## 五、自写与导入 `.txt` 简谱语法速查
+## 四、自写与导入 `.txt` 简谱语法速查
 
 在 App 的「**曲库 → 写谱 / 导入**」里可以直接写简谱或导入 `.txt` 文件：
 
@@ -139,41 +125,6 @@ chromatic-harmonica/
 | `0` | 休止符（停 1 拍，`0/` 停半拍） | `3 0 5 -` |
 | `\|` | 小节线（方便核对节拍与对准节拍器） | `1 1 5 5 \| 6 6 5 -` |
 
----
-
-## 六、手机安装 PWA 与打包安卓 APK
-
-### 方式 1：手机浏览器直接安装 PWA（免打包、秒装、离线可用）
-- **Android（Chrome / Edge）**：用浏览器打开在线网址 → 菜单点击 **「安装应用 / 添加到主屏幕」**，自动以独立全屏 App 运行。
-- **iPhone（Safari）**：打开在线网址 → 底部点 **分享按钮** → **「添加到主屏幕」**。
-
-### 方式 2：3 分钟生成标准安卓 `.apk`（PWABuilder，免装开发工具）
-1. 确认 GitHub Pages 网址 `https://biiiikooo.github.io/chromatic-harmonica/` 能正常打开。
-2. 访问微软官方开源工具 [https://www.pwabuilder.com](https://www.pwabuilder.com)，输入上面的网址点 **Start**。
-3. 选择 **Android → Package for Stores**，设置应用名称与横屏方向，点击 **Download Package** 即可下载安装包直接发到手机安装。
-
-### 方式 3：打包 100% 纯本地离线原生 APK（Capacitor）
-```bash
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "半音阶音乐厅" com.biiiikooo.harmonica --web-dir dist
-npm run build
-npx cap add android
-npx cap open android
-```
-在 Android Studio 顶部点击 **Build → Build APK(s)** 即可导出内置全部音频采样的纯离线 `.apk`。
-
----
-
-## 七、本地开发与构建
-
-需要 Node.js 18+：
-
-```bash
-# 安装依赖
-npm install
-
-# 启动本地开发服务器
-npm run dev
 
 # 打包生产静态文件（输出至 dist/）
 npm run build
