@@ -1,0 +1,139 @@
+name: Build Offline Signed Android APK
+
+on:
+  push:
+    branches: ['main', 'master']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'android-apk'
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build offline web bundle
+        run: npm run build
+
+      - name: Sync web assets and audio samples into Android project
+        run: |
+          npx cap sync android
+          MP3_COUNT=$(find android/app/src/main/assets/public/samples -name '*.mp3' | wc -l)
+          echo "Bundled offline MP3 samples: $MP3_COUNT"
+          test "$MP3_COUNT" -ge 67
+
+      - name: Build Release APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Zipalign and Sign Release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          set -e
+          BUILD_TOOLS=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools"/* | sort -V | tail -n 1)
+          echo "Using Android build-tools: $BUILD_TOOLS"
+
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="app-release-aligned.apk"
+          SIGNED_APK="chromatic-harmonica-offline.apk"
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            KS_PASS="$ANDROID_KEYSTORE_PASS"
+            KEY_ALIAS="${ANDROID_KEY_ALIAS:-harmonica}"
+            KEY_PASS="${ANDROID_KEY_PASS:-$KS_PASS}"
+          else
+            KS_PASS="harmonica2026"
+            KEY_ALIAS="harmonica"
+            KEY_PASS="harmonica2026"
+            keytool -genkeypair -v \
+              -keystore release.keystore \
+              -storetype PKCS12 \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$KS_PASS" \
+              -keypass "$KEY_PASS" \
+              -dname "CN=Chromatic Harmonica Studio, OU=Music, O=Biiiikooo, L=Beijing, S=Beijing, C=CN"
+          fi
+
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks release.keystore \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+
+          echo "=== Verifying APK Signature ==="
+          "$BUILD_TOOLS/apksigner" verify --verbose "$SIGNED_APK"
+
+          echo "=== Verifying Bundled Offline Audio Inside APK ==="
+          APK_MP3=$(unzip -l "$SIGNED_APK" | grep -c '\.mp3$')
+          APK_SIZE=$(du -h "$SIGNED_APK" | awk '{print $1}')
+          echo "Signed APK: $SIGNED_APK ($APK_SIZE), bundled MP3 files: $APK_MP3"
+          test "$APK_MP3" -ge 67
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromatic-harmonica-offline-apk
+          path: chromatic-harmonica-offline.apk
+          retention-days: 30
+
+      - name: Publish Signed Offline APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          NOTES="## 🎵 半音阶音乐厅 · 纯离线安卓正式签名版
+
+          - **100% 纯离线**：内置全音域 67 个真实乐器 MP3 采样（半音阶口琴 + 尼龙吉他 + 钢琴）与 63 首曲库、16 关学院课程，**开飞行模式也能正常练习**。
+          - **原生体验**：强制横屏全屏、防熄屏、支持麦克风音高纠错与调音器。
+          - **已签名**：已通过 Android v1/v2/v3 正式签名校验，手机直接点开即可安装。
+
+          > 如果手机曾装过旧版本且提示签名冲突，先卸载旧版再安装即可。"
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "半音阶音乐厅 · 纯离线安卓版" --notes "$NOTES"
+          else
+            gh release create latest --title "半音阶音乐厅 · 纯离线安卓版" --notes "$NOTES" --latest
+          fi
+
+          gh release upload latest chromatic-harmonica-offline.apk --clobber

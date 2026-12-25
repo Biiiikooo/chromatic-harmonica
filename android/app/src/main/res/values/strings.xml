@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">半音阶音乐厅</string>
+    <string name="title_activity_main">半音阶音乐厅</string>
+    <string name="package_name">com.biiiikooo.harmonica</string>
+    <string name="custom_url_scheme">com.biiiikooo.harmonica</string>
+</resources>

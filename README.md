@@ -9,7 +9,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite PWA](https://img.shields.io/badge/PWA-离线可用-10B981?style=for-the-badge)](https://vite-pwa-org.netlify.app/)
 
-[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📖 极简简谱语法](#五自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码) · [📱 打包安卓 APK](#六手机安装-pwa-与打包安卓-apk)
+[🚀 立即在线练琴](https://biiiikooo.github.io/chromatic-harmonica/) · [📱 下载纯离线安卓 APK](https://github.com/Biiiikooo/chromatic-harmonica/releases/latest) · [📖 极简简谱语法](#五自写与导入-txt-简谱语法速查) · [🛠️ 怎么增删曲子与文案](#三以后怎么轻松增删内容不用懂复杂代码)
 
 </div>
 
@@ -141,26 +141,29 @@ chromatic-harmonica/
 
 ---
 
-## 六、手机安装 PWA 与打包安卓 APK
+## 六、手机下载纯离线安卓 APK 与安装 PWA
 
-### 方式 1：手机浏览器直接安装 PWA（免打包、秒装、离线可用）
-- **Android（Chrome / Edge）**：用浏览器打开在线网址 → 菜单点击 **「安装应用 / 添加到主屏幕」**，自动以独立全屏 App 运行。
+### 方式 1：直接下载 100% 纯离线已签名安卓 `.apk`（推荐！）
+仓库已配好 `.github/workflows/build-apk.yml`（基于 Capacitor），每次更新代码后 GitHub 云端会自动打包、完成 Android v1/v2/v3 正式签名并发布到 **Releases**：
+
+👉 **一键下载最新版离线 APK**：https://github.com/Biiiikooo/chromatic-harmonica/releases/latest
+
+- 内置全部 67 个真实乐器 MP3 采样与 63 首曲库，**开飞行模式纯离线可用**；
+- 强制横屏沉浸全屏、防熄屏、支持麦克风音高纠错与调音器；
+- 以后你在 GitHub 网页增删歌后，等约 2 分钟就会自动生成新版 `.apk` 覆盖到上面同一个下载链接。
+
+### 方式 2：手机浏览器直接安装 PWA（iPhone / 安卓通用）
+- **Android（Chrome / Edge）**：用浏览器打开 [在线网址](https://biiiikooo.github.io/chromatic-harmonica/) → 菜单点击 **「安装应用 / 添加到主屏幕」**。
 - **iPhone（Safari）**：打开在线网址 → 底部点 **分享按钮** → **「添加到主屏幕」**。
 
-### 方式 2：3 分钟生成标准安卓 `.apk`（PWABuilder，免装开发工具）
-1. 确认 GitHub Pages 网址 `https://biiiikooo.github.io/chromatic-harmonica/` 能正常打开。
-2. 访问微软官方开源工具 [https://www.pwabuilder.com](https://www.pwabuilder.com)，输入上面的网址点 **Start**。
-3. 选择 **Android → Package for Stores**，设置应用名称与横屏方向，点击 **Download Package** 即可下载安装包直接发到手机安装。
-
-### 方式 3：打包 100% 纯本地离线原生 APK（Capacitor）
+### 方式 3：本地用 Android Studio 打包（可选）
 ```bash
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "半音阶音乐厅" com.biiiikooo.harmonica --web-dir dist
+npm install
 npm run build
-npx cap add android
+npx cap sync android
 npx cap open android
 ```
-在 Android Studio 顶部点击 **Build → Build APK(s)** 即可导出内置全部音频采样的纯离线 `.apk`。
+在 Android Studio 顶部点击 **Build → Build APK(s)** 即可导出本地安装包。
 
 ---
 
