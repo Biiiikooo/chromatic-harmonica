@@ -100,7 +100,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-label="应用设置"
     >
       <div
-        className="w-full sm:max-w-lg max-h-[88vh] overflow-y-auto slim-scroll rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-5 animate-pop-in"
+        className="w-full sm:max-w-xl max-h-[90dvh] overflow-y-auto slim-scroll rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 space-y-4 animate-pop-in"
         style={{
           backgroundColor: 'var(--bg-card-solid)',
           border: '1px solid var(--border-strong)',

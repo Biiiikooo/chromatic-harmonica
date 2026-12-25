@@ -242,8 +242,8 @@ const HoldingPostureDiagram: React.FC = () => (
     style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}
   >
     <svg
-      viewBox="0 0 720 198"
-      className="w-full min-w-[520px] max-w-[700px] mx-auto block select-none"
+      viewBox="0 0 720 206"
+      className="w-full max-w-[700px] mx-auto block select-none"
       role="img"
       aria-label="12孔半音阶口琴正确拿琴姿势图解"
     >
@@ -265,23 +265,23 @@ const HoldingPostureDiagram: React.FC = () => (
 
       <g>
         <path
-          d="M 46 130 C 46 98, 72 86, 118 86 L 178 86 L 178 148 L 100 148 C 66 148, 46 144, 46 130 Z"
+          d="M 46 126 C 46 96, 72 86, 118 86 L 160 86 L 160 140 L 100 140 C 66 140, 46 138, 46 126 Z"
           fill="var(--blow-bg)"
           stroke="var(--blow-color)"
           strokeWidth="1.6"
           strokeDasharray="4 2"
         />
-        <text x="110" y="170" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--blow-color)">
+        <text x="110" y="178" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--blow-color)">
           ① 左手虎口托住左边
         </text>
-        <text x="110" y="185" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+        <text x="110" y="194" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
           大拇指在下 · 食指在上 · 1孔在左
         </text>
       </g>
 
       <g>
         <path
-          d="M 500 86 L 566 86 C 606 86, 628 98, 628 130 C 628 144, 608 148, 570 148 L 500 148 Z"
+          d="M 526 86 L 566 86 C 606 86, 628 96, 628 126 C 628 138, 608 140, 570 140 L 526 140 Z"
           fill="var(--slide-bg)"
           stroke="var(--slide-color)"
           strokeWidth="1.6"
@@ -291,10 +291,10 @@ const HoldingPostureDiagram: React.FC = () => (
         <text x="645" y="116" textAnchor="middle" fontSize="10" fontWeight="800" fill="#ffffff">
           右手食指
         </text>
-        <text x="580" y="170" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--slide-color)">
+        <text x="580" y="178" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--slide-color)">
           ② 右手轻包右边 + 食指搭推键
         </text>
-        <text x="580" y="185" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+        <text x="580" y="194" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
           全琴唯一按键 · 永远在最右侧
         </text>
       </g>
@@ -338,13 +338,13 @@ const HoldingPostureDiagram: React.FC = () => (
           );
         })}
 
-        <text x="198" y="152" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
+        <text x="206" y="156" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
           低音 1–4（在左）
         </text>
-        <text x="338" y="152" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--accent-text)">
+        <text x="342" y="156" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--accent-text)">
           中音 5–8（新手主区）
         </text>
-        <text x="478" y="152" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
+        <text x="478" y="156" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
           高音 9–12（在右）
         </text>
       </g>
@@ -600,9 +600,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
   const stepToY = (s: number) => bottomLineY - s * 5;
 
   return (
-    <div className="animate-pop-in space-y-3">
+    <div className="animate-pop-in space-y-2">
       {/* Mobile Sleek Horizontal Chapter + Topic Selector */}
-      <div className="lg:hidden space-y-2">
+      <div className="lg:hidden space-y-1.5">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar snap-x">
           {DIRECTORY.map((chap) => {
             const isCur = chap.id === activeChapter.id;
@@ -611,7 +611,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 key={chap.id}
                 type="button"
                 onClick={() => setActiveTopic(chap.topics[0].id)}
-                className="shrink-0 snap-start rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-all"
+                className="shrink-0 snap-start rounded-full px-3 py-1 text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap"
                 style={{
                   background: isCur ? 'var(--accent-grad)' : 'var(--bg-card)',
                   color: isCur ? 'var(--accent-fg)' : 'var(--text-secondary)',

@@ -1,32 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2563eb"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
+      <stop offset="0%" stop-color="#271f17"/>
+      <stop offset="55%" stop-color="#171411"/>
+      <stop offset="100%" stop-color="#0f0d0b"/>
     </linearGradient>
-    <linearGradient id="metal" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#f8fafc"/>
-      <stop offset="50%" stop-color="#cbd5e1"/>
-      <stop offset="100%" stop-color="#94a3b8"/>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f6d58e"/>
+      <stop offset="50%" stop-color="#e0a94c"/>
+      <stop offset="100%" stop-color="#b5741f"/>
     </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#e2b464" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e2b464" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- Harmonica body -->
-  <rect x="64" y="182" width="334" height="148" rx="28" fill="url(#metal)" stroke="#1e293b" stroke-width="10"/>
-  <!-- Mouthpiece holes -->
-  <rect x="88" y="218" width="286" height="76" rx="14" fill="#0f172a"/>
-  <rect x="104" y="232" width="28" height="48" rx="6" fill="#38bdf8"/>
-  <rect x="144" y="232" width="28" height="48" rx="6" fill="#334155"/>
-  <rect x="184" y="232" width="28" height="48" rx="6" fill="#334155"/>
-  <rect x="224" y="232" width="28" height="48" rx="6" fill="#fb7185"/>
-  <rect x="264" y="232" width="28" height="48" rx="6" fill="#334155"/>
-  <rect x="304" y="232" width="28" height="48" rx="6" fill="#334155"/>
-  <rect x="344" y="232" width="18" height="48" rx="6" fill="#334155"/>
-  <!-- Slide button -->
-  <rect x="398" y="236" width="26" height="40" rx="6" fill="#94a3b8"/>
-  <circle cx="438" cy="256" r="28" fill="#f97316" stroke="#fff7ed" stroke-width="8"/>
-  <!-- Music note sparkle -->
-  <path d="M236 124v-44l56-14v44" fill="none" stroke="#fde047" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="222" cy="128" r="14" fill="#fde047"/>
-  <circle cx="278" cy="114" r="14" fill="#fde047"/>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="256" cy="248" r="210" fill="url(#glow)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#gold)" stroke-width="6" stroke-opacity="0.28"/>
+  <!-- Stylized Double Beamed Musical Note -->
+  <path d="M214 344 V146 L364 114 V308" fill="none" stroke="url(#gold)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M214 190 L364 158" fill="none" stroke="url(#gold)" stroke-width="20" stroke-linecap="round"/>
+  <ellipse cx="176" cy="350" rx="46" ry="34" transform="rotate(-18 176 350)" fill="url(#gold)"/>
+  <ellipse cx="326" cy="314" rx="46" ry="34" transform="rotate(-18 326 314)" fill="url(#gold)"/>
 </svg>

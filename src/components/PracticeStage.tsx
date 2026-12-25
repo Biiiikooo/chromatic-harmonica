@@ -295,7 +295,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col justify-between gap-2 sm:h-full animate-pop-in">
+    <div className="relative flex flex-col gap-1.5 sm:gap-2 desktop-fit-height animate-pop-in">
       {/* Gentle Portrait-Only Rotate Hint */}
       {!dismissRotateTip && !landscapeFocus && (
         <div
@@ -327,21 +327,21 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
       )}
 
       {/* UNIFIED TOP CONSOLE: Song + Inline Transport + Compact 1-Line Note Ribbon */}
-      <div className="studio-card relative z-20 shrink-0 rounded-2xl px-3 py-2 space-y-1.5">
-        {/* Row 1: Title — Composer + Clean 2-Zone Transport (Zero Awkward Mobile Wrapping!) */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="flex items-center justify-between gap-2 min-w-0">
-            <div className="min-w-0 flex items-baseline gap-2">
-              <h1 className="font-music-serif text-base sm:text-lg font-bold tracking-wide truncate">
+      <div className="studio-card mobile-land-card-pad relative z-20 shrink-0 rounded-2xl px-3 py-2 space-y-1.5">
+        {/* Row 1: Title + Clean Single-Row Non-Wrapping Transport */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <div className="min-w-0 flex items-center gap-1.5">
+              <h1 className="font-music-serif text-sm sm:text-base font-bold tracking-wide truncate max-w-[150px] lg:max-w-[240px]">
                 {song.title}
               </h1>
               {song.composer && (
-                <span className="hidden sm:inline text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                <span className="hidden xl:inline text-xs truncate" style={{ color: 'var(--text-muted)' }}>
                   — {song.composer}
                 </span>
               )}
               <span
-                className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
+                className="shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
               >
                 {activeKey.id}调 · {song.timeSignature}
@@ -350,30 +350,30 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                 type="button"
                 onClick={onToggleMastered}
                 title={isMastered ? '已学会，点击取消标记' : '吹会这首歌后点此打卡收藏'}
-                className="shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer transition-colors"
+                className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer transition-colors"
                 style={{
                   backgroundColor: isMastered ? 'var(--success-bg)' : 'var(--bg-elevated)',
                   color: isMastered ? 'var(--success-color)' : 'var(--text-muted)',
                   border: `1px solid ${isMastered ? 'var(--success-color)' : 'var(--border-color)'}`,
                 }}
               >
-                <CheckCircle2 className="h-3 w-3" />
-                <span>{isMastered ? '已学会' : '学会打卡'}</span>
+                <CheckCircle2 className="h-3 w-3 shrink-0" />
+                <span className="hidden xl:inline">{isMastered ? '已学会' : '学会打卡'}</span>
               </button>
             </div>
             <button
               type="button"
               onClick={onOpenLibrary}
-              className="sm:hidden studio-inset shrink-0 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer"
+              className="sm:hidden studio-inset shrink-0 whitespace-nowrap inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer"
             >
-              <Library className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              <Library className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
               <span>换曲</span>
             </button>
           </div>
 
-          {/* Integrated Playback + Mic + Tuning + Switch Song */}
-          <div className="flex items-center justify-between sm:justify-end gap-1.5">
-            <div className="flex items-center gap-1.5">
+          {/* Integrated Playback + Mic + Tuning + Switch Song (Zero vertical text wrapping!) */}
+          <div className="flex items-center justify-between sm:justify-end gap-1 sm:gap-1.5 shrink-0">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => {
@@ -381,7 +381,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                   player.stepTo(0, false);
                 }}
                 title="回到开头"
-                className="studio-inset flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full cursor-pointer"
+                className="studio-inset flex h-8 w-8 shrink-0 items-center justify-center rounded-full cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -389,30 +389,30 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                 type="button"
                 onClick={player.togglePlay}
                 title="播放 / 暂停 (空格)"
-                className="btn-primary inline-flex h-9 sm:h-8.5 items-center gap-1.5 rounded-full px-4 text-xs font-bold cursor-pointer transition-transform active:scale-95"
+                className="btn-primary inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-3.5 text-xs font-bold cursor-pointer transition-transform active:scale-95"
               >
-                {player.isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {player.isPlaying ? <Pause className="h-3.5 w-3.5 shrink-0" /> : <Play className="h-3.5 w-3.5 shrink-0" />}
                 <span>{player.isPlaying ? '暂停' : '跟吹'}</span>
               </button>
             </div>
 
-            <span className="hidden sm:inline h-4 w-px mx-0.5" style={{ backgroundColor: 'var(--border-strong)' }} />
+            <span className="hidden sm:inline h-4 w-px mx-0.5 shrink-0" style={{ backgroundColor: 'var(--border-strong)' }} />
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               {/* Quick 1-Tap Metronome Button */}
               <button
                 type="button"
                 onClick={() => setMetronomeEnabled((v) => !v)}
                 title={`节拍器 (${song.timeSignature})：点击一键开/关`}
-                className="inline-flex h-9 sm:h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
+                className="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2 xl:px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
                 style={{
                   backgroundColor: metronomeEnabled ? 'var(--accent-soft)' : 'var(--bg-elevated)',
                   color: metronomeEnabled ? 'var(--accent-text)' : 'var(--text-secondary)',
                   border: `1px solid ${metronomeEnabled ? 'var(--accent)' : 'var(--border-color)'}`,
                 }}
               >
-                <Timer className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">{metronomeEnabled ? '节拍开' : '节拍器'}</span>
+                <Timer className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden xl:inline">{metronomeEnabled ? '节拍开' : '节拍器'}</span>
               </button>
 
               {/* Demo Sound Switch */}
@@ -424,15 +424,15 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                     ? '示范音已开启：点一下静音，单纯看灯跟吹'
                     : '示范音已静音：点一下恢复示范声音'
                 }
-                className="inline-flex h-9 sm:h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
+                className="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2 xl:px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
                 style={{
                   backgroundColor: demoSoundEnabled ? 'var(--bg-elevated)' : 'var(--slide-bg)',
                   color: demoSoundEnabled ? 'var(--text-secondary)' : 'var(--slide-color)',
                   border: `1px solid ${demoSoundEnabled ? 'var(--border-color)' : 'var(--slide-color)'}`,
                 }}
               >
-                {demoSoundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                <span className="hidden md:inline">{demoSoundEnabled ? '示范音' : '已静音'}</span>
+                {demoSoundEnabled ? <Volume2 className="h-3.5 w-3.5 shrink-0" /> : <VolumeX className="h-3.5 w-3.5 shrink-0" />}
+                <span className="hidden xl:inline">{demoSoundEnabled ? '示范音' : '已静音'}</span>
               </button>
 
               {/* Live Mic Pitch Listener */}
@@ -440,34 +440,34 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
                 type="button"
                 onClick={toggleMicListen}
                 title="开启麦克风听音：吹响口琴实时检测音准"
-                className="inline-flex h-9 sm:h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
+                className="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2 xl:px-2.5 text-[11px] font-semibold cursor-pointer transition-colors"
                 style={{
                   backgroundColor: micActive ? 'var(--success-bg)' : 'var(--bg-elevated)',
                   color: micActive ? 'var(--success-color)' : 'var(--text-secondary)',
                   border: `1px solid ${micActive ? 'var(--success-color)' : 'var(--border-color)'}`,
                 }}
               >
-                {micActive ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
-                <span className="hidden md:inline">{micActive ? '听音中' : '麦克风'}</span>
+                {micActive ? <Mic className="h-3.5 w-3.5 shrink-0" /> : <MicOff className="h-3.5 w-3.5 shrink-0" />}
+                <span className="hidden xl:inline">{micActive ? '听音中' : '麦克风'}</span>
               </button>
 
               {/* Expandable BPM / Transpose / AB Loop Console */}
               <button
                 type="button"
                 onClick={() => setControlsExpanded((v) => !v)}
-                className="studio-inset inline-flex h-9 sm:h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer"
+                className="studio-inset inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer"
                 title="展开调音台（变速 / 音色 / AB循环 / 12大调移调）"
               >
-                <Sliders className="h-3 w-3" style={{ color: 'var(--accent)' }} />
+                <Sliders className="h-3 w-3 shrink-0" style={{ color: 'var(--accent)' }} />
                 <span className="tabular-nums">{bpm}</span>
-                {controlsExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                {controlsExpanded ? <ChevronUp className="h-3 w-3 shrink-0" /> : <ChevronDown className="h-3 w-3 shrink-0" />}
               </button>
 
               <button
                 type="button"
                 onClick={toggleLandscapeFocus}
                 title={landscapeFocus ? '退出全屏' : '全屏横屏练琴'}
-                className="studio-inset hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full cursor-pointer"
+                className="studio-inset hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full cursor-pointer"
               >
                 {landscapeFocus ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
               </button>
@@ -475,9 +475,9 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
               <button
                 type="button"
                 onClick={onOpenLibrary}
-                className="hidden sm:inline-flex studio-inset h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer"
+                className="hidden sm:inline-flex studio-inset h-8 shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer"
               >
-                <Library className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                <Library className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
                 <span>换曲</span>
               </button>
             </div>
@@ -807,7 +807,7 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
       </div>
 
       {/* HERO CENTERPIECE: Generous 12-Hole Chromatic Harmonica */}
-      <div className="studio-card shrink-0 rounded-2xl p-2.5 sm:p-3">
+      <div className="studio-card mobile-land-harmonica-pad shrink-0 rounded-2xl p-2 sm:p-2.5">
         <HarmonicaVisual
           activeHole={
             micActive && !player.isPlaying && micDetectedHole
@@ -830,8 +830,8 @@ export const PracticeStage: React.FC<PracticeStageProps> = ({
         />
       </div>
 
-      {/* Synchronized Sheet Music Score (Fits right inside the same 1-screen viewport with ZERO outer scrollbar!) */}
-      <div className="flex-1 min-h-0 flex flex-col justify-center">
+      {/* Synchronized Sheet Music Score (Always sits cleanly BELOW Harmonica — NEVER overlaps!) */}
+      <div className="shrink-0 lg:flex-1 flex flex-col">
         <DualScoreView
           notes={resolvedNotes}
           currentIndex={player.currentIndex}

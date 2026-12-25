@@ -254,9 +254,9 @@ export const SongLibrary: React.FC<SongLibraryProps> = ({
   };
 
   return (
-    <div className="sm:h-full flex flex-col justify-between gap-3 animate-pop-in">
+    <div className="desktop-fit-height flex flex-col justify-between gap-2.5 animate-pop-in">
       {/* Header Banner + Actions */}
-      <div className="liquid-glass shrink-0 rounded-3xl p-3.5 sm:p-4 space-y-2.5">
+      <div className="liquid-glass mobile-land-card-pad shrink-0 rounded-2xl sm:rounded-3xl p-3 sm:p-4 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 min-w-0">
             <h1 className="font-music-serif text-lg sm:text-xl font-bold tracking-wide shrink-0">曲库</h1>

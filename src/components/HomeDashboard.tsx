@@ -163,21 +163,21 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${chartH} L ${points[0].x.toFixed(1)} ${chartH} Z`;
 
   return (
-    <div className="relative sm:h-full flex flex-col justify-between gap-2.5 animate-pop-in">
+    <div className="relative desktop-fit-height flex flex-col justify-between gap-2 animate-pop-in">
       {/* Top Minimal Atmospheric Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 shrink-0">
-        <div className="flex items-baseline gap-2.5">
-          <h1 className="font-music-serif text-lg sm:text-xl font-bold tracking-wide">
+      <div className="flex items-center justify-between gap-2 px-0.5 shrink-0">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h1 className="font-music-serif text-base sm:text-lg lg:text-xl font-bold tracking-wide truncate">
             {greeting}
           </h1>
-          <span className="hidden sm:inline text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+          <span className="hidden md:inline text-xs font-medium whitespace-nowrap shrink-0" style={{ color: 'var(--text-muted)' }}>
             {dateLabel}
           </span>
         </div>
 
         {/* 1-Tap Theme Orbs */}
         <div
-          className="inline-flex items-center gap-1 rounded-full px-2 py-1"
+          className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 sm:px-2 sm:py-1 shrink-0"
           style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}
         >
           {QUICK_THEMES.map((t) => {
@@ -188,7 +188,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type="button"
                 onClick={() => onThemeChange(t.id)}
                 title={t.label}
-                className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-all"
+                className="flex items-center gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-all whitespace-nowrap"
                 style={{
                   backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
                   color: active ? 'var(--accent-text)' : 'var(--text-muted)',
@@ -201,43 +201,43 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     border: active ? '1.5px solid var(--accent)' : '1px solid rgba(128,128,128,0.35)',
                   }}
                 />
-                <span className="hidden md:inline">{t.label}</span>
+                <span className="hidden lg:inline">{t.label}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* MAIN 1-SCREEN BENTO WIDGET GRID (Zero vertical scrollbar!) */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
+      {/* MAIN BENTO WIDGET GRID (2-column horizontal Bento on Landscape Phone & Desktop; NEVER overlaps!) */}
+      <div className="lg:flex-1 lg:min-h-0 grid grid-cols-1 sm:grid-cols-12 gap-2.5 lg:gap-3">
         {/* LEFT COLUMN (5 cols): Flip-Clock Pomodoro + Daily Inspiration/Theory/Story Card */}
-        <div className="lg:col-span-5 flex flex-col gap-3 min-h-0">
+        <div className="sm:col-span-5 flex flex-col gap-2.5 lg:gap-3 lg:min-h-0">
           {/* Flip-Clock Pomodoro Widget */}
-          <section className="flex-1 liquid-glass rounded-3xl p-4 flex flex-col justify-between gap-2.5 relative overflow-hidden">
+          <section className="mobile-land-card-pad lg:flex-1 liquid-glass rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between gap-2 relative overflow-hidden">
             <div
               className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-3xl opacity-25"
               style={{ background: pomodoro.mode === 'break' ? 'var(--success-color)' : 'var(--accent)' }}
             />
 
-            <div className="relative flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            <div className="relative flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="flex h-7 w-7 items-center justify-center rounded-xl"
+                  className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-xl"
                   style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}
                 >
                   <Clock className="h-3.5 w-3.5" />
                 </span>
-                <div>
-                  <h2 className="text-sm font-bold leading-tight">
+                <div className="min-w-0">
+                  <h2 className="text-xs sm:text-sm font-bold leading-tight truncate">
                     {pomodoro.mode === 'break' ? '护唇休息中' : '练琴番茄钟'}
                   </h2>
-                  <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                    已完成 {completedPomodoros} 个番茄 · 切页面照常计时
+                  <p className="text-[10px] truncate" style={{ color: 'var(--text-muted)' }}>
+                    已完成 {completedPomodoros} 个番茄 · 切页照常计时
                   </p>
                 </div>
               </div>
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold tabular-nums"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0"
                 style={{ backgroundColor: 'var(--slide-bg)', color: 'var(--slide-color)' }}
               >
                 <Flame className="h-3 w-3" /> 连胜 {streakDays} 天
@@ -245,9 +245,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
 
             {/* Split-Flap Digits */}
-            <div className="relative flex items-center justify-center gap-1.5 sm:gap-2 py-1">
+            <div className="relative flex items-center justify-center gap-1.5 py-0.5">
               {[mStr[0], mStr[1]].map((d, idx) => (
-                <div key={`m-${idx}`} className="flip-digit flex h-18 w-14 sm:h-21 sm:w-16 items-center justify-center rounded-2xl text-3xl sm:text-4xl font-extrabold tabular-nums">
+                <div key={`m-${idx}`} className="flip-digit mobile-land-flip-digit flex h-14 w-11 lg:h-20 lg:w-15 items-center justify-center rounded-2xl text-2xl lg:text-4xl font-extrabold tabular-nums">
                   {d}
                 </div>
               ))}
@@ -256,13 +256,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 <span className={`h-1.5 w-1.5 rounded-full ${pomodoro.isRunning ? 'animate-pulse' : 'opacity-45'}`} style={{ backgroundColor: 'var(--accent)' }} />
               </div>
               {[sStr[0], sStr[1]].map((d, idx) => (
-                <div key={`s-${idx}`} className="flip-digit flex h-18 w-14 sm:h-21 sm:w-16 items-center justify-center rounded-2xl text-3xl sm:text-4xl font-extrabold tabular-nums">
+                <div key={`s-${idx}`} className="flip-digit mobile-land-flip-digit flex h-14 w-11 lg:h-20 lg:w-15 items-center justify-center rounded-2xl text-2xl lg:text-4xl font-extrabold tabular-nums">
                   {d}
                 </div>
               ))}
             </div>
 
-            <div className="relative grid grid-cols-4 gap-1.5">
+            <div className="relative grid grid-cols-4 gap-1">
               {POMODORO_PRESETS.map((p) => {
                 const active = pomodoro.durationMinutes === p.minutes && pomodoro.mode === p.mode;
                 return (
@@ -270,7 +270,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     key={p.label}
                     type="button"
                     onClick={() => pomodoro.onSelectPreset(p.minutes, p.mode)}
-                    className="rounded-xl py-1 text-[11px] font-semibold cursor-pointer transition-all"
+                    className="rounded-lg sm:rounded-xl py-1 text-[10px] sm:text-[11px] font-semibold cursor-pointer transition-all whitespace-nowrap"
                     style={{
                       backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-elevated)',
                       color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
@@ -283,11 +283,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               })}
             </div>
 
-            <div className="relative flex items-center gap-2">
+            <div className="relative flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={pomodoro.onToggle}
-                className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-2xl py-2 text-xs sm:text-sm font-bold cursor-pointer active:scale-[0.98]"
+                className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-2xl py-1.5 sm:py-2 text-xs font-bold cursor-pointer active:scale-[0.98] whitespace-nowrap"
               >
                 {pomodoro.isRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{pomodoro.isRunning ? '暂停专注' : '开始专注练琴'}</span>
@@ -296,7 +296,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type="button"
                 onClick={pomodoro.onReset}
                 title="重置"
-                className="studio-inset flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl cursor-pointer"
+                className="studio-inset flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -304,10 +304,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </section>
 
           {/* Daily Inspiration / Music Theory / Music Story Card */}
-          <section className="liquid-glass rounded-3xl p-3.5 space-y-1.5 shrink-0">
+          <section className="mobile-land-card-pad liquid-glass rounded-2xl sm:rounded-3xl p-3 space-y-1 shrink-0">
             <div className="flex items-center justify-between gap-2">
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap"
                 style={{
                   backgroundColor:
                     dailyCard.kind === 'theory'
@@ -329,51 +329,51 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setCardIdx((i) => (i + 1) % DAILY_CARDS.length)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer hover:opacity-80"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer hover:opacity-80 whitespace-nowrap"
                 style={{ color: 'var(--text-muted)' }}
               >
                 <RefreshCw className="h-3 w-3" /> 换一条
               </button>
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-[11px] sm:text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               {dailyCard.text}
             </p>
           </section>
         </div>
 
         {/* RIGHT COLUMN (7 cols): Total Practice + 7-Day Curve, Auto-Time Vinyl Recommender, Mastered & Shortcuts */}
-        <div className="lg:col-span-7 flex flex-col gap-3 min-h-0">
+        <div className="sm:col-span-7 flex flex-col gap-2.5 lg:gap-3 lg:min-h-0">
           {/* Top Row: Total Practice Time & 7-Day Curve + Mastered Songs */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 flex-1 min-h-0">
+          <div className="grid grid-cols-12 gap-2.5 lg:flex-1 lg:min-h-0">
             {/* Total Practice Time + 7-Day Trend Wave Widget */}
-            <div className="sm:col-span-7 liquid-glass rounded-3xl p-4 flex flex-col justify-between gap-2 relative overflow-hidden">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+            <div className="mobile-land-card-pad col-span-7 liquid-glass rounded-2xl sm:rounded-3xl p-3.5 flex flex-col justify-between gap-1.5 relative overflow-hidden">
+              <div className="flex items-start justify-between gap-1.5">
+                <div className="min-w-0">
+                  <span className="text-[10px] sm:text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
                     累计总练习时长
                   </span>
-                  <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-2xl sm:text-3xl font-extrabold tabular-nums" style={{ color: 'var(--accent-text)' }}>
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 mt-0.5">
+                    <span className="text-xl sm:text-2xl lg:text-3xl font-extrabold tabular-nums" style={{ color: 'var(--accent-text)' }}>
                       {totalFmt.big}
                     </span>
                     {totalFmt.unit && (
-                      <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                      <span className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
                         {totalFmt.unit}
                       </span>
                     )}
-                    <span className="text-[11px] ml-2 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="text-[10px] sm:text-[11px] tabular-nums whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
                       {dailyGoalMin > 0 ? `今日 ${todayMin}/${dailyGoalMin} 分` : `今日 ${todayMin} 分钟`}
                     </span>
                   </div>
                 </div>
-                <span className="rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                <span className="rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums whitespace-nowrap shrink-0" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                   {progress.practicedNotes} 音
                 </span>
               </div>
 
               {/* Mini 7-Day Smooth Wave Curve */}
-              <div className="space-y-1">
-                <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-11 overflow-visible" aria-label="近7天练琴趋势">
+              <div className="space-y-0.5">
+                <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-9 lg:h-11 overflow-visible" aria-label="近7天练琴趋势">
                   <defs>
                     <linearGradient id="practiceAreaGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.38" />
@@ -406,34 +406,34 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => setMasteredDrawerOpen(true)}
-              className="sm:col-span-5 liquid-glass rounded-3xl p-4 flex flex-col justify-between gap-2 text-left cursor-pointer hover:-translate-y-0.5 transition-transform"
+              className="mobile-land-card-pad col-span-5 liquid-glass rounded-2xl sm:rounded-3xl p-3.5 flex flex-col justify-between gap-1.5 text-left cursor-pointer hover:-translate-y-0.5 transition-transform"
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-xs font-bold" style={{ color: 'var(--text-secondary)' }}>
+                <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
                   已学会的歌
                 </span>
-                <Trophy className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <Trophy className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
               </div>
 
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold tabular-nums" style={{ color: 'var(--success-color)' }}>
+              <div className="flex items-baseline gap-1">
+                <span className="text-2xl lg:text-3xl font-extrabold tabular-nums" style={{ color: 'var(--success-color)' }}>
                   {masteredSongs.length}
                 </span>
-                <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-[11px] font-semibold whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
                   / {allSongs.length} 首
                 </span>
               </div>
 
               <div className="flex flex-wrap gap-1 pt-1 border-t w-full" style={{ borderColor: 'var(--border-color)' }}>
                 {masteredSongs.length === 0 ? (
-                  <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                    吹会后点「学会打卡」收藏 →
+                  <span className="text-[10px] leading-tight" style={{ color: 'var(--text-muted)' }}>
+                    点「学会打卡」收藏 →
                   </span>
                 ) : (
                   masteredSongs.slice(0, 2).map((s) => (
                     <span
                       key={s.id}
-                      className="rounded-full px-2 py-0.5 text-[10px] font-semibold truncate max-w-[100px]"
+                      className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold truncate max-w-[90px]"
                       style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}
                     >
                       ✓ {s.title}
@@ -444,31 +444,31 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </button>
           </div>
 
-          {/* Middle Row: Auto-Time Spinning Vinyl Recommender (Zero manual selection!) */}
-          <div className="liquid-glass rounded-3xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+          {/* Middle Row: Auto-Time Spinning Vinyl Recommender */}
+          <div className="mobile-land-card-pad liquid-glass rounded-2xl sm:rounded-3xl p-3 flex items-center justify-between gap-2.5 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div
-                className="relative flex h-13 w-13 shrink-0 items-center justify-center rounded-full shadow-lg"
+                className="relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full shadow-lg"
                 style={{
                   background: timeSlot.discColor,
-                  padding: '3px',
+                  padding: '2.5px',
                 }}
               >
                 <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-900/90 text-white animate-spin" style={{ animationDuration: '10s' }}>
-                  <Disc3 className="h-6 w-6 opacity-90" />
+                  <Disc3 className="h-5 w-5 opacity-90" />
                 </div>
               </div>
 
               <div className="min-w-0 space-y-0.5">
                 <div className="flex items-center gap-1.5 text-[10px] font-bold">
-                  <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                  <span className="rounded-full px-2 py-0.5 whitespace-nowrap" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                     {timeSlot.label} · {clockStr}
                   </span>
                 </div>
-                <div className="font-music-serif text-sm sm:text-base font-bold truncate">
+                <div className="font-music-serif text-xs sm:text-sm font-bold truncate">
                   此刻推荐：《{recommendedSong.title}》
                 </div>
-                <div className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-[10px] sm:text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
                   {timeSlot.tagline}
                 </div>
               </div>
@@ -479,61 +479,61 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type="button"
                 onClick={() => setRecOffset((v) => v + 1)}
                 title="随机换一首推荐"
-                className="studio-inset inline-flex h-8.5 items-center gap-1 rounded-full px-3 text-xs font-semibold cursor-pointer"
+                className="studio-inset inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
               >
-                <Shuffle className="h-3.5 w-3.5" /> 换一首
+                <Shuffle className="h-3 w-3 shrink-0" /> 换一首
               </button>
               <button
                 type="button"
                 onClick={() => onSelectSong(recommendedSong)}
-                className="btn-primary inline-flex h-8.5 items-center gap-1 rounded-full px-3.5 text-xs font-bold cursor-pointer"
+                className="btn-primary inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-bold cursor-pointer whitespace-nowrap"
               >
-                <Play className="h-3.5 w-3.5" /> 去吹
+                <Play className="h-3 w-3 shrink-0" /> 去吹
               </button>
             </div>
           </div>
 
           {/* Bottom Row: Continue Active Song + Quick Library & Academy Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+          <div className="grid grid-cols-3 gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('practice')}
-              className="liquid-glass rounded-2xl p-3 text-left flex items-center gap-2.5 cursor-pointer hover:-translate-y-0.5 transition-transform"
+              className="liquid-glass rounded-2xl p-2.5 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
                 <Music2 className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] font-bold" style={{ color: 'var(--accent-text)' }}>继续练习</div>
-                <div className="text-xs font-bold truncate">{activeSong.title}</div>
+                <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--accent-text)' }}>继续练习</div>
+                <div className="text-[11px] sm:text-xs font-bold truncate">{activeSong.title}</div>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('library')}
-              className="liquid-glass rounded-2xl p-3 text-left flex items-center gap-2.5 cursor-pointer hover:-translate-y-0.5 transition-transform"
+              className="liquid-glass rounded-2xl p-2.5 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--blow-bg)', color: 'var(--blow-color)' }}>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--blow-bg)', color: 'var(--blow-color)' }}>
                 <Library className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] font-bold" style={{ color: 'var(--text-muted)' }}>曲库选歌</div>
-                <div className="text-xs font-bold tabular-nums">{allSongs.length} 首曲目</div>
+                <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>曲库选歌</div>
+                <div className="text-[11px] sm:text-xs font-bold tabular-nums truncate">{allSongs.length} 首曲目</div>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('quests')}
-              className="liquid-glass rounded-2xl p-3 text-left flex items-center gap-2.5 cursor-pointer hover:-translate-y-0.5 transition-transform"
+              className="liquid-glass rounded-2xl p-2.5 text-left flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 transition-transform min-w-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}>
                 <GraduationCap className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] font-bold" style={{ color: 'var(--text-muted)' }}>闯关学院</div>
-                <div className="text-xs font-bold tabular-nums">
+                <div className="text-[10px] font-bold whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>闯关学院</div>
+                <div className="text-[11px] sm:text-xs font-bold tabular-nums truncate">
                   {progress.completedQuests.length}/{QUESTS.length} 关 · Lv.{levelInfo.level}
                 </div>
               </div>

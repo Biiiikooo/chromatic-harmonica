@@ -374,17 +374,56 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
   cursor: pointer;
 }
 
+/* Lock 1-screen height ONLY on tall desktop/tablet screens (NEVER crush short landscape phones!) */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .desktop-fit-height {
+    height: 100%;
+  }
+}
+
 /* True Mobile Landscape Concert Optimization (fits 12 holes + note ribbon + score on 1 screen!) */
-@media (orientation: landscape) and (max-height: 520px) {
-  .landscape-hide-mobile {
+@media (orientation: landscape) and (max-height: 540px) {
+  .landscape-hide-mobile,
+  .mobile-land-hide {
     display: none !important;
   }
   .landscape-compact-header {
     height: 2.5rem !important;
   }
   .landscape-compact-main {
-    padding-top: 0.45rem !important;
-    padding-bottom: 0.75rem !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+  .mobile-land-rail {
+    width: 54px !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+  }
+  .mobile-land-rail-btn {
+    padding-top: 0.32rem !important;
+    padding-bottom: 0.32rem !important;
+  }
+  .mobile-land-flip-digit {
+    height: 2.75rem !important;
+    width: 2.25rem !important;
+    font-size: 1.35rem !important;
+    border-radius: 0.75rem !important;
+  }
+  .mobile-land-card-pad {
+    padding: 0.5rem 0.65rem !important;
+  }
+  .mobile-land-harmonica-pad {
+    padding: 0.35rem 0.5rem !important;
+  }
+  .mobile-land-hole-btn {
+    padding-top: 0.1rem !important;
+    padding-bottom: 0.1rem !important;
+  }
+  .mobile-land-slide-btn {
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
   }
 }
 

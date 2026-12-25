@@ -278,61 +278,54 @@ export default function App() {
 
   return (
     <div
-      className={`flex flex-col sm:flex-row ${
-        activeTab === 'practice'
-          ? 'min-h-dvh sm:h-dvh sm:overflow-hidden'
-          : 'min-h-dvh sm:h-dvh sm:overflow-hidden'
-      }`}
+      className="flex flex-col sm:flex-row h-dvh overflow-hidden"
+      style={{
+        paddingLeft: 'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+      }}
     >
       <ConfettiBurst triggerKey={confettiKey} />
 
-      {/* ULTRA-SLIM LEFT ICON-RAIL NAVIGATION (Only 60px wide! App-like, zero wasted space on Desktop, Tablet & Landscape Phone) */}
+      {/* ULTRA-SLIM LEFT ICON-RAIL NAVIGATION (5 Tabs + Settings — always fits even on 340px landscape phones!) */}
       <aside
-        className="hidden sm:flex shrink-0 flex-col items-center justify-between border-r backdrop-blur-xl z-30 w-[60px] py-2.5 px-1.5"
+        className="mobile-land-rail hidden sm:flex shrink-0 flex-col items-center justify-between border-r backdrop-blur-xl z-30 w-[60px] py-2.5 px-1.5 overflow-y-auto no-scrollbar"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--bg-card-solid) 88%, transparent)',
           borderColor: 'var(--border-color)',
         }}
         aria-label="左侧主导航"
       >
-        {/* Top Emblem + 4 Compact Nav Tabs */}
-        <div className="flex flex-col items-center gap-3 w-full">
-          <button
-            type="button"
-            onClick={() => setActiveTab('practice')}
-            title="半音阶音乐厅 · 12孔C调"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-lg font-music-serif font-bold shadow-sm cursor-pointer transition-transform active:scale-95"
-            style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}
-          >
-            𝄞
-          </button>
+        {/* 5 Compact Nav Tabs (Removed redundant top clef emblem so Settings never clips!) */}
+        <nav className="flex flex-col items-center gap-1 w-full" aria-label="功能切换">
+          {NAV_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                title={tab.label}
+                className="mobile-land-rail-btn flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-2 transition-all cursor-pointer shrink-0"
+                style={{
+                  background: active ? 'var(--accent-grad)' : 'transparent',
+                  color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                }}
+              >
+                <Icon className="h-[17px] w-[17px] shrink-0" />
+                <span className="text-[10px] font-bold leading-none whitespace-nowrap">{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-          <nav className="flex flex-col items-center gap-1 w-full" aria-label="功能切换">
-            {NAV_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  title={tab.label}
-                  className="flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-2 transition-all cursor-pointer"
-                  style={{
-                    background: active ? 'var(--accent-grad)' : 'transparent',
-                    color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
-                  }}
-                >
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
-                  <span className="text-[10px] font-bold leading-none">{tab.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Bottom Compact Pomodoro Badge + Level + Settings */}
-        <div className="flex flex-col items-center gap-1.5 w-full pt-2 border-t" style={{ borderColor: 'var(--border-color)' }}>
+        {/* Bottom Always-Visible Settings (+ Live Pomodoro Pill when running) */}
+        <div
+          className="flex flex-col items-center gap-1 w-full pt-1.5 border-t shrink-0"
+          style={{ borderColor: 'var(--border-color)' }}
+        >
           {pomoRunning && (
             <button
               type="button"
@@ -345,46 +338,28 @@ export default function App() {
               <span>{pomoClockMini}</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setActiveTab('quests')}
-            className="flex flex-col items-center justify-center w-full rounded-xl py-1.5 text-[10px] font-bold tabular-nums cursor-pointer"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-            title={`Lv.${levelInfo.level} ${levelInfo.title} · ${progress.xp} XP`}
-          >
-            <Zap className="h-3.5 w-3.5" />
-            <span>Lv.{levelInfo.level}</span>
-          </button>
 
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="studio-inset flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-1.5 text-[10px] font-semibold cursor-pointer hover:opacity-85"
+            className="mobile-land-rail-btn studio-inset flex flex-col items-center justify-center gap-0.5 w-full rounded-xl py-1.5 text-[10px] font-semibold cursor-pointer hover:opacity-85 shrink-0"
             title="设置（主题 / 音量 / 琴型标准）"
           >
-            <Settings className="h-4 w-4 shrink-0" />
-            <span>设置</span>
+            <Settings className="h-[17px] w-[17px] shrink-0" />
+            <span className="leading-none whitespace-nowrap">设置</span>
           </button>
         </div>
       </aside>
 
       {/* Mobile Portrait Minimal Top Bar (Hidden on sm+ / landscape where Slim Left Rail takes over) */}
       <header
-        className="sm:hidden sticky top-0 z-30 backdrop-blur-xl border-b px-3 h-10 flex items-center justify-between"
+        className="sm:hidden sticky top-0 z-30 backdrop-blur-xl border-b px-3 h-10 shrink-0 flex items-center justify-between"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--bg-page) 88%, transparent)',
           borderColor: 'var(--border-color)',
         }}
       >
-        <div className="flex items-center gap-2">
-          <div
-            className="flex h-6 w-6 items-center justify-center rounded-md text-xs font-music-serif font-bold"
-            style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}
-          >
-            𝄞
-          </div>
-          <span className="font-music-serif text-xs font-bold">半音阶音乐厅</span>
-        </div>
+        <span className="font-music-serif text-xs font-bold tracking-wide">半音阶音乐厅</span>
         <div className="flex items-center gap-1.5">
           {pomoRunning && (
             <button
@@ -416,18 +391,14 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Stage (Zero-scrollbar 1-screen Bento & Practice stages!) */}
+      {/* Main Content Stage (Scrollable cleanly on short landscape phones; 1-screen fit on tall desktops!) */}
       <main
-        className={`flex-1 min-w-0 ${
-          activeTab === 'home' || activeTab === 'practice' || activeTab === 'library'
-            ? 'px-2.5 sm:px-5 py-2.5 sm:py-3 pb-20 sm:pb-3 sm:h-full sm:overflow-y-auto slim-scroll flex flex-col'
-            : 'px-3 sm:px-5 lg:px-7 py-3 sm:py-4 pb-22 sm:pb-6 sm:h-full sm:overflow-y-auto slim-scroll'
-        }`}
+        className="landscape-compact-main flex-1 min-w-0 min-h-0 overflow-y-auto slim-scroll px-2.5 sm:px-4 lg:px-6 py-2 sm:py-3 pb-20 sm:pb-3 flex flex-col"
       >
         <div
           className={`mx-auto w-full max-w-6xl ${
             activeTab === 'home' || activeTab === 'practice' || activeTab === 'library'
-              ? 'sm:h-full flex flex-col'
+              ? 'desktop-fit-height flex flex-col'
               : ''
           }`}
         >

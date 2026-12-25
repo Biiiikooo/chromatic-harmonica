@@ -66,31 +66,31 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
   }, [currentIndex, viewMode, notes.length]);
 
   return (
-    <div className="studio-card rounded-2xl p-2.5 sm:p-3">
+    <div className="studio-card mobile-land-card-pad rounded-2xl p-2 sm:p-2.5">
       {/* Header + Refined 3-in-1 Segmented Switch + Staff Quick Help */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Music2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-          <span className="text-xs font-semibold tracking-tight">互动乐谱</span>
-          <span className="hidden sm:inline text-[11px]" style={{ color: 'var(--text-muted)' }}>
+      <div className="mb-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Music2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+          <span className="text-xs font-semibold tracking-tight whitespace-nowrap">互动乐谱</span>
+          <span className="hidden lg:inline text-[11px] whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
             点击音符定位跟吹
           </span>
           {onOpenTheory && (
             <button
               type="button"
               onClick={onOpenTheory}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold cursor-pointer transition-opacity hover:opacity-85"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold cursor-pointer transition-opacity hover:opacity-85 whitespace-nowrap shrink-0"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
               title="查看五线谱符号图解与乐理速查"
             >
-              <HelpCircle className="h-3 w-3" />
+              <HelpCircle className="h-3 w-3 shrink-0" />
               <span>看懂五线谱</span>
             </button>
           )}
           <button
             type="button"
             onClick={cycleHoleHintMode}
-            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
             style={{
               backgroundColor: holeHintMode === 'all' ? 'var(--bg-elevated)' : 'var(--accent-soft)',
               color: holeHintMode === 'all' ? 'var(--text-secondary)' : 'var(--accent-text)',
@@ -98,7 +98,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
             }}
             title="渐进脱谱训练：点击切换「全部孔位 → 仅提示推键 → 隐藏孔位(视奏)」"
           >
-            {holeHintMode === 'hidden' ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+            {holeHintMode === 'hidden' ? <EyeOff className="h-3 w-3 shrink-0" /> : <Eye className="h-3 w-3 shrink-0" />}
             <span>
               {holeHintMode === 'all' ? '孔位:全显' : holeHintMode === 'slide-only' ? '孔位:仅推键' : '视奏模式'}
             </span>
@@ -106,14 +106,14 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
         </div>
 
         <div
-          className="inline-flex rounded-xl p-0.5 text-xs font-medium"
+          className="inline-flex rounded-xl p-0.5 text-[11px] sm:text-xs font-medium shrink-0"
           style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}
         >
           {(
             [
               { id: 'jianpu', label: '简谱' },
               { id: 'staff', label: '五线谱' },
-              { id: 'dual', label: '双谱对照' },
+              { id: 'dual', label: '双谱' },
             ] as { id: ScoreViewMode; label: string }[]
           ).map((tab) => {
             const active = viewMode === tab.id;
@@ -122,7 +122,7 @@ export const DualScoreView: React.FC<DualScoreViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onViewModeChange(tab.id)}
-                className="rounded-lg px-3 py-1 transition-all cursor-pointer"
+                className="rounded-lg px-2.5 py-0.5 sm:py-1 transition-all cursor-pointer whitespace-nowrap"
                 style={{
                   backgroundColor: active ? 'var(--bg-card)' : 'transparent',
                   color: active ? 'var(--text-primary)' : 'var(--text-muted)',

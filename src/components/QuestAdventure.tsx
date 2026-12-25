@@ -184,11 +184,11 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
     const visibleChapters = QUEST_CHAPTERS.filter((c) => c.id === chapterFilter);
 
     return (
-      <div className="space-y-4 animate-pop-in">
-        {/* Hero Banner */}
-        <div className="hero-banner staff-bg-pattern relative overflow-hidden rounded-3xl p-5 sm:p-6">
+      <div className="space-y-2.5 sm:space-y-3 animate-pop-in">
+        {/* Compact Responsive Hero Banner (never crowds lesson cards on landscape phones!) */}
+        <div className="hero-banner staff-bg-pattern mobile-land-card-pad relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-5">
           <svg
-            className="pointer-events-none absolute -right-8 -top-8 h-52 w-52 opacity-20"
+            className="mobile-land-hide pointer-events-none absolute -right-8 -top-8 h-48 w-48 opacity-20"
             viewBox="0 0 200 200"
             fill="none"
             aria-hidden="true"
@@ -202,17 +202,17 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
             <line x1="118" y1="88" x2="118" y2="112" stroke="white" strokeWidth="2" />
           </svg>
 
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold">
-                <Flame className="h-3.5 w-3.5 text-amber-300" />
+          <div className="relative z-10 flex items-center justify-between gap-2.5">
+            <div className="min-w-0 space-y-0.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold whitespace-nowrap">
+                <Flame className="h-3 w-3 text-amber-300 shrink-0" />
                 <span>Lv.{levelInfo.level} · {levelInfo.title}</span>
                 <span className="opacity-60">|</span>
                 <span className="tabular-nums">
                   {progress.completedQuests.length} / {QUESTS.length} 课
                 </span>
               </div>
-              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight">
+              <h1 className="text-sm sm:text-lg font-extrabold tracking-tight truncate">
                 16 关互动闯关 · 下一课《{nextRecommendedQuest.title}》
               </h1>
             </div>
@@ -220,15 +220,15 @@ export const QuestAdventure: React.FC<QuestAdventureProps> = ({
             <button
               type="button"
               onClick={() => openQuest(nextRecommendedQuest.id)}
-              className="self-start sm:self-center inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl sm:rounded-2xl bg-white px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold text-slate-900 shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
               开始第 {nextRecommendedQuest.number} 课
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </button>
           </div>
 
-          <div className="relative z-10 mt-3 space-y-1">
+          <div className="relative z-10 mt-2 space-y-1">
             <div className="flex justify-between text-[11px] font-medium text-white/80 tabular-nums">
               <span>当前经验 {progress.xp} XP</span>
               <span>

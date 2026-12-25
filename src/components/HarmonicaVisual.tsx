@@ -130,8 +130,8 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
 
   return (
     <div className="w-full max-w-full overflow-hidden select-none">
-      {/* Compact Legend */}
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+      {/* Compact Legend (hidden on tight mobile landscape since note ribbon shows colors) */}
+      <div className="mobile-land-hide mb-1 flex flex-wrap items-center justify-between gap-2 text-[10px]">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1 font-medium" style={{ color: 'var(--text-secondary)' }}>
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--blow-color)' }} />
@@ -166,8 +166,8 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
           }}
         >
           {/* In landscape/tablet (>= 640px) fit all 12 holes cleanly inside flex-1; on narrow portrait phones allow smooth horizontal centering */}
-          <div className="min-w-[540px] md:min-w-0 w-full">
-            <div className="flex items-center justify-between px-1.5 mb-1">
+          <div className="min-w-[500px] sm:min-w-0 w-full">
+            <div className="mobile-land-hide flex items-center justify-between px-1.5 mb-1">
               <div className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-black/25" />
                 <span
@@ -288,7 +288,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
                           disabled={!interactive}
                           onClick={() => handleHoleTap(reed.hole, 'blow')}
                           title={`第${reed.hole}孔 吹气${effectiveSlide ? '+推键' : ''}: ${midiToNoteName(blowMidi)}`}
-                          className={`w-full rounded-md flex flex-col items-center justify-center transition-all ${
+                          className={`mobile-land-hole-btn w-full rounded-md flex flex-col items-center justify-center transition-all ${
                             compact ? 'py-0.5' : 'py-1'
                           } ${interactive ? 'cursor-pointer hover:brightness-125 active:scale-95' : ''}`}
                           style={{
@@ -307,7 +307,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
                           disabled={!interactive}
                           onClick={() => handleHoleTap(reed.hole, 'draw')}
                           title={`第${reed.hole}孔 吸气${effectiveSlide ? '+推键' : ''}: ${midiToNoteName(drawMidi)}`}
-                          className={`w-full rounded-md flex flex-col items-center justify-center transition-all ${
+                          className={`mobile-land-hole-btn w-full rounded-md flex flex-col items-center justify-center transition-all ${
                             compact ? 'py-0.5' : 'py-1'
                           } ${interactive ? 'cursor-pointer hover:brightness-125 active:scale-95' : ''}`}
                           style={{
@@ -347,7 +347,7 @@ export const HarmonicaVisual: React.FC<HarmonicaVisualProps> = ({
             }}
             aria-pressed={effectiveSlide}
             title="半音阶变音推键：按下后升高半音 (+1)"
-            className={`relative flex flex-col items-center justify-center rounded-r-2xl rounded-l-md px-2.5 sm:px-3 py-3.5 sm:py-4 transition-all duration-150 ${
+            className={`mobile-land-slide-btn relative flex flex-col items-center justify-center rounded-r-2xl rounded-l-md px-2.5 sm:px-3 py-3 sm:py-3.5 transition-all duration-150 ${
               interactive ? 'cursor-pointer active:scale-95' : ''
             } ${effectiveSlide ? 'slide-pulse' : ''}`}
             style={{
