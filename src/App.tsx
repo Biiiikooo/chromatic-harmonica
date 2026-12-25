@@ -300,10 +300,10 @@ export default function App() {
       {/* SEAMLESS FULL-BLEED LEFT RAIL (Background extends flush under front camera cutout — ZERO black bar!
           5 tabs symmetrically centered around 主页 + balanced Settings button!) */}
       <aside
-        className="mobile-land-rail hidden sm:flex shrink-0 flex-col items-center justify-evenly border-r backdrop-blur-xl z-30 py-2 pr-1"
+        className="mobile-land-rail hidden sm:flex shrink-0 flex-col items-center justify-evenly border-r backdrop-blur-xl z-30 py-2 pr-0.5"
         style={{
-          paddingLeft: 'calc(4px + var(--cutout-left, 0px))',
-          width: 'calc(54px + var(--cutout-left, 0px))',
+          paddingLeft: 'calc(2px + var(--cutout-left, 0px))',
+          width: 'calc(48px + var(--cutout-left, 0px))',
           backgroundColor: 'color-mix(in srgb, var(--bg-card-solid) 92%, transparent)',
           borderColor: 'var(--border-color)',
         }}
@@ -407,7 +407,7 @@ export default function App() {
 
       {/* Main Content Stage (Fluidly locks 1-screen on Landscape Phone / Landscape Tablet / Desktop; smooth scroll on Portrait Phone / Portrait Tablet / Guide!) */}
       <main
-        className={`landscape-compact-main flex-1 min-w-0 min-h-0 px-2.5 sm:px-4 lg:px-6 py-2 sm:py-3 pb-20 sm:pb-3 flex flex-col overscroll-none ${
+        className={`landscape-compact-main flex-1 min-w-0 min-h-0 px-2 sm:px-3 lg:px-5 py-2 sm:py-2.5 pb-20 sm:pb-2.5 flex flex-col overscroll-none ${
           lockSingleScreen ? 'overflow-hidden' : 'overflow-y-auto slim-scroll'
         }`}
       >

@@ -431,10 +431,10 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
     height: 2.5rem !important;
   }
   .landscape-compact-main {
-    padding-top: 0.35rem !important;
-    padding-bottom: 0.35rem !important;
-    padding-left: 0.5rem !important;
-    padding-right: max(0.5rem, var(--cutout-right, 0px)) !important;
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.3rem !important;
+    padding-left: 0.32rem !important;
+    padding-right: max(0.38rem, var(--cutout-right, 0px)) !important;
   }
   .mobile-land-rail {
     padding-top: 0.2rem !important;

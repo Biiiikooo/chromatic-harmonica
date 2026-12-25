@@ -41,6 +41,7 @@ type TopicId =
   | 'first3'
   | 'beats'
   | 'staff'
+  | 'notesigns'
   | 'symbols'
   | 'chart'
   | 'zones'
@@ -74,7 +75,8 @@ const DIRECTORY: DirectoryChapter[] = [
     title: '认谱与拍子',
     topics: [
       { id: 'beats', label: '节拍基础', icon: Footprints },
-      { id: 'staff', label: '简谱与五线谱', icon: Music },
+      { id: 'staff', label: '五线谱音高', icon: Music },
+      { id: 'notesigns', label: '音符与谱号', icon: Sparkles },
       { id: 'symbols', label: '演奏记号', icon: BookOpen },
     ],
   },
@@ -208,7 +210,7 @@ const MiniRhythmSvg: React.FC<{ kind: RhythmGlyphDef['id'] }> = ({ kind }) => {
   const hasDot = kind === 'dotted';
 
   return (
-    <svg width="52" height="44" viewBox="0 0 56 48" className="shrink-0" aria-hidden="true">
+    <svg width="36" height="30" viewBox="0 0 56 48" className="shrink-0" aria-hidden="true">
       {[18, 26, 34].map((y) => (
         <line key={y} x1="4" y1={y} x2="52" y2={y} stroke="var(--staff-line)" strokeWidth="1" opacity="0.45" />
       ))}
@@ -594,15 +596,12 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
   const activeChapter =
     DIRECTORY.find((c) => c.topics.some((t) => t.id === activeTopic)) || DIRECTORY[0];
 
-  // Interactive staff geometry
-  const staffHeight = 134;
-  const bottomLineY = 94;
-  const stepToY = (s: number) => bottomLineY - s * 5;
+  // Interactive staff geometry (shorter & responsive — zero scrollbar on mobile & desktop!)
+  const staffHeight = 104;
+  const bottomLineY = 74;
+  const stepToY = (s: number) => bottomLineY - s * 4.2;
 
-  const isOneScreenTopic =
-    activeTopic === 'intro' ||
-    activeTopic === 'hold' ||
-    (activeTopic === 'chart' && !showSlideRows);
+  const isOneScreenTopic = activeTopic !== 'symbols';
 
   return (
     <div className="viewport-fit-height flex flex-col gap-2 animate-pop-in">
@@ -761,10 +760,10 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
           {/* === TOPIC 3: BREATH & EMBOUCHURE === */}
           {activeTopic === 'breath' && (
-            <div className="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-              <h2 className="font-music-serif text-lg font-bold">呼吸与单音口型</h2>
+            <div className="studio-card mobile-land-card-pad rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+              <h2 className="font-music-serif text-base sm:text-lg font-bold">呼吸与单音口型</h2>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="rounded-xl p-3.5 space-y-2" style={{ backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border-color)' }}>
                   <div className="text-xs font-bold" style={{ color: 'var(--blow-color)' }}>腹式呼吸</div>
                   <ul className="space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
@@ -810,26 +809,26 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
             };
 
             return (
-              <div className="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 sm:p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-music-serif text-lg font-bold">
+                    <h2 className="font-music-serif text-base sm:text-lg font-bold">
                       中音阶 1 2 3 4 5 6 7 1&apos;
                     </h2>
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="text-[11px] sm:text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                       5、6、7 孔均为先吹后吸；第 8 孔反转，先吸 7 再吹高 1&apos;。点击卡片试听。
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={playFullScale}
-                    className="btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer"
+                    className="btn-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold cursor-pointer"
                   >
                     <Volume2 className="h-3.5 w-3.5" /> 试听整条音阶
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {MIDDLE_SCALE.map((item) => {
                     const active = scaleActiveMidi === item.midi;
                     const color = item.breath === 'blow' ? 'var(--blow-color)' : 'var(--draw-color)';
@@ -842,7 +841,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                           audioEngine.unlock();
                           audioEngine.playNote(item.midi, 0.8);
                         }}
-                        className="rounded-2xl p-3 text-left space-y-1 cursor-pointer transition-all active:scale-[0.98]"
+                        className="rounded-xl lg:rounded-2xl p-2 lg:p-3 text-left space-y-0.5 cursor-pointer transition-all active:scale-[0.98]"
                         style={{
                           backgroundColor: active
                             ? item.breath === 'blow'
@@ -874,14 +873,14 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
             );
           })()}
 
-          {/* === TOPIC 5: BEATS === */}
+          {/* === TOPIC 5: BEATS (1-Screen Zero-Scroll!) === */}
           {activeTopic === 'beats' && (
-            <div className="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <h2 className="font-music-serif text-lg font-bold">节拍基础</h2>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    把 1 拍想象成匀速迈出 1 步：数 2 下就是拉长吹完两步，半拍是 1 步里轻快吹 2 个音。点击下方按钮听声看灯。
+            <div className="studio-card mobile-land-card-pad rounded-2xl p-3 sm:p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className="font-music-serif text-base sm:text-lg font-bold">节拍基础</h2>
+                  <p className="text-[11px] sm:text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                    把 1 拍当成匀速迈出 1 步：2 拍拉长数 1-2，半拍是 1 步快吹 2 音。点击按钮听声看灯。
                   </p>
                 </div>
 
@@ -891,15 +890,15 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                     return (
                       <div
                         key={step}
-                        className="flex h-10 w-10 flex-col items-center justify-center rounded-xl text-xs font-extrabold tabular-nums transition-all duration-100"
+                        className="flex h-8 w-8 sm:h-9 sm:w-9 flex-col items-center justify-center rounded-xl text-xs font-extrabold tabular-nums transition-all duration-100"
                         style={{
                           background: lit ? 'var(--accent-grad)' : 'var(--bg-elevated)',
                           color: lit ? 'var(--accent-fg)' : 'var(--text-muted)',
                           border: `1px solid ${lit ? 'transparent' : 'var(--border-color)'}`,
-                          transform: lit ? 'scale(1.12)' : 'scale(1)',
+                          transform: lit ? 'scale(1.1)' : 'scale(1)',
                         }}
                       >
-                        <span>{step}</span>
+                        <span className="leading-none">{step}</span>
                         <span className="text-[8px] font-normal opacity-80">{step === 1 ? '重' : '轻'}</span>
                       </div>
                     );
@@ -907,14 +906,14 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {(
                   [
-                    { id: 'one', label: '1 拍（走一步吹一个）' },
+                    { id: 'one', label: '1 拍（一步一音）' },
                     { id: 'two', label: '2 拍（拉长数 1-2）' },
-                    { id: 'four', label: '4 拍（一口气数 1-2-3-4）' },
+                    { id: 'four', label: '4 拍（数 1-2-3-4）' },
                     { id: 'half', label: '半拍（一步快吹俩）' },
-                    { id: 'waltz', label: '3/4 拍（圆舞曲 咚-恰-恰）' },
+                    { id: 'waltz', label: '3/4 拍（咚-恰-恰）' },
                   ] as const
                 ).map((btn) => {
                   const active = beatDemoMode === btn.id;
@@ -923,86 +922,86 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                       key={btn.id}
                       type="button"
                       onClick={() => runBeatDemo(btn.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer transition-all active:scale-95"
+                      className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold cursor-pointer transition-all active:scale-95"
                       style={{
                         background: active ? 'var(--accent-grad)' : 'var(--bg-elevated)',
                         color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
                         border: `1px solid ${active ? 'transparent' : 'var(--border-color)'}`,
                       }}
                     >
-                      <Volume2 className="h-3.5 w-3.5" />
+                      <Volume2 className="h-3 w-3" />
                       <span>{btn.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                  <strong>4/4 拍</strong>：每 4 下循环一次（1重-2-3-4），大多数流行歌和童谣都是它。
+              <div className="grid grid-cols-3 gap-2 text-[11px] sm:text-xs">
+                <div className="rounded-xl p-2 sm:p-2.5 leading-snug" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                  <strong>4/4 拍</strong>：每 4 下循环（1重-2-3-4），流行歌与童谣最常见。
                 </div>
-                <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                  <strong>3/4 拍</strong>：每 3 下循环一次（咚-恰-恰），像转圈跳舞，如《平安夜》《生日快乐》。
+                <div className="rounded-xl p-2 sm:p-2.5 leading-snug" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                  <strong>3/4 拍</strong>：每 3 下循环（咚-恰-恰），圆舞曲如《平安夜》《生日快乐》。
                 </div>
-                <div className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                  <strong>2/4 拍</strong>：每 2 下循环一次（1重-2），轻快活泼，如《找朋友》《喜洋洋》。
+                <div className="rounded-xl p-2 sm:p-2.5 leading-snug" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                  <strong>2/4 拍</strong>：每 2 下循环（1重-2），轻快进行曲如《喜洋洋》。
                 </div>
               </div>
             </div>
           )}
 
-          {/* === TOPIC 6: JIANPU & STAFF === */}
+          {/* === TOPIC 6: JIANPU DOTS & SHORT INTERACTIVE STAFF PITCH (1-Screen Zero-Scroll!) === */}
           {activeTopic === 'staff' && (
-            <div className="space-y-3.5">
-              {/* Quick Jianpu dots explanation */}
-              <div className="studio-card rounded-2xl p-4 space-y-2.5">
-                <h2 className="font-music-serif text-base font-bold">简谱高低音圆点</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    <strong>下加点（如 5̣）</strong>：低音，对应 1–4 孔。
+            <div className="space-y-2">
+              {/* Compact 1-row Jianpu dots bar */}
+              <div className="studio-card mobile-land-card-pad rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-music-serif text-xs sm:text-sm font-bold shrink-0">简谱高低音圆点</span>
+                <div className="grid grid-cols-3 gap-1.5 flex-1 min-w-[260px] text-[10px] sm:text-xs">
+                  <div className="rounded-lg px-2 py-1 text-center truncate" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <strong>下加点 5̣</strong> · 低音 1–4孔
                   </div>
-                  <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    <strong>无圆点（如 5）</strong>：中音，对应 5–8 孔。
+                  <div className="rounded-lg px-2 py-1 text-center truncate" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <strong>无圆点 5</strong> · 中音 5–8孔
                   </div>
-                  <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    <strong>上加点（如 5̇ / 1̈）</strong>：高音与倍高音，对应 9–12 孔。
+                  <div className="rounded-lg px-2 py-1 text-center truncate" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <strong>上加点 5̇</strong> · 高音 9–12孔
                   </div>
                 </div>
               </div>
 
-              {/* Interactive Staff Pitch Clicker */}
-              <div className="studio-card rounded-2xl p-4 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm font-bold">五线谱音高对照</h2>
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                      下加一线为低音 1，第三间为中音 1，点击音符试听。
-                    </p>
+              {/* Compact Shorter Interactive Staff Pitch Clicker (Zero Horizontal/Vertical Scroll!) */}
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 sm:p-3.5 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <h2 className="text-xs sm:text-sm font-bold shrink-0">五线谱音高对照</h2>
+                    <span className="text-[10px] sm:text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                      下加一线=低音1，第三间=中音1，点击音符试听
+                    </span>
                   </div>
                   <div
-                    className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold"
+                    className="inline-flex items-center gap-1 rounded-xl px-2.5 py-0.5 text-[11px] font-bold shrink-0"
                     style={{
                       backgroundColor: selectedPitch.breath === 'blow' ? 'var(--blow-bg)' : 'var(--draw-bg)',
                       color: selectedPitch.breath === 'blow' ? 'var(--blow-color)' : 'var(--draw-color)',
                     }}
                   >
-                    <Volume2 className="h-3.5 w-3.5" />
+                    <Volume2 className="h-3 w-3" />
                     <span>
                       {selectedPitch.noteName} · 简谱 {selectedPitch.jianpu} · {selectedPitch.positionText} → {selectedPitch.holeText}
                     </span>
                   </div>
                 </div>
 
-                <div className="w-full overflow-x-auto slim-scroll rounded-xl border" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--staff-bg)' }}>
-                  <svg width={760} height={staffHeight} viewBox={`0 0 760 ${staffHeight}`} className="block select-none">
+                <div className="w-full rounded-xl border px-1 py-0.5" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--staff-bg)' }}>
+                  <svg viewBox={`0 0 640 ${staffHeight}`} className="w-full h-auto max-h-[116px] lg:max-h-[172px] block select-none">
                     {[0, 2, 4, 6, 8].map((s) => (
-                      <line key={s} x1={10} y1={stepToY(s)} x2={748} y2={stepToY(s)} stroke="var(--staff-line)" strokeWidth={1.1} opacity={0.75} />
+                      <line key={s} x1={8} y1={stepToY(s)} x2={632} y2={stepToY(s)} stroke="var(--staff-line)" strokeWidth={1.05} opacity={0.75} />
                     ))}
-                    <text x={14} y={bottomLineY + 2} fontSize={52} fill="var(--staff-ink)" fontFamily="serif">
+                    <text x={10} y={bottomLineY + 2} fontSize={44} fill="var(--staff-ink)" fontFamily="serif">
                       𝄞
                     </text>
                     {INTERACTIVE_STAFF_PITCHES.map((item, idx) => {
-                      const cx = 74 + idx * 44;
+                      const cx = 64 + idx * 38.5;
                       const ny = stepToY(item.step);
                       const isSel = selectedPitch.midi === item.midi;
                       const isAnchor = item.midi === 60 || item.midi === 72 || item.midi === 84;
@@ -1019,18 +1018,18 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                       return (
                         <g key={item.midi} onClick={() => handleSelectStaffPitch(item)} className="cursor-pointer">
                           <rect
-                            x={cx - 18}
-                            y={8}
-                            width={36}
-                            height={staffHeight - 16}
-                            rx={8}
+                            x={cx - 16}
+                            y={4}
+                            width={32}
+                            height={staffHeight - 8}
+                            rx={7}
                             fill={isSel ? (item.breath === 'blow' ? 'var(--blow-bg)' : 'var(--draw-bg)') : 'transparent'}
                           />
                           {ledgers.map((l) => (
-                            <line key={l} x1={cx - 10} y1={stepToY(l)} x2={cx + 10} y2={stepToY(l)} stroke="var(--staff-line)" strokeWidth={1.3} />
+                            <line key={l} x1={cx - 9} y1={stepToY(l)} x2={cx + 9} y2={stepToY(l)} stroke="var(--staff-line)" strokeWidth={1.2} />
                           ))}
-                          <ellipse cx={cx} cy={ny} rx={6} ry={4.4} transform={`rotate(-18 ${cx} ${ny})`} fill={color} />
-                          <text x={cx} y={122} textAnchor="middle" fontSize={11} fontWeight={isSel || isAnchor ? 'bold' : 'normal'} fill={color}>
+                          <ellipse cx={cx} cy={ny} rx={5.2} ry={3.8} transform={`rotate(-18 ${cx} ${ny})`} fill={color} />
+                          <text x={cx} y={96} textAnchor="middle" fontSize={10.5} fontWeight={isSel || isAnchor ? 'bold' : 'normal'} fill={color}>
                             {item.jianpu}
                           </text>
                         </g>
@@ -1038,31 +1037,47 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                     })}
                   </svg>
                 </div>
-              </div>
 
-              {/* Note shapes & common signs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <div className="flex items-center justify-between text-[10px] sm:text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <span>想查「全音符 / 二分 / 四分 / 八分」与「高音谱号 / 升降号」？</span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTopic('notesigns')}
+                    className="font-bold cursor-pointer hover:underline"
+                    style={{ color: 'var(--accent-text)' }}
+                  >
+                    切换「音符与谱号」→
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* === TOPIC 6B: NOTE SHAPES (全音符~附点) & CLEF/SIGNS (高音谱号~拍号) — Dedicated 1-Screen View! === */}
+          {activeTopic === 'notesigns' && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:gap-2.5">
                 {RHYTHM_GLYPHS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handlePreviewRhythm(item)}
-                    className="studio-card rounded-2xl p-3 text-left flex items-start gap-2.5 cursor-pointer hover:brightness-105"
+                    className="studio-card rounded-xl lg:rounded-2xl p-2 lg:p-3 text-left flex items-center gap-2 cursor-pointer hover:brightness-105"
                   >
-                    <div className="rounded-xl p-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <div className="rounded-lg p-0.5 shrink-0" style={{ backgroundColor: 'var(--bg-elevated)' }}>
                       <MiniRhythmSvg kind={item.id} />
                     </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-bold">{item.name}</span>
-                        <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                        <span className="text-[11px] lg:text-xs font-bold truncate">{item.name}</span>
+                        <span className="rounded-full px-1.5 py-0.5 text-[9px] lg:text-[10px] font-bold shrink-0" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                           {item.beatsLabel}
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                      <div className="text-[9px] lg:text-[10px] font-mono truncate" style={{ color: 'var(--text-muted)' }}>
                         简谱：{item.jianpuEquiv}
                       </div>
-                      <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      <p className="text-[10px] lg:text-[11px] leading-tight line-clamp-1 lg:line-clamp-2 mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                         {item.plainDesc}
                       </p>
                     </div>
@@ -1070,15 +1085,15 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:gap-2.5">
                 {ESSENTIAL_STAFF_SIGNS.map((item) => (
-                  <div key={item.name} className="studio-card rounded-2xl p-3 flex items-start gap-2.5">
-                    <div className="flex h-10 min-w-[42px] shrink-0 items-center justify-center rounded-xl px-1.5 text-sm font-bold font-music-serif" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
+                  <div key={item.name} className="studio-card rounded-xl lg:rounded-2xl p-2 lg:p-3 flex items-center gap-2">
+                    <div className="flex h-8 min-w-[34px] lg:h-10 lg:min-w-[42px] shrink-0 items-center justify-center rounded-lg px-1 text-xs lg:text-sm font-bold font-music-serif" style={{ background: 'var(--accent-grad)', color: 'var(--accent-fg)' }}>
                       {item.symbol}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold">{item.name}</div>
-                      <p className="text-[11px] leading-relaxed mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                      <div className="text-[11px] lg:text-xs font-bold truncate">{item.name}</div>
+                      <p className="text-[10px] lg:text-[11px] leading-tight line-clamp-2 mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                         {item.desc}
                       </p>
                     </div>
@@ -1256,11 +1271,11 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                   </div>
                 </div>
 
-                {/* Clean 2-Row (Beginner) or 4-Row (Full 48-Note) Interactive Chart — ZERO horizontal scrollbar on landscape & desktop! */}
-                <div className="studio-card mobile-land-card-pad rounded-2xl p-3 space-y-1.5">
+                {/* Clean 2-Row (Beginner) or 4-Row (Full 48-Note) Interactive Chart — Tight left alignment & 1-Screen Zero Scroll! */}
+                <div className="studio-card mobile-land-card-pad rounded-2xl px-2 py-2 sm:px-2.5 sm:py-2.5 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     <span>点击任意格子发声 · 彩色孔号 1 / 5 / 9 是每组循环起点</span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-slate-500" />低音 1–4</span>
                       <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-amber-500" />中音 5–8</span>
                       <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-rose-500" />高音 9–12</span>
@@ -1268,11 +1283,11 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                   </div>
 
                   <div className="w-full overflow-x-auto sm:overflow-x-hidden no-scrollbar">
-                    <div className="min-w-[460px] sm:min-w-0 space-y-1">
+                    <div className="min-w-[440px] sm:min-w-0 space-y-1">
                       {showSlideRows && (
-                        <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                          <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
-                            按吹
+                        <div className="grid grid-cols-[20px_repeat(12,minmax(0,1fr))] sm:grid-cols-[24px_repeat(12,minmax(0,1fr))] gap-0.5 sm:gap-1 items-center">
+                          <span className="text-[9px] sm:text-[10px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
+                            #吹
                           </span>
                           {LAYOUT_12_HOLE.map((r) => {
                             const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'blow' && selectedChartCell.slide;
@@ -1282,7 +1297,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                                 key={`bs-${r.hole}`}
                                 type="button"
                                 onClick={() => handlePickCell(r.hole, 'blow', true, r.blowSlide)}
-                                className="h-9 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110"
+                                className="h-7 lg:h-9 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110"
                                 style={{
                                   backgroundColor: active ? 'var(--slide-color)' : 'var(--slide-bg)',
                                   color: active ? '#fff' : 'var(--slide-color)',
@@ -1295,9 +1310,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         </div>
                       )}
 
-                      <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                      <div className="grid grid-cols-[20px_repeat(12,minmax(0,1fr))] sm:grid-cols-[24px_repeat(12,minmax(0,1fr))] gap-0.5 sm:gap-1 items-center">
                         <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--blow-color)' }}>
-                          吹 ↑
+                          吹
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
                           const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'blow' && !selectedChartCell.slide;
@@ -1307,7 +1322,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                               key={`b-${r.hole}`}
                               type="button"
                               onClick={() => handlePickCell(r.hole, 'blow', false, r.blow)}
-                              className="h-11 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110"
+                              className={`${showSlideRows ? 'h-8 lg:h-10' : 'h-10 lg:h-11'} rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110`}
                               style={{
                                 backgroundColor: active ? 'var(--blow-color)' : 'var(--blow-bg)',
                                 color: active ? '#fff' : 'var(--blow-color)',
@@ -1319,9 +1334,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center py-0.5">
+                      <div className="grid grid-cols-[20px_repeat(12,minmax(0,1fr))] sm:grid-cols-[24px_repeat(12,minmax(0,1fr))] gap-0.5 sm:gap-1 items-center py-0.5">
                         <span className="text-[10px] sm:text-[11px] font-extrabold text-left whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
-                          孔号
+                          孔
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
                           const isAnchor = r.hole === 1 || r.hole === 5 || r.hole === 9;
@@ -1329,7 +1344,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                           return (
                             <div
                               key={`h-${r.hole}`}
-                              className="h-8 rounded-lg flex items-center justify-center text-xs font-extrabold tabular-nums"
+                              className={`${showSlideRows ? 'h-6 lg:h-8' : 'h-8'} rounded-lg flex items-center justify-center text-xs font-extrabold tabular-nums`}
                               style={{
                                 backgroundColor: isAnchor ? regColor : 'var(--bg-elevated)',
                                 color: isAnchor ? '#ffffff' : 'var(--text-primary)',
@@ -1342,9 +1357,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                         })}
                       </div>
 
-                      <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
+                      <div className="grid grid-cols-[20px_repeat(12,minmax(0,1fr))] sm:grid-cols-[24px_repeat(12,minmax(0,1fr))] gap-0.5 sm:gap-1 items-center">
                         <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--draw-color)' }}>
-                          吸 ↓
+                          吸
                         </span>
                         {LAYOUT_12_HOLE.map((r) => {
                           const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'draw' && !selectedChartCell.slide;
@@ -1354,7 +1369,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                               key={`d-${r.hole}`}
                               type="button"
                               onClick={() => handlePickCell(r.hole, 'draw', false, r.draw)}
-                              className="h-11 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110"
+                              className={`${showSlideRows ? 'h-8 lg:h-10' : 'h-10 lg:h-11'} rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110`}
                               style={{
                                 backgroundColor: active ? 'var(--draw-color)' : 'var(--draw-bg)',
                                 color: active ? '#fff' : 'var(--draw-color)',
@@ -1367,9 +1382,9 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                       </div>
 
                       {showSlideRows && (
-                        <div className="grid grid-cols-[36px_repeat(12,minmax(0,1fr))] sm:grid-cols-[44px_repeat(12,minmax(0,1fr))] gap-1 items-center">
-                          <span className="text-[10px] sm:text-[11px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
-                            按吸
+                        <div className="grid grid-cols-[20px_repeat(12,minmax(0,1fr))] sm:grid-cols-[24px_repeat(12,minmax(0,1fr))] gap-0.5 sm:gap-1 items-center">
+                          <span className="text-[9px] sm:text-[10px] font-bold text-left whitespace-nowrap" style={{ color: 'var(--slide-color)' }}>
+                            #吸
                           </span>
                           {LAYOUT_12_HOLE.map((r) => {
                             const active = selectedChartCell.hole === r.hole && selectedChartCell.breath === 'draw' && selectedChartCell.slide;
@@ -1379,7 +1394,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                                 key={`ds-${r.hole}`}
                                 type="button"
                                 onClick={() => handlePickCell(r.hole, 'draw', true, r.drawSlide)}
-                                className="relative h-9 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110"
+                                className="relative h-7 lg:h-9 rounded-lg flex items-center justify-center text-xs font-bold cursor-pointer hover:brightness-110"
                                 style={{
                                   backgroundColor: active ? 'var(--slide-color)' : 'var(--slide-bg)',
                                   color: active ? '#fff' : 'var(--slide-color)',
@@ -1405,37 +1420,36 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
           {/* === TOPIC 9: ZONES & SLIDE === */}
           {activeTopic === 'zones' && (
-            <div className="space-y-3">
-              <div className="studio-card rounded-2xl p-4 sm:p-5 space-y-3">
-                <h2 className="font-music-serif text-base font-bold">低中高三区口型秘诀（低音不哑、高音不尖）</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                  <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+            <div className="space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-2">
+                <h2 className="font-music-serif text-sm sm:text-base font-bold">低中高三区口型秘诀（低音不哑、高音不尖）</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] lg:text-xs">
+                  <div className="rounded-xl p-2 lg:p-3 space-y-0.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
                     <div className="font-extrabold">低音 1–4 孔</div>
-                    <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      簧片最厚：放大口腔（像含半口温水）、喉咙放松，宽厚轻柔地送气。
+                    <p className="leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                      簧片最厚：放大口腔（像含半口温水）、喉咙放松，宽厚轻柔送气。
                     </p>
                   </div>
-                  <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                  <div className="rounded-xl p-2 lg:p-3 space-y-0.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
                     <div className="font-extrabold" style={{ color: 'var(--accent-text)' }}>中音 5–8 孔</div>
-                    <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      最省力的黄金区！自然平稳吹吸，前期 80% 练习都在这里完成。
+                    <p className="leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                      最省力黄金区！自然平稳吹吸，前期 80% 练习都在这里完成。
                     </p>
                   </div>
-                  <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                  <div className="rounded-xl p-2 lg:p-3 space-y-0.5" style={{ backgroundColor: 'var(--bg-elevated)' }}>
                     <div className="font-extrabold" style={{ color: 'var(--draw-color)' }}>高音 9–12 孔</div>
-                    <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      簧片短薄：微收嘴唇把气流收细轻吹——高音越使劲猛吹反而越容易卡哑！
+                    <p className="leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                      簧片短薄：微收嘴唇把气流收细轻吹，越猛吹越容易卡哑！
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="studio-card rounded-2xl p-4 sm:p-5 space-y-3">
-                <h2 className="font-music-serif text-base font-bold">右侧推键 3 要点 + 同音省气捷径</h2>
-                <ul className="space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  <li>• <strong>一步按到底</strong>：按推键要干脆到底，只按一半会漏气发虚；松手靠弹簧自然回弹。</li>
-                  <li>• <strong>连续黑键别松手</strong>：连续两个带 # / b 的音，右手食指直接按住不放。</li>
-                  <li>• <strong>同音捷径</strong>：下面点一点，听听中音 1 的三种吹法（音高完全一样，按需省气！）：</li>
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-2">
+                <h2 className="font-music-serif text-sm sm:text-base font-bold">右侧推键 3 要点 + 同音省气捷径</h2>
+                <ul className="space-y-1 text-[11px] lg:text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  <li>• <strong>一步按到底</strong>：推键要干脆按到底，按一半会漏气发虚；连续黑键按住别松手。</li>
+                  <li>• <strong>同音捷径</strong>：点听中音 1 的 3 种吹法（音高相同，按旋律顺路省气）：</li>
                 </ul>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(
@@ -1469,7 +1483,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
           {/* === TOPIC 10: METRONOME & TUNER === */}
           {activeTopic === 'tools' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:gap-3">
               {/* Standalone Metronome */}
               <section className="studio-card rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -1637,8 +1651,8 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
 
           {/* === TOPIC 11: 4 ADVANCED SKILLS === */}
           {activeTopic === 'skills' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 lg:gap-3">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--slide-bg)', color: 'var(--slide-color)' }}>
                     技巧 01 · 推键颤音
@@ -1657,7 +1671,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 </p>
               </div>
 
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--blow-bg)', color: 'var(--blow-color)' }}>
                     技巧 02 · 手震音 / 气震音
@@ -1676,7 +1690,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 </p>
               </div>
 
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                     技巧 03 · 单吐 / 双吐 / 三吐
@@ -1698,7 +1712,7 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
                 </p>
               </div>
 
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--draw-bg)', color: 'var(--draw-color)' }}>
                     技巧 04 · 压音与双音
@@ -1719,47 +1733,47 @@ export const TheoryReference: React.FC<TheoryReferenceProps> = ({
             </div>
           )}
 
-          {/* === TOPIC 12: CARE & TROUBLESHOOTING === */}
+          {/* === TOPIC 12: CARE & TROUBLESHOOTING (1-Screen Zero-Scroll!) === */}
           {activeTopic === 'care' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 lg:gap-3">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <span className="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                   有膜 vs 无膜怎么保养
                 </span>
-                <ul className="space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  <li>• <strong>有膜琴</strong>：严禁热水泡洗（会烫坏防风膜片）；冬天吹前用手心暖琴 10 秒防粘膜。</li>
-                  <li>• <strong>无膜琴</strong>：皮实耐造、完全不怕粘膜，冷水冲洗后甩干阴干即可，非常适合新手日常高强度练习。</li>
+                <ul className="space-y-1 text-[11px] lg:text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  <li>• <strong>有膜琴</strong>：严禁热水泡洗（防烫卷膜片）；冬天吹前用手心暖琴 10 秒防粘膜。</li>
+                  <li>• <strong>无膜琴</strong>：不怕粘膜、冷水冲洗甩干阴干即可，最适合新手高频练习。</li>
                 </ul>
               </div>
 
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <span className="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--blow-bg)', color: 'var(--blow-color)' }}>
                   日常清洁 3 条铁律
                 </span>
-                <ul className="space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  <li>• 吹前先漱口，防止食物碎屑吹进琴格卡住簧片。</li>
-                  <li>• 吹完把吹孔朝下轻拍甩出唾液，放通风处晾干再装回琴盒。</li>
-                  <li>• 推键发涩时拆下吹嘴用清水冲干净擦干，绝不要往里面乱滴食用油。</li>
+                <ul className="space-y-1 text-[11px] lg:text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  <li>• 吹前先漱口，防止碎屑吹进琴格卡住簧片。</li>
+                  <li>• 吹完吹孔朝下轻拍甩水，通风晾干再装回琴盒。</li>
+                  <li>• 推键发涩拆吹嘴清水冲干，绝不滴食用油。</li>
                 </ul>
               </div>
 
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <span className="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--draw-bg)', color: 'var(--draw-color)' }}>
-                  低音吹不响 / 突然哑音 10 秒排查
+                  低音吹不响 / 哑音 10 秒排查
                 </span>
-                <ul className="space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  <li>• <strong>一上来就吹不响</strong>：先轻吹第 5 孔找感觉，再回第 1 孔放宽口腔、力度减半（越猛越容易卡住）。</li>
-                  <li>• <strong>吹一会儿突然噗噗响</strong>：多半是冷凝水粘膜，轻甩琴身 + 手心暖热 10 秒即解。</li>
+                <ul className="space-y-1 text-[11px] lg:text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  <li>• <strong>一上来吹不响</strong>：先轻吹第 5 孔找感觉，再回第 1 孔放宽口腔、力度减半。</li>
+                  <li>• <strong>吹着突然噗噗响</strong>：多半冷凝水粘膜，轻甩琴身 + 手心暖热 10 秒即解。</li>
                 </ul>
               </div>
 
-              <div className="studio-card rounded-2xl p-4 space-y-2">
+              <div className="studio-card mobile-land-card-pad rounded-2xl p-3 lg:p-4 space-y-1.5">
                 <span className="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--success-bg)', color: 'var(--success-color)' }}>
                   磨嘴与串音怎么破？
                 </span>
-                <ul className="space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  <li>• <strong>嘴角磨痛</strong>：把琴再含深一点，改用湿润光滑的嘴唇内侧贴吹嘴。</li>
-                  <li>• <strong>总是串到旁边孔</strong>：停下来单练第 5 孔，确认头部绝对不动、只靠双手平移。</li>
+                <ul className="space-y-1 text-[11px] lg:text-xs leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  <li>• <strong>嘴角磨痛</strong>：把琴含深一点，改用湿润光滑的嘴唇内侧贴吹嘴。</li>
+                  <li>• <strong>总串到旁边孔</strong>：停下来单练第 5 孔，头部绝对不动、只靠双手平移。</li>
                 </ul>
               </div>
             </div>
