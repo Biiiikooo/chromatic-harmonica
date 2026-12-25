@@ -14,7 +14,6 @@ import { BUILTIN_SONGS } from './data/songs';
 import { computeLevelInfo, QuestDef } from './data/quests';
 import { audioEngine } from './engine/audio';
 import { SettingsModal } from './components/SettingsModal';
-import { ArtStudioModal } from './components/ArtStudioModal';
 import { CustomArtImg } from './components/CustomArtImg';
 import { ArtSlotId, useArtStore, useArtUrl } from './engine/artAssets';
 import { ConfettiBurst } from './components/ConfettiBurst';
@@ -49,7 +48,6 @@ export default function App() {
   const [theorySubTab, setTheorySubTab] = useState<TheorySubTab>('technique');
   const [academyLaunchMode, setAcademyLaunchMode] = useState<'quests' | 'arcade'>('quests');
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [artStudioOpen, setArtStudioOpen] = useState(false);
   const { cmsSongs } = useArtStore();
   const bgHomeUrl = useArtUrl('bgHome');
 
@@ -617,14 +615,7 @@ export default function App() {
         onSfxEnabledChange={setSfxEnabled}
         progress={progress}
         onResetProgress={handleResetProgress}
-        onOpenArtStudio={() => {
-          setSettingsOpen(false);
-          setArtStudioOpen(true);
-        }}
       />
-
-      {/* Built-in Drag-and-Drop Visual Art Studio */}
-      <ArtStudioModal open={artStudioOpen} onClose={() => setArtStudioOpen(false)} />
     </div>
   );
 }

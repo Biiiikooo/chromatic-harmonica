@@ -3,7 +3,6 @@ import { ArticulationMode, MiddleCMode, SoundTimbre, ThemeId, UserProgress } fro
 import { AboutAuthorCard } from './AboutModal';
 import {
   Check,
-  Palette,
   RotateCcw,
   ShieldCheck,
   Sliders,
@@ -15,7 +14,6 @@ import {
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
-  onOpenArtStudio: () => void;
   theme: ThemeId;
   onThemeChange: (theme: ThemeId) => void;
   middleCMode: MiddleCMode;
@@ -74,7 +72,6 @@ const THEME_CARDS: {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
   onClose,
-  onOpenArtStudio,
   theme,
   onThemeChange,
   middleCMode,
@@ -180,37 +177,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               );
             })}
           </div>
-        </section>
-
-        {/* Section 1B: Built-in Visual Art Studio & Online CMS Entry */}
-        <section className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-color)' }}>
-          <button
-            type="button"
-            onClick={onOpenArtStudio}
-            className="w-full rounded-2xl p-3 text-left flex items-center justify-between gap-3 cursor-pointer transition-transform hover:scale-[1.01] active:scale-[0.99]"
-            style={{
-              background: 'linear-gradient(135deg, rgba(236,72,153,0.14) 0%, rgba(139,92,246,0.16) 55%, rgba(56,189,248,0.14) 100%)',
-              border: '1px solid rgba(168,85,247,0.4)',
-            }}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow"
-                style={{ background: 'linear-gradient(135deg, #ec4899 0%, #8b5cf6 55%, #38bdf8 100%)' }}
-              >
-                <Palette className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs sm:text-sm font-extrabold">🎨 美术素材工坊 & 可视化后台</div>
-                <div className="text-[10px] sm:text-[11px] truncate" style={{ color: 'var(--text-secondary)' }}>
-                  拖入你画的主角、Boss、图标、壁纸秒看效果，或直达 Pages CMS 网页后台免代码发布
-                </div>
-              </div>
-            </div>
-            <span className="btn-primary rounded-full px-3 py-1 text-[11px] font-bold shrink-0">
-              打开工坊
-            </span>
-          </button>
         </section>
 
         {/* Section 2: Audio & Sound */}
